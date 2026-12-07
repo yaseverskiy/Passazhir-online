@@ -2,298 +2,362 @@
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Пассажир ONLINE</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Трекер автобусов | Пассажир-Онлайн</title>
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
-        html, body { width: 100%; max-width: 100vw; overflow-x: hidden; font-family: 'Inter', sans-serif; background: #f0f2f5; height: 100dvh; display: flex; flex-direction: column; }
-        
-        /* --- ХЕДЕР --- */
-        .top-header {
-            background: linear-gradient(90deg, #0078ff 0%, #00c6ff 100%);
-            color: white; padding: 12px 16px;
-            display: flex; align-items: center; justify-content: space-between;
-            z-index: 1000; box-shadow: 0 2px 10px rgba(0,0,0,0.15);
+        html, body { width: 100%; max-width: 100vw; overflow-x: hidden; }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f0f2f5;
+            display: flex; flex-direction: column;
+            height: 100vh;
+            height: 100dvh;
+            overflow: hidden;
         }
-        .logo-area { display: flex; align-items: center; gap: 12px; }
-        .logo-area i { font-size: 28px; }
-        .logo-text { font-weight: 700; font-size: 18px; line-height: 1.1; letter-spacing: 0.5px;}
-        .logo-text span { font-weight: 400; font-size: 12px; opacity: 0.9; display: block;}
-        .header-actions { display: flex; gap: 15px; align-items: center; }
-        .header-actions i { font-size: 20px; cursor: pointer; opacity: 0.9; transition: opacity 0.2s; }
-        .header-actions i:hover { opacity: 1; }
+        header { background: #ffffff; padding: 12px 24px; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 2px 10px rgba(0,0,0,0.08); z-index: 1000; flex-shrink: 0; }
+        .logo { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 20px; color: #1a1a2e; }
+        .logo i { color: #2563eb; font-size: 24px; }
+        .header-right { display: flex; align-items: center; gap: 12px; }
+        .mode-btn { display: flex; align-items: center; gap: 6px; padding: 6px 14px; border-radius: 30px; font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.2s; font-family: inherit; border: 1px solid #e5e7eb; background: #f3f4f6; color: #4b5563; }
+        .mode-btn:hover { background: #e5e7eb; }
+        .mode-btn.demo { background: #fef3c7; border-color: #f59e0b; color: #b45309; }
+        .header-time { display: flex; align-items: center; gap: 6px; font-size: 15px; color: #1f2937; background: #f3f4f6; padding: 6px 14px; border-radius: 30px; font-weight: 600; font-variant-numeric: tabular-nums; }
+        .header-time i { color: #2563eb; font-size: 14px; }
+        .header-time .tz { font-size: 11px; color: #6b7280; font-weight: 700; letter-spacing: 0.5px; }
+        .header-status { display: flex; align-items: center; gap: 8px; font-size: 14px; color: #059669; background: #ecfdf5; padding: 6px 14px; border-radius: 30px; font-weight: 500; }
+        .header-status .dot { width: 8px; height: 8px; background: #10b981; border-radius: 50%; animation: pulse 1.5s infinite; }
+        @keyframes pulse { 0% { opacity: 1; transform: scale(1); } 50% { opacity: 0.6; transform: scale(1.2); } 100% { opacity: 1; transform: scale(1); } }
+        .main-container { display: flex; flex: 1; overflow: hidden; min-height: 0; }
+        .sidebar { width: 380px; background: #ffffff; border-right: 1px solid #e5e7eb; display: flex; flex-direction: column; box-shadow: 2px 0 10px rgba(0,0,0,0.03); z-index: 500; position: relative; }
+        .sidebar-header { padding: 16px 20px; border-bottom: 1px solid #f0f0f0; }
+        .sidebar-header h2 { font-size: 16px; font-weight: 600; color: #374151; margin-bottom: 12px; }
 
-        /* --- ВКЛАДКИ --- */
-        .tabs-bar {
-            background: transparent; padding: 10px 16px 0;
-            display: flex; gap: 10px; z-index: 999; position: relative; margin-top: -5px;
+        .route-picker { position: relative; }
+        .route-picker-trigger {
+            display: flex; align-items: center; justify-content: space-between; gap: 10px;
+            width: 100%; padding: 10px 14px; border-radius: 12px;
+            border: 1.5px solid #d1d5db; background: #fff; cursor: pointer;
+            font-family: inherit; font-size: 14px; font-weight: 600; color: #1f2937;
+            transition: all 0.2s;
         }
-        .tab-btn {
-            background: rgba(255,255,255,0.9); color: #333; border: none;
-            padding: 10px 18px; border-radius: 8px; font-family: inherit;
-            font-size: 14px; font-weight: 600; cursor: pointer;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.1); transition: all 0.2s;
-            flex: 1; text-align: center;
-        }
-        .tab-btn.active { background: #0078ff; color: white; box-shadow: 0 4px 10px rgba(0,120,255,0.3); }
+        .route-picker-trigger:hover { border-color: #2563eb; box-shadow: 0 2px 8px rgba(37,99,235,0.1); }
+        .route-picker-trigger.open { border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37,99,235,0.15); }
+        .route-picker-trigger .rpt-left { display: flex; align-items: center; gap: 8px; overflow: hidden; }
+        .route-picker-trigger .rpt-left i { color: #2563eb; font-size: 15px; flex-shrink: 0; }
+        .route-picker-trigger .rpt-label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .route-picker-trigger .rpt-caret { color: #9ca3af; font-size: 12px; transition: transform 0.2s; }
+        .route-picker-trigger.open .rpt-caret { transform: rotate(180deg); }
+        .route-picker-trigger .rpt-clear { color: #9ca3af; font-size: 13px; padding: 2px 4px; border-radius: 4px; }
+        .route-picker-trigger .rpt-clear:hover { color: #dc2626; background: #fef2f2; }
 
-        /* --- ПЛАШКА "ТС НА ЛИНИИ" --- */
-        .status-bar {
-            background: white; margin: 10px 16px; padding: 10px;
-            border-radius: 8px; text-align: center; font-size: 13px;
-            font-weight: 500; color: #4b5563; box-shadow: 0 2px 6px rgba(0,0,0,0.08);
-            z-index: 999; position: relative;
+        .route-picker-panel {
+            position: absolute; top: calc(100% + 6px); left: 0; right: 0; z-index: 600;
+            background: #fff; border: 1px solid #e5e7eb; border-radius: 14px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15); overflow: hidden;
+            opacity: 0; transform: translateY(-6px); pointer-events: none; transition: all 0.18s;
+            max-height: 60vh; overflow-y: auto;
+        }
+        .route-picker-panel.open { opacity: 1; transform: translateY(0); pointer-events: auto; }
+
+        .rpp-item {
+            display: flex; align-items: center; gap: 12px;
+            padding: 12px 16px; cursor: pointer; transition: background 0.12s;
+            font-size: 14px; color: #374151; font-weight: 500;
+        }
+        .rpp-item:hover { background: #f3f4f6; }
+        .rpp-item.selected { background: #eff6ff; color: #1d4ed8; font-weight: 600; }
+
+        .rpp-checkbox {
+            width: 20px; height: 20px; border-radius: 6px;
+            border: 2px solid #d1d5db; background: #fff;
+            display: flex; align-items: center; justify-content: center;
+            flex-shrink: 0; transition: all 0.15s;
+        }
+        .rpp-item:hover .rpp-checkbox { border-color: #93c5fd; }
+        .rpp-item.selected .rpp-checkbox { background: #2563eb; border-color: #2563eb; }
+        .rpp-checkbox i { color: #fff; font-size: 11px; opacity: 0; transform: scale(0.5); transition: all 0.15s; }
+        .rpp-item.selected .rpp-checkbox i { opacity: 1; transform: scale(1); }
+        .rpp-item .rpp-dir { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+        .rpp-footer {
+            display: flex; gap: 8px; padding: 10px 12px;
+            border-top: 1px solid #f3f4f6; background: #fafafa;
+            position: sticky; bottom: 0;
+        }
+        .rpp-btn {
+            flex: 1; padding: 9px 12px; border-radius: 10px;
+            font-family: inherit; font-size: 13px; font-weight: 600;
+            cursor: pointer; transition: all 0.15s; border: 1.5px solid transparent;
+            display: flex; align-items: center; justify-content: center; gap: 6px;
+        }
+        .rpp-btn-reset { background: #fff; border-color: #e5e7eb; color: #6b7280; }
+        .rpp-btn-reset:hover { border-color: #dc2626; color: #dc2626; background: #fef2f2; }
+        .rpp-btn-apply { background: #2563eb; color: #fff; }
+        .rpp-btn-apply:hover { background: #1d4ed8; }
+        .rpp-btn-apply:disabled { background: #93c5fd; cursor: not-allowed; }
+
+        .bus-list { display: none !important; }
+
+        .route-summary {
+            margin: 8px 16px 12px;
+            padding: 10px 14px;
+            background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+            border: 1px solid #bfdbfe;
+            border-radius: 12px;
+            display: none;
+        }
+        .route-summary.visible { display: block; }
+        .rs-count { display: flex; align-items: baseline; gap: 8px; }
+        .rs-number { font-size: 28px; font-weight: 700; color: #1d4ed8; line-height: 1; font-variant-numeric: tabular-nums; }
+        .rs-label { font-size: 13px; font-weight: 500; color: #1e40af; }
+        .rs-label-title { font-weight: 700; }
+
+        #map { flex: 1; height: 100%; z-index: 1; background: #aad3df; min-height: 0; }
+        @keyframes waiting-pulse { 0%, 100% { box-shadow: 0 2px 8px rgba(0,0,0,0.3); } 50% { box-shadow: 0 2px 18px rgba(0,0,0,0.7); } }
+        @keyframes nextStopPulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+        .next-stop-ring { animation: nextStopPulse 1.5s ease-in-out infinite; }
+
+        .bus-route-badge {
+            font-family: 'Inter', 'Intro', sans-serif;
+            font-weight: 900;
+            letter-spacing: -0.3px;
+            line-height: 1;
+            white-space: nowrap;
+            background: #fff;
+            border-radius: 6px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.2);
         }
 
-        /* --- КАРТА --- */
-        .map-container { flex: 1; position: relative; }
-        #map { width: 100%; height: 100%; background: #e5e7eb; z-index: 1; }
-
-        /* --- МАРКЕРЫ АВТОБУСОВ --- */
-        .bus-marker-container { display: flex; flex-direction: column; align-items: center; cursor: pointer; transform: translateY(-20px); }
-        .bus-marker-main {
-            position: relative; width: 40px; height: 40px; border-radius: 50%;
-            display: flex; justify-content: center; align-items: center;
-            color: white; font-weight: 800; font-size: 15px;
-            border: 3px solid white; box-shadow: 0 3px 8px rgba(0,0,0,0.3);
-            transition: transform 0.2s;
-        }
-        .bus-marker-main:hover { transform: scale(1.1); }
-        .bus-marker-badge {
-            position: absolute; top: -4px; right: -4px;
-            background: #333; color: white; width: 16px; height: 16px; border-radius: 50%;
-            display: flex; justify-content: center; align-items: center;
-            font-size: 8px; border: 1.5px solid white;
-        }
-        .bus-marker-load {
-            background: white; color: #333; padding: 2px 6px; border-radius: 4px;
-            font-size: 11px; font-weight: 800; margin-top: -5px;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.2); z-index: 2;
-        }
-        .bus-marker-arrow {
-            position: absolute; bottom: -8px; left: 50%; transform: translateX(-50%);
-            color: #333; font-size: 14px; line-height: 1;
-            filter: drop-shadow(0 2px 2px rgba(0,0,0,0.3));
-        }
-        
-        /* --- ПОПАПЫ --- */
-        .leaflet-popup-content-wrapper { border-radius: 12px; padding: 0; overflow: hidden; box-shadow: 0 4px 15px rgba(0,0,0,0.2); }
-        .leaflet-popup-content { margin: 0; width: 260px !important; }
-        .leaflet-popup-tip { box-shadow: 0 4px 15px rgba(0,0,0,0.2); }
-        
-        .popup-card { display: flex; flex-direction: column; }
-        .popup-header { padding: 12px; color: white; display: flex; justify-content: space-between; align-items: center; }
-        .popup-header .route-num { font-size: 20px; font-weight: 900; }
-        .popup-header .route-dir { font-size: 11px; opacity: 0.9; margin-top: 2px; font-weight: 500;}
-        .popup-body { padding: 12px; background: white; }
-        .popup-row { display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 12px; color: #4b5563; }
-        .popup-row:last-child { margin-bottom: 0; }
-        .popup-row b { color: #111827; font-weight: 600; }
-        .popup-progress { height: 6px; background: #e5e7eb; border-radius: 3px; margin-top: 8px; overflow: hidden; }
-        .popup-progress-bar { height: 100%; border-radius: 3px; transition: width 0.3s; }
-
-        /* --- МОДАЛЬНЫЕ ОКНА (Авторизация и Админка) --- */
-        .modal-overlay {
-            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(0,0,0,0.6); backdrop-filter: blur(5px);
-            z-index: 9999; display: none; align-items: center; justify-content: center; padding: 20px;
-        }
-        .modal-overlay.open { display: flex; }
-        
-        /* Окно входа */
-        .auth-box {
-            background: white; width: 100%; max-width: 400px;
-            border-radius: 16px; padding: 24px; box-shadow: 0 10px 30px rgba(0,0,0,0.3);
-            text-align: center; animation: slideUp 0.3s ease;
-        }
-        .auth-box h2 { margin-bottom: 20px; color: #1f2937; font-size: 20px; }
-        .auth-box input {
-            width: 100%; padding: 12px; margin-bottom: 12px;
-            border: 1px solid #d1d5db; border-radius: 8px; font-family: inherit; font-size: 14px;
-        }
-        .auth-box button {
-            width: 100%; padding: 12px; background: #0078ff; color: white;
-            border: none; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 14px;
-            margin-top: 5px; transition: background 0.2s;
-        }
-        .auth-box button:hover { background: #0060cc; }
-        .error-msg { color: #ef4444; font-size: 12px; margin-top: 10px; display: none; }
-
-        /* Окно админки */
-        .admin-content {
-            background: white; width: 100%; max-width: 800px; height: 90vh;
-            border-radius: 16px; display: flex; flex-direction: column;
-            overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.3); animation: slideUp 0.3s ease;
-        }
-        .admin-header { padding: 16px; border-bottom: 1px solid #e5e7eb; display: flex; justify-content: space-between; align-items: center; background: #f9fafb; }
-        .admin-header h2 { font-size: 18px; margin: 0; }
-        .admin-close { background: none; border: none; font-size: 20px; cursor: pointer; color: #6b7280; }
-        .admin-body { flex: 1; padding: 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
-        .admin-body label { font-size: 13px; font-weight: 600; color: #374151; }
-        .admin-body textarea {
-            width: 100%; height: 100%; min-height: 300px; font-family: monospace; font-size: 13px;
-            padding: 12px; border: 1px solid #d1d5db; border-radius: 8px;
-            background: #f8fafc; color: #1e293b; resize: vertical;
-        }
-        .admin-footer { padding: 16px; border-top: 1px solid #e5e7eb; display: flex; justify-content: flex-end; gap: 10px; background: #f9fafb; }
-        .btn { padding: 10px 20px; border-radius: 8px; font-weight: 600; cursor: pointer; border: none; font-size: 14px; }
-        .btn-save { background: #0078ff; color: white; }
-        .btn-save:hover { background: #0060cc; }
-        .btn-reset { background: #ef4444; color: white; }
-        .btn-reset:hover { background: #dc2626; }
-        .btn-cancel { background: #e5e7eb; color: #374151; }
-
-        @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        .stop-tooltip { background: #1e40af; color: #fff; border: none; border-radius: 6px; font-size: 12px; font-weight: 500; padding: 4px 8px; box-shadow: 0 2px 6px rgba(0,0,0,0.2); }
+        .stop-tooltip::before { border-top-color: #1e40af; }
+        .parking-tooltip { background: #64748b; color: #fff; border: none; border-radius: 6px; font-size: 11px; font-weight: 500; padding: 3px 7px; }
+        .parking-tooltip::before { border-top-color: #64748b; }
+        .leaflet-popup-content-wrapper { border-radius: 10px; }
+        .leaflet-popup-content { margin: 12px 14px; }
 
         @media (max-width: 768px) {
-            .tabs-bar { padding: 10px 12px 0; }
-            .status-bar { margin: 8px 12px; font-size: 12px; }
-            .bus-marker-container { transform: translateY(-15px); }
-            .bus-marker-main { width: 34px; height: 34px; font-size: 13px; }
-            .bus-marker-load { font-size: 10px; padding: 1px 4px; }
+            header { padding: 8px 10px; gap: 6px; flex-wrap: nowrap; }
+            .logo { font-size: 15px; gap: 6px; flex-shrink: 0; }
+            .logo i { font-size: 18px; }
+            .header-right { gap: 5px; flex-shrink: 1; min-width: 0; }
+            .mode-btn { padding: 5px 8px; font-size: 12px; }
+            .header-time { padding: 4px 8px; font-size: 12px; gap: 4px; }
+            .header-time .tz { font-size: 9px; }
+            .header-time i { font-size: 11px; }
+            .header-status { padding: 4px 8px; font-size: 11px; gap: 4px; }
+            .mode-btn span { display: none; }
+            .main-container { flex-direction: column; }
+            .sidebar { width: 100%; height: auto; flex-shrink: 0; border-right: none; border-bottom: 1px solid #e5e7eb; }
+            #map { height: auto; flex: 1; min-height: 0; }
         }
     </style>
 </head>
 <body>
-
-    <header class="top-header">
-        <div class="logo-area">
-            <i class="fas fa-bus"></i>
-            <div class="logo-text">Пассажир<br><span>ONLINE</span></div>
-        </div>
-        <div class="header-actions">
-            <i class="fas fa-envelope" title="Сообщения"></i>
-            <i class="fas fa-cog" id="adminBtn" title="Вход в админ-панель"></i>
+    <header>
+        <div class="logo"><i class="fas fa-bus"></i><span>Пассажир-Онлайн</span></div>
+        <div class="header-right">
+            <button class="mode-btn" id="modeBtn" title="Переключить режим времени">
+                <i class="fas fa-clock"></i><span id="modeBtnText">Реал</span>
+            </button>
+            <div class="header-time">
+                <i class="fas fa-clock"></i>
+                <span id="simTimeText">--:--:--</span>
+                <span class="tz">МСК</span>
+            </div>
+            <div class="header-status"><span class="dot"></span><span>LIVE</span></div>
         </div>
     </header>
-
-    <div class="tabs-bar">
-        <button class="tab-btn active">Маршруты</button>
-        <button class="tab-btn" onclick="alert('Раздел в разработке')">Рядом</button>
-    </div>
-
-    <div class="status-bar" id="statusBar">Загрузка данных...</div>
-
-    <div class="map-container">
-        <div id="map"></div>
-    </div>
-
-    <!-- Окно авторизации -->
-    <div class="modal-overlay" id="loginModal">
-        <div class="auth-box">
-            <h2><i class="fas fa-lock"></i> Вход в систему</h2>
-            <input type="email" id="authEmail" placeholder="Email" autocomplete="username">
-            <input type="password" id="authPassword" placeholder="Пароль" autocomplete="current-password">
-            <button id="loginBtn">Войти</button>
-            <div class="error-msg" id="authError">Неверный логин или пароль</div>
-        </div>
-    </div>
-
-    <!-- Окно админ-панели -->
-    <div class="modal-overlay" id="adminModal">
-        <div class="admin-content">
-            <div class="admin-header">
-                <h2><i class="fas fa-tools"></i> Редактор маршрутов</h2>
-                <button class="admin-close" id="closeAdminBtn"><i class="fas fa-times"></i></button>
-            </div>
-            <div class="admin-body">
-                <label>Данные маршрутов (JSON):</label>
-                <textarea id="adminJsonInput" spellcheck="false"></textarea>
-                <div style="font-size: 12px; color: #6b7280; margin-top: 5px;">
-                    * Изменения сохраняются в localStorage и применяются после сохранения.
+    <div class="main-container">
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <h2>Выберите маршрут</h2>
+                <div class="route-picker" id="routePicker">
+                    <button class="route-picker-trigger" id="routePickerTrigger">
+                        <span class="rpt-left">
+                            <i class="fas fa-route"></i>
+                            <span class="rpt-label" id="routePickerLabel">Выберите маршрут</span>
+                        </span>
+                        <span style="display:flex; align-items:center; gap:6px;">
+                            <span class="rpt-clear" id="routePickerClear" title="Сбросить" style="display:none;"><i class="fas fa-xmark"></i></span>
+                            <i class="fas fa-chevron-down rpt-caret"></i>
+                        </span>
+                    </button>
+                    <div class="route-picker-panel" id="routePickerPanel"></div>
                 </div>
             </div>
-            <div class="admin-footer">
-                <button class="btn btn-reset" id="resetAdminBtn">Сбросить</button>
-                <button class="btn btn-cancel" id="cancelAdminBtn">Отмена</button>
-                <button class="btn btn-save" id="saveAdminBtn">Сохранить и Применить</button>
+            <div class="route-summary" id="routeSummary">
+                <div class="rs-count">
+                    <span class="rs-label rs-label-title">На линии:</span>
+                    <span class="rs-number" id="rsNumber">0</span>
+                    <span class="rs-label" id="rsLabel">автобусов</span>
+                </div>
             </div>
+            <div class="bus-list" id="busList"></div>
         </div>
+        <div id="map"></div>
     </div>
 
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <script>
-    // ============================================================
-    // 1. ДАННЫЕ И КОНФИГУРАЦИЯ
-    // ============================================================
-    const DEFAULT_ROUTES_DATA = {
+    const CONFIG = {
+        MODE: 'real',
+        DEMO_SPEED: 70,
+        STOP_PAUSE_SEC: 15,
+        TRANSIT_SEC: 8,
+        LUNCH_THRESHOLD_MS: 30 * 60 * 1000, // 🆕 стоянка ≥ 30 мин = обед
+    };
+    const MOSCOW_OFFSET_HOURS = 3;
+    const TRANSIT_COLOR = '#f59e0b';
+    const PARKED_COLOR = '#94a3b8';
+    const LUNCH_COLOR = '#a855f7';   // 🆕
+    const DEPOT_COLOR = '#6b7280';   // 🆕
+    let currentMode = CONFIG.MODE;
+
+    const ROUTES_DATA = {
         '442': {
-            id: '442', color: '#10b981',
+            id: '442',
+            color: '#2563eb',
             directionNames: { forward: 'Серпов → Еманкаши', backward: 'Еманкаши → Серпов' },
             stops: [
-                { name: 'ПАТП', lat: 63, lng: 287 }, { name: 'Универмаг', lat: 50, lng: 305 },
-                { name: 'Улица Победы', lat: 26, lng: 312 }, { name: 'ДК Октябрь', lat: 26, lng: 345 },
-                { name: 'Улица Набережная', lat: 31, lng: 371 }, { name: 'Речной порт', lat: 63, lng: 378 },
-                { name: 'Краснобор', lat: 123, lng: 381 }, { name: 'Пертуры', lat: 196, lng: 414 },
-                { name: 'Емшево', lat: 151, lng: 515 }, { name: 'Микряево', lat: 165, lng: 636 },
+                { name: 'ПАТП', lat: 63, lng: 287 },
+                { name: 'Универмаг', lat: 50, lng: 305 },
+                { name: 'Улица Победы', lat: 26, lng: 312 },
+                { name: 'ДК Октябрь', lat: 26, lng: 345 },
+                { name: 'Улица Набережная', lat: 31, lng: 371 },
+                { name: 'Речной порт', lat: 63, lng: 378 },
+                { name: 'Краснобор', lat: 123, lng: 381 },
+                { name: 'Пертуры', lat: 196, lng: 414 },
+                { name: 'Емшево', lat: 151, lng: 515 },
+                { name: 'Микряево', lat: 165, lng: 636 },
                 { name: 'Еманкаши', lat: 137, lng: 684 }
             ],
             path: [
-                [63, 287], [63, 305], [27, 305], [27, 371], [44, 371], [61, 378], [73, 378], [88, 372], [103, 356], [124, 350],
-                [124, 388], [167, 395], [194, 396], [210, 401], [183, 429], [169, 458], [151, 507], [149, 533], [155, 546], [156, 560],
-                [151, 573], [137, 595], [140, 606], [165, 636], [145, 649], [128, 662], [123, 673], [128, 683], [137, 684]
+                [63, 287], [63, 305], [27, 305], [27, 371], [44, 371],
+                [61, 378], [73, 378], [88, 372], [103, 356], [124, 350],
+                [124, 388], [167, 395], [194, 396], [210, 401], [183, 429],
+                [169, 458], [151, 507], [149, 533], [155, 546],
+                [156, 560],
+                [151, 573],
+                [137, 595], [140, 606], [165, 636], [145, 649], [128, 662],
+                [123, 673], [128, 683], [137, 684]
             ],
-            oneWaySec: 30 * 60, speed1Kmh: 45, speed2Kmh: 65, zoneSplitStop: 'Речной порт',
+            oneWaySec: 30 * 60,
+            speed1Kmh: 45,
+            speed2Kmh: 65,
+            zoneSplitStop: 'Речной порт',
             parkings: {
-                start: { name: 'ПАТП', spots: [[70,289], [70,295], [70,301]] },
-                end: { name: 'Еманкаши', spots: [[144,678], [144,684], [144,690]] }
+                start: { name: 'ПАТП', spots: [[70,289], [70,295], [70,301], [76,289], [76,295], [76,301]] },
+                end: { name: 'Еманкаши', spots: [[144,678], [144,684], [144,690], [150,678], [150,684], [150,690]] }
             },
-            loadRanges: { morning_early: [50, 70], morning_peak: [70, 90], day: [50, 70], evening_peak: [70, 90], evening: [35, 45], night: [20, 35] },
+            loadRanges: {
+                morning_early: [50, 70],
+                morning_peak:  [70, 90],
+                day:           [50, 70],
+                evening_peak:  [70, 90],
+                evening:       [35, 45],
+                night:         [20, 35]
+            },
             buses: [
-                { id: 'bus-442-1', name: 'Автобус №442-1', carrier: 'ИП Шарипов', busClass: 'малый', accessible: false,
-                  schedule: { start: ['06:10','07:10','08:10','09:10','11:10','12:10','13:10','14:10','16:10','17:10','18:10','19:10'], end: ['06:40','07:40','08:40','09:40','11:40','12:40','13:40','14:40','16:40','17:40','18:40','19:40'] } },
-                { id: 'bus-442-2', name: 'Автобус №442-2', carrier: 'ИП Геворгян', busClass: 'малый', accessible: false,
-                  schedule: { start: ['06:20','07:20','08:20','10:20','11:20','12:20','13:20','14:20','15:20','16:20','17:20','18:20','19:20'], end: ['06:50','07:50','08:50','10:50','11:50','12:50','13:50','14:50','15:50','16:50','17:50','18:50','19:50'] } }
+                { id: 'bus-442-1', name: 'Автобус №442-1', carrier: 'ИП Шарипов Вячеслав Газинурович', busClass: 'малый', accessible: false,
+                  schedule: {
+                      start: ['06:10','07:10','08:10','09:10','11:10','12:10','13:10','14:10','16:10','17:10','18:10','19:10'],
+                      end: ['06:40','07:40','08:40','09:40','11:40','12:40','13:40','14:40','16:40','17:40','18:40','19:40']
+                  } },
+                { id: 'bus-442-2', name: 'Автобус №442-2', carrier: 'ИП Геворгян Вардгес Альбертович', busClass: 'малый', accessible: false,
+                  schedule: {
+                      start: ['06:20','07:20','08:20','10:20','11:20','12:20','13:20','14:20','15:20','16:20','17:20','18:20','19:20'],
+                      end: ['06:50','07:50','08:50','10:50','11:50','12:50','13:50','14:50','15:50','16:50','17:50','18:50','19:50']
+                  } },
+                { id: 'bus-442-3', name: 'Автобус №442-3', carrier: 'ИП Геворгян Вардгес Альбертович', busClass: 'малый', accessible: false,
+                  schedule: {
+                      start: ['06:30','07:30','08:30','09:30','10:30','12:30','13:30','14:30','16:30','17:30','18:30','19:30','20:30'],
+                      end: ['07:00','08:00','09:00','10:00','11:00','13:00','14:00','15:00','17:00','18:00','19:00','20:00','21:00']
+                  } },
+                { id: 'bus-442-4', name: 'Автобус №442-4', carrier: 'ИП Геворгян Вардгес Альбертович', busClass: 'малый', accessible: false,
+                  schedule: {
+                      start: ['06:40','07:40','08:40','09:40','10:40','11:40','13:40','14:40','15:40','16:40','17:40','18:40','19:40','20:40'],
+                      end: ['07:10','08:10','09:10','10:10','11:10','12:10','14:10','15:10','16:10','17:10','18:10','19:10','20:10','21:10']
+                  } },
+                { id: 'bus-442-5', name: 'Автобус №442-5', carrier: 'ИП Шарипов Вячеслав Газинурович', busClass: 'малый', accessible: false,
+                  schedule: {
+                      start: ['06:50','07:50','08:50','09:50','11:50','12:50','13:50','15:50','16:50','17:50','18:50','19:50','20:50','21:50'],
+                      end: ['07:20','08:20','09:20','10:20','12:20','13:20','14:20','16:20','17:20','18:20','19:20','20:20','21:20','22:20']
+                  } },
+                { id: 'bus-442-6', name: 'Автобус №442-6', carrier: 'ИП Геворгян Вардгес Альбертович', busClass: 'малый', accessible: false,
+                  schedule: {
+                      start: ['07:00','08:00','09:00','10:00','11:00','12:00','13:00','14:00','16:00','17:00','18:00','19:00','20:00','21:00'],
+                      end: ['07:30','08:30','09:30','10:30','11:30','12:30','13:30','14:30','16:30','17:30','18:30','19:30','20:30','21:30']
+                  } }
             ]
         },
-        '119': {
-            id: '119', color: '#ef4444',
-            directionNames: { forward: 'Томск → Северск', backward: 'Северск → Томск' },
+        '211': {
+            id: '211',
+            color: '#10b981',
+            directionNames: { forward: 'Мораши → Москагазы', backward: 'Москагазы → Мораши' },
             stops: [
-                { name: 'Автостанция Томск', lat: 958, lng: 383 }, { name: 'АЗС', lat: 952, lng: 344 },
-                { name: 'МКЗ', lat: 921, lng: 269 }, { name: 'Падасы 1', lat: 817, lng: 243 },
-                { name: 'Северск', lat: 611, lng: 202 }
+                { name: 'Автостанция Мораши', lat: 958, lng: 383 },
+                { name: 'АЗС', lat: 952, lng: 344 },
+                { name: 'МКЗ', lat: 921, lng: 269 },
+                { name: 'Падасы 1', lat: 817, lng: 243 },
+                { name: 'Падасы 2', lat: 804, lng: 252 },
+                { name: 'Падасы 3', lat: 764, lng: 249 },
+                { name: 'Москагазы', lat: 611, lng: 202 }
             ],
             path: [
-                [958,383], [957,373], [952,370], [952,344], [953,317], [949,302], [931,279], [921,269], [905,259], [833,243],
-                [817,243], [804,252], [789,260], [776,258], [764,249], [708,217], [693,212], [651,217], [636,215], [611,202]
+                [958,383],
+                [957,373], [952,370],
+                [952,344],
+                [953,317], [949,302], [931,279],
+                [921,269],
+                [905,259], [833,243],
+                [817,243], [804,252],
+                [789,260], [776,258],
+                [764,249],
+                [708,217], [693,212], [651,217], [636,215],
+                [611,202]
             ],
-            oneWaySec: 15 * 60, speed1Kmh: 50, speed2Kmh: 50, zoneSplitStop: null,
-            parkings: { start: { name: 'Томск', spots: [[946,343], [943,350]] }, end: { name: 'Северск', spots: [[605,208], [596,203]] } },
-            loadRanges: { morning_early: [40, 60], morning_peak: [60, 80], day: [40, 60], evening_peak: [60, 80], evening: [35, 45], night: [20, 35] },
+            oneWaySec: 15 * 60,
+            speed1Kmh: 50,
+            speed2Kmh: 50,
+            zoneSplitStop: null,
+            parkings: {
+                start: { name: 'Мораши', spots: [[946,343], [943,350]] },
+                end: { name: 'Москагазы', spots: [[605,208], [596,203]] }
+            },
+            loadRanges: {
+                morning_early: [40, 60],
+                morning_peak:  [60, 80],
+                day:           [40, 60],
+                evening_peak:  [60, 80],
+                evening:       [35, 45],
+                night:         [20, 35]
+            },
             buses: [
-                { id: 'bus-119-1', name: 'Автобус №119-1', carrier: 'ООО Транспорт', busClass: 'большой', accessible: true,
-                  schedule: { start: ['06:30','07:10','07:50','08:30'], end: ['06:50','07:30','08:10','08:50'] } },
-                { id: 'bus-119-2', name: 'Автобус №119-2', carrier: 'ООО Транспорт', busClass: 'большой', accessible: true,
-                  schedule: { start: ['06:50','07:30','08:10','08:50'], end: ['07:10','07:50','08:30','09:10'] } }
+                { id: 'bus-211-1', name: 'Автобус №211-1', carrier: 'ИП Хабибуллин Мурад Илгарович', busClass: 'микроавтобус', accessible: false,
+                  schedule: {
+                      start: ['06:30','07:10','07:50','08:30','09:10','09:50','10:45','11:25','12:05','12:45','13:25','14:05','14:45','15:40','16:20','17:30','18:10','18:50','19:45','20:25'],
+                      end: ['06:50','07:30','08:10','08:50','09:30','10:10','11:05','11:45','12:25','13:05','13:45','14:25','15:05','16:00','16:40','17:50','18:30','19:10','20:05','20:45']
+                  } },
+                { id: 'bus-211-2', name: 'Автобус №211-2', carrier: 'ИП Хабибуллин Мурад Илгарович', busClass: 'микроавтобус', accessible: false,
+                  schedule: {
+                      start: ['06:50','07:30','08:10','08:50','09:30','10:10','11:05','11:45','12:25','13:05','13:45','14:25','15:05','16:00','17:10','17:50','18:30','19:10','20:05','20:45'],
+                      end: ['07:10','07:50','08:30','09:10','09:50','10:30','12:05','12:45','13:25','14:05','14:45','15:25','16:20','17:30','18:10','18:50','19:30','20:25','21:05']
+                  } }
             ]
         }
     };
 
-    // Загрузка из LocalStorage, если есть
-    let ROUTES_DATA = JSON.parse(localStorage.getItem('bus_routes_data')) || JSON.parse(JSON.stringify(DEFAULT_ROUTES_DATA));
-    const CONFIG = { MODE: 'real', DEMO_SPEED: 70, STOP_PAUSE_SEC: 15, TRANSIT_SEC: 8, LUNCH_THRESHOLD_MS: 30 * 60 * 1000 };
-    const MOSCOW_OFFSET_HOURS = 3;
-    
-    const TRANSIT_COLOR = '#f59e0b'; const PARKED_COLOR = '#94a3b8'; const LUNCH_COLOR = '#a855f7'; const DEPOT_COLOR = '#6b7280';
+    const ROUTES = {};
 
-    let currentMode = CONFIG.MODE;
-    let buses = [];
-    let ROUTES = {};
-
-    // Инициализация карты (твой map.png)
-    const map = L.map('map', { crs: L.CRS.Simple, minZoom: -1, maxZoom: 2, zoomControl: false });
+    const map = L.map('map', { crs: L.CRS.Simple, minZoom: -1, maxZoom: 2 });
     const bounds = [[0, 0], [1000, 1000]];
     L.imageOverlay('map.png', bounds).addTo(map);
     map.fitBounds(bounds);
-    L.control.zoom({ position: 'bottomleft' }).addTo(map);
 
-    // ============================================================
-    // 2. ЛОГИКА РАСЧЕТОВ
-    // ============================================================
     function projectStopOnPath(stop, path, cum) {
         let bestDist = Infinity, bestS = 0;
         for (let i = 0; i < path.length - 1; i++) {
@@ -321,48 +385,72 @@
         if (route.zoneSplitStop) {
             const splitStop = route.stopsWithS.find(s => s.name === route.zoneSplitStop);
             route.sPort = splitStop ? splitStop.s : 0;
-        } else { route.sPort = 0; }
+        } else {
+            route.sPort = 0;
+        }
 
         const pausesTotal = route.intermediateStops.length * CONFIG.STOP_PAUSE_SEC;
         const moveSecTotal = route.oneWaySec - pausesTotal;
-        const v1mps = route.speed1Kmh / 3.6, v2mps = route.speed2Kmh / 3.6;
-        const l1 = route.sPort, l2 = route.pathLength - route.sPort;
-        
+
+        const v1mps = route.speed1Kmh / 3.6;
+        const v2mps = route.speed2Kmh / 3.6;
+        const l1 = route.sPort;
+        const l2 = route.pathLength - route.sPort;
+
         route.MAP_METERS_PER_UNIT = moveSecTotal / (l1 / v1mps + l2 / v2mps);
         route.V1 = v1mps / route.MAP_METERS_PER_UNIT;
         route.V2 = v2mps / route.MAP_METERS_PER_UNIT;
     }
 
     function speedAt(route, s) { return s < route.sPort ? route.V1 : route.V2; }
-    
+
     function travelTimeSec(route, s1, s2) {
         if (s1 >= s2) return 0;
         let t = 0;
-        if (s1 < route.sPort) t += (Math.min(s2, route.sPort) - s1) / route.V1;
-        if (s2 > route.sPort) t += (s2 - Math.max(s1, route.sPort)) / route.V2;
+        if (s1 < route.sPort) {
+            const to = Math.min(s2, route.sPort);
+            t += (to - s1) / route.V1;
+        }
+        if (s2 > route.sPort) {
+            const from = Math.max(s1, route.sPort);
+            t += (s2 - from) / route.V2;
+        }
         return t;
     }
 
     function computeTargetProgress(bus, route, dt_sim) {
-        let timeLeft = dt_sim, p = bus.progress;
+        let timeLeft = dt_sim;
+        let p = bus.progress;
         while (timeLeft > 1e-9) {
             const v = speedAt(route, p);
             const dist = v * timeLeft;
             const pNew = p + bus.direction * dist;
-            if (bus.direction > 0 && p < route.sPort && pNew > route.sPort) { timeLeft -= (route.sPort - p) / v; p = route.sPort; continue; }
-            if (bus.direction < 0 && p > route.sPort && pNew < route.sPort) { timeLeft -= (p - route.sPort) / v; p = route.sPort; continue; }
-            p = pNew; timeLeft = 0;
+            if (bus.direction > 0 && p < route.sPort && pNew > route.sPort) {
+                timeLeft -= (route.sPort - p) / v;
+                p = route.sPort;
+                continue;
+            }
+            if (bus.direction < 0 && p > route.sPort && pNew < route.sPort) {
+                timeLeft -= (p - route.sPort) / v;
+                p = route.sPort;
+                continue;
+            }
+            p = pNew;
+            timeLeft = 0;
         }
         return p;
     }
 
     function moscowNow() { const n = new Date(); return n.getTime() + n.getTimezoneOffset()*60000 + MOSCOW_OFFSET_HOURS*3600000; }
     let simTime = moscowNow();
+
     function formatTime(ms) { const d = new Date(ms); return `${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`; }
+    function formatTimeWithSeconds(ms) { const d = new Date(ms); return `${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}:${String(d.getSeconds()).padStart(2,'0')}`; }
 
     function findDeparture(scheduleArr, arrivalMs) {
         const LATE_SLACK_MS = 3*60*1000;
-        const d = new Date(arrivalMs), todayStart = new Date(d); todayStart.setHours(0,0,0,0);
+        const d = new Date(arrivalMs), todayStart = new Date(d);
+        todayStart.setHours(0,0,0,0);
         for (const timeStr of scheduleArr) {
             const [h,m] = timeStr.split(':').map(Number);
             const dt = new Date(todayStart); dt.setHours(h,m,0,0);
@@ -373,8 +461,14 @@
         return dt.getTime();
     }
 
-    function getEndOfDayMs(bus, route) {
-        const d = new Date(simTime); const todayStart = new Date(d); todayStart.setHours(0,0,0,0);
+    function easeInOutCubic(t) { return t < 0.5 ? 4*t*t*t : 1 - Math.pow(-2*t + 2, 3) / 2; }
+
+    // ============================================================
+    // 🆕 ХЕЛПЕРЫ ДЛЯ «ОБЕД» / «В ПАРКЕ»
+    // ============================================================
+    function getLastDepartureMs(bus, targetMs) {
+        const d = new Date(targetMs);
+        const todayStart = new Date(d); todayStart.setHours(0,0,0,0);
         let last = -Infinity;
         for (const arr of [bus.schedule.start, bus.schedule.end]) {
             for (const t of arr) {
@@ -383,396 +477,1185 @@
                 if (ms > last) last = ms;
             }
         }
-        return last + (route.oneWaySec + CONFIG.TRANSIT_SEC * 2) * 1000;
+        return last;
     }
 
-    function easeInOutCubic(t) { return t < 0.5 ? 4*t*t*t : 1 - Math.pow(-2*t + 2, 3) / 2; }
-    function seededNoise(seed, x) { const s = Math.sin(seed * 12.9898 + x * 78.233) * 43758.5453; return s - Math.floor(s); }
+    function getEndOfDayMs(bus, route) {
+        const lastDep = getLastDepartureMs(bus, simTime);
+        return lastDep + (route.oneWaySec + CONFIG.TRANSIT_SEC * 2) * 1000;
+    }
+
+    for (const routeId in ROUTES_DATA) {
+        const route = ROUTES_DATA[routeId];
+        ROUTES[routeId] = route;
+        initRoute(route);
+
+        route.passedLayer = L.polyline([], { color: '#9ca3af', weight: 5, opacity: 0.7, lineCap: 'round', lineJoin: 'round' });
+        route.remainingLayer = L.polyline(route.path, { color: route.color, weight: 5, opacity: 0.85, lineCap: 'round', lineJoin: 'round' });
+
+        route.stopMarkers = route.stopsWithS.map((stop, i) => {
+            const isEndpoint = i === 0 || i === route.stopsWithS.length - 1;
+            const marker = L.circleMarker([stop.lat, stop.lng], {
+                radius: isEndpoint ? 8 : 6,
+                color: route.color,
+                fillColor: isEndpoint ? route.color : '#ffffff',
+                fillOpacity: 1, weight: 2,
+                bubblingMouseEvents: false
+            });
+            marker.bindTooltip(stop.name, { permanent: isEndpoint, direction: 'top', offset: [0,-8], className: 'stop-tooltip' });
+            marker.bindPopup(() => buildStopPopup(stop, route), { maxWidth: 340 });
+            return marker;
+        });
+
+        route.parkingMarkers = [];
+        route.parkings.start.spots.forEach((p, i) => {
+            route.parkingMarkers.push(L.circleMarker(p, {
+                radius: 4, color: '#64748b', fillColor: '#94a3b8',
+                fillOpacity: 0.4, weight: 1
+            }).bindTooltip(`${route.parkings.start.name} · место ${i+1}`, { direction: 'top', offset: [0,-6], className: 'parking-tooltip' }));
+        });
+        route.parkings.end.spots.forEach((p, i) => {
+            route.parkingMarkers.push(L.circleMarker(p, {
+                radius: 4, color: '#64748b', fillColor: '#94a3b8',
+                fillOpacity: 0.4, weight: 1
+            }).bindTooltip(`${route.parkings.end.name} · место ${i+1}`, { direction: 'top', offset: [0,-6], className: 'parking-tooltip' }));
+        });
+    }
+
+    let activeBusId = 'bus-442-2';
+    let buses = [];
+
+    for (const routeId in ROUTES) {
+        const route = ROUTES[routeId];
+        route.buses.forEach((cfg, i) => {
+            const startSpot = route.parkings.start.spots[i % route.parkings.start.spots.length];
+            buses.push({
+                ...cfg,
+                routeId: route.id,
+                parkingIndex: i,
+                progress: 0, direction: 1, pauseRemaining: 0,
+                phase: 'parked',
+                currentTerminal: 'start',
+                departureTime: null,
+                transitFrom: null, transitTo: null, transitRemaining: 0,
+                lat: startSpot[0], lng: startSpot[1],
+                marker: null,
+                _lastBearing: undefined
+            });
+        });
+    }
+
+    function getParkingPosition(bus) {
+        const route = ROUTES[bus.routeId];
+        const spots = bus.currentTerminal === 'start' ? route.parkings.start.spots : route.parkings.end.spots;
+        return spots[bus.parkingIndex % spots.length];
+    }
+
+    function busSpeedLabel(bus) {
+        const route = ROUTES[bus.routeId];
+        if (bus.phase === 'inDepot') return { text: 'в парке', kmh: 0 };   // 🆕
+        if (bus.phase === 'lunch')   return { text: 'на обеде', kmh: 0 };  // 🆕
+        if (bus.phase === 'parked') return { text: 'ожидание', kmh: 0 };
+        if (bus.phase === 'departing') return { text: 'выезд с парковки', kmh: 0 };
+        if (bus.phase === 'arriving') return { text: 'заезд на парковку', kmh: 0 };
+        if (bus.pauseRemaining > 0) return { text: 'остановка', kmh: 0 };
+        const kmh = bus.progress < route.sPort ? route.speed1Kmh : route.speed2Kmh;
+        return { text: `~${kmh} км/ч`, kmh };
+    }
+
+    function countPausesBetween(route, s1, s2) {
+        if (s1 > s2) [s1, s2] = [s2, s1];
+        let count = 0;
+        for (const stop of route.intermediateStops) {
+            if (stop.s > s1 + 0.5 && stop.s < s2 - 0.5) count++;
+        }
+        return count;
+    }
+
+    function etaToStop(bus, targetS, direction) {
+        const route = ROUTES[bus.routeId];
+        let busDir = null, waitSec = 0;
+
+        if (bus.phase === 'inDepot') return null; // 🆕 в парке не учитываем
+
+        if (bus.phase === 'lunch') {
+            // 🆕 на обеде — считаем как parked, но со временем до отправления
+            busDir = bus.currentTerminal === 'start' ? 1 : -1;
+            waitSec = Math.max(0, (bus.departureTime - simTime) / 1000) + CONFIG.TRANSIT_SEC;
+        } else if (bus.phase === 'parked' || bus.phase === 'arriving') {
+            busDir = bus.currentTerminal === 'start' ? 1 : -1;
+            waitSec = Math.max(0, (bus.departureTime - simTime) / 1000) + CONFIG.TRANSIT_SEC;
+        } else if (bus.phase === 'departing') {
+            busDir = bus.direction;
+            waitSec = bus.transitRemaining;
+        } else if (bus.phase === 'driving') {
+            if (bus.direction !== direction) return null;
+            const pauseSec = bus.pauseRemaining || 0;
+            if (direction === 1 && bus.progress < targetS - 0.5) {
+                const pauses = countPausesBetween(route, bus.progress, targetS);
+                return pauseSec + travelTimeSec(route, bus.progress, targetS) + pauses * CONFIG.STOP_PAUSE_SEC;
+            }
+            if (direction === -1 && bus.progress > targetS + 0.5) {
+                const pauses = countPausesBetween(route, targetS, bus.progress);
+                return pauseSec + travelTimeSec(route, targetS, bus.progress) + pauses * CONFIG.STOP_PAUSE_SEC;
+            }
+            return null;
+        } else {
+            return null;
+        }
+
+        if (busDir !== direction) return null;
+
+        let travelT, pauses;
+        if (direction === 1) {
+            travelT = travelTimeSec(route, 0, targetS);
+            pauses = countPausesBetween(route, 0, targetS);
+        } else {
+            travelT = travelTimeSec(route, targetS, route.pathLength);
+            pauses = countPausesBetween(route, targetS, route.pathLength);
+        }
+        return waitSec + travelT + pauses * CONFIG.STOP_PAUSE_SEC;
+    }
+
+    function formatEta(sec) {
+        const mins = Math.max(1, Math.round(sec / 60));
+        if (mins >= 60) return `${Math.floor(mins/60)} ч ${mins%60} мин`;
+        return `${mins} мин`;
+    }
+
+    function getNextStop(bus) {
+        if (bus.phase !== 'driving') return null;
+        const route = ROUTES[bus.routeId];
+        const dir = bus.direction;
+        const ordered = dir > 0 ? route.stopsWithS : [...route.stopsWithS].reverse();
+        for (const stop of ordered) {
+            if (dir > 0 && stop.s <= bus.progress + 0.5) continue;
+            if (dir < 0 && stop.s >= bus.progress - 0.5) continue;
+            const sec = etaToStop(bus, stop.s, dir);
+            if (sec !== null) return { stop, sec };
+        }
+        return null;
+    }
+
+    function seededNoise(seed, x) {
+        const s = Math.sin(seed * 12.9898 + x * 78.233) * 43758.5453;
+        return s - Math.floor(s);
+    }
 
     function getLoadRange(route, ms) {
-        const d = new Date(ms); const hm = d.getHours() * 60 + d.getMinutes();
-        const at = (h, m) => h * 60 + m; const r = route.loadRanges;
-        if (hm >= at(21, 30) || hm < at(6, 0)) return r.night;
-        if (hm >= at(6, 0) && hm < at(6, 30)) return r.morning_early;
-        if (hm >= at(6, 30) && hm < at(9, 0)) return r.morning_peak;
-        if (hm >= at(9, 0) && hm < at(16, 0)) return r.day;
-        if (hm >= at(16, 0) && hm < at(19, 0)) return r.evening_peak;
-        if (hm >= at(19, 0) && hm < at(21, 30)) return r.evening;
+        const d = new Date(ms);
+        const hm = d.getHours() * 60 + d.getMinutes();
+        const at = (h, m) => h * 60 + m;
+        const r = route.loadRanges;
+
+        if (hm >= at(21, 30) || hm < at(6, 0))    return r.night;
+        if (hm >= at(6, 0) && hm < at(6, 30))     return r.morning_early;
+        if (hm >= at(6, 30) && hm < at(9, 0))     return r.morning_peak;
+        if (hm >= at(9, 0) && hm < at(16, 0))     return r.day;
+        if (hm >= at(16, 0) && hm < at(19, 0))    return r.evening_peak;
+        if (hm >= at(19, 0) && hm < at(21, 30))   return r.evening;
         return r.night;
+    }
+
+    function progressLoadFactor(ratio) {
+        if (ratio <= 0) return 0.15;
+        if (ratio >= 1) return 0.15;
+        const s = Math.sin(ratio * Math.PI);
+        return 0.15 + 0.85 * Math.pow(s, 2.0);
     }
 
     function getBusLoad(bus) {
         if (bus.phase === 'parked' || bus.phase === 'lunch' || bus.phase === 'inDepot') return null;
+
         const route = ROUTES[bus.routeId];
         const [minPct, maxPct] = getLoadRange(route, simTime);
+
         const seed = bus.id.split('').reduce((a, c) => a + c.charCodeAt(0), 0);
         const slot = Math.floor(simTime / (3 * 60 * 1000));
         const rnd = seededNoise(seed * 31 + slot, 1);
         const targetPct = minPct + (maxPct - minPct) * rnd;
-        let ratio = bus.phase === 'departing' ? 0 : (bus.phase === 'arriving' ? 1 : (bus.direction > 0 ? bus.progress / route.pathLength : 1 - bus.progress / route.pathLength));
-        const factor = ratio <= 0 || ratio >= 1 ? 0.15 : 0.15 + 0.85 * Math.pow(Math.sin(ratio * Math.PI), 2.0);
-        return Math.max(1, Math.min(100, Math.round(targetPct * factor)));
+
+        let ratio;
+        if (bus.phase === 'departing') ratio = 0;
+        else if (bus.phase === 'arriving') ratio = 1;
+        else {
+            const raw = bus.progress / route.pathLength;
+            ratio = bus.direction > 0 ? raw : 1 - raw;
+        }
+
+        const factor = progressLoadFactor(ratio);
+        const pct = Math.round(targetPct * factor);
+        return Math.max(1, Math.min(100, pct));
     }
 
-    function getBusPosition(bus) {
-        const route = ROUTES[bus.routeId];
-        if (bus.phase === 'parked' || bus.phase === 'lunch' || bus.phase === 'inDepot') {
-            const spots = bus.currentTerminal === 'start' ? route.parkings.start.spots : route.parkings.end.spots;
-            return spots[bus.parkingIndex % spots.length];
+    function loadColor(pct) {
+        if (pct >= 80) return '#dc2626';
+        if (pct >= 60) return '#f59e0b';
+        if (pct >= 30) return '#2563eb';
+        return '#10b981';
+    }
+
+    function loadLabel(pct) {
+        if (pct >= 80) return 'битком';
+        if (pct >= 60) return 'плотно';
+        if (pct >= 30) return 'средне';
+        return 'свободно';
+    }
+
+    // ============================================================
+    // 🎨 ПОПАП ОСТАНОВКИ — приятный редизайн
+    // ============================================================
+    function buildStopPopup(stop, route) {
+        const zoneKmh = stop.s <= route.sPort ? route.speed1Kmh : route.speed2Kmh;
+        const isFastZone = stop.s > route.sPort;
+
+        const byDir = { 1: [], '-1': [] };
+        for (const bus of buses) {
+            if (bus.routeId !== route.id) continue;
+            for (const dir of [1, -1]) {
+                const sec = etaToStop(bus, stop.s, dir);
+                if (sec !== null) byDir[dir].push(sec);
+            }
         }
-        if (bus.phase === 'departing' || bus.phase === 'arriving') {
-            const t = 1 - (bus.transitRemaining / CONFIG.TRANSIT_SEC);
-            const e = easeInOutCubic(Math.max(0, Math.min(1, t)));
-            return [bus.transitFrom[0] + e*(bus.transitTo[0]-bus.transitFrom[0]), bus.transitFrom[1] + e*(bus.transitTo[1]-bus.transitFrom[1])];
+        byDir[1].sort((a, b) => a - b);
+        byDir[-1].sort((a, b) => a - b);
+
+        const zoneColor = isFastZone ? '#10b981' : '#2563eb';
+        const zoneBg = isFastZone ? '#ecfdf5' : '#eff6ff';
+        const zoneIcon = isFastZone ? 'fa-gauge-high' : 'fa-gauge';
+
+        let html = `<div style="font-family: 'Inter', sans-serif; min-width: 290px; padding: 2px;">`;
+
+        html += `<div style="display: flex; align-items: center; gap: 10px; margin-bottom: 12px;">
+            <div style="width: 34px; height: 34px; border-radius: 10px; background: ${zoneBg}; color: ${zoneColor}; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 15px;">
+                <i class="fas fa-location-dot"></i>
+            </div>
+            <div style="flex: 1; min-width: 0;">
+                <div style="font-weight: 700; font-size: 14px; color: #1f2937; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${stop.name}</div>
+                <div style="display: inline-flex; align-items: center; gap: 4px; margin-top: 3px; padding: 2px 7px; border-radius: 6px; background: ${zoneBg}; color: ${zoneColor}; font-size: 10.5px; font-weight: 600;">
+                    <i class="fas ${zoneIcon}" style="font-size: 9px;"></i>
+                    <span>~${zoneKmh} км/ч</span>
+                </div>
+            </div>
+        </div>`;
+
+        const etaChip = (sec, isFirst) => {
+            const mins = Math.max(1, Math.round(sec / 60));
+            const txt = mins >= 60 ? `${Math.floor(mins/60)}ч ${mins%60}м` : `${mins} мин`;
+            if (isFirst) {
+                return `<span style="display: inline-flex; align-items: center; gap: 4px; padding: 4px 9px; border-radius: 8px; background: ${route.color}; color: #fff; font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; box-shadow: 0 1px 3px ${route.color}40;">${txt}</span>`;
+            }
+            return `<span style="display: inline-flex; align-items: center; gap: 4px; padding: 4px 9px; border-radius: 8px; background: #f3f4f6; color: #4b5563; font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums;">${txt}</span>`;
+        };
+
+        const buildDirRow = (dir, secs) => {
+            if (secs.length === 0) return '';
+            const dirName = dir === 1 ? route.directionNames.forward : route.directionNames.backward;
+            const arrowIcon = dir === 1 ? 'fa-arrow-right' : 'fa-arrow-left';
+            const chips = secs.slice(0, 5).map((s, i) => etaChip(s, i === 0)).join('');
+            return `<div style="padding: 10px 0; border-top: 1px solid #f0f0f0;">
+                <div style="display: flex; align-items: center; gap: 7px; margin-bottom: 8px;">
+                    <span style="display: inline-block; background: ${route.color}; color: white; padding: 2px 7px; border-radius: 6px; font-size: 11px; font-weight: 800; letter-spacing: -0.2px;">${route.id}</span>
+                    <i class="fas ${arrowIcon}" style="color: ${route.color}; font-size: 11px;"></i>
+                    <span style="font-size: 12px; font-weight: 600; color: #374151; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${dirName}</span>
+                </div>
+                <div style="display: flex; flex-wrap: wrap; gap: 5px;">${chips}</div>
+            </div>`;
+        };
+
+        const row1 = buildDirRow(1, byDir[1]);
+        const row2 = buildDirRow(-1, byDir[-1]);
+
+        if (!row1 && !row2) {
+            html += `<div style="display: flex; align-items: center; gap: 10px; padding: 12px 14px; background: #f9fafb; border-radius: 10px; border: 1px dashed #e5e7eb;">
+                <i class="fas fa-moon" style="color: #9ca3af; font-size: 16px;"></i>
+                <div style="font-size: 12px; color: #6b7280; line-height: 1.35;">Сейчас на линии нет автобусов в этом направлении</div>
+            </div>`;
+        } else {
+            html += row1 + row2;
         }
-        const path = route.path, cum = route.cumPath, s = bus.progress;
-        if (s <= 0) return path[0];
-        if (s >= cum[cum.length-1]) return path[path.length-1];
+
+        html += `</div>`;
+        return html;
+    }
+
+    function positionAtProgress(route, s) {
+        const path = route.path, cum = route.cumPath;
+        if (s <= 0) return [path[0][0], path[0][1]];
+        if (s >= cum[cum.length-1]) return [path[path.length-1][0], path[path.length-1][1]];
         for (let i = 1; i < cum.length; i++) {
             if (s <= cum[i]) {
                 const t = (s - cum[i-1]) / (cum[i]-cum[i-1]);
                 return [path[i-1][0] + t*(path[i][0]-path[i-1][0]), path[i-1][1] + t*(path[i][1]-path[i-1][1])];
             }
         }
-        return path[path.length-1];
+        return [path[path.length-1][0], path[path.length-1][1]];
+    }
+
+    function slicePath(route, s1, s2) {
+        if (s1 > s2) [s1, s2] = [s2, s1];
+        const result = [positionAtProgress(route, s1)];
+        for (let i = 0; i < route.path.length; i++) {
+            if (route.cumPath[i] > s1+1e-6 && route.cumPath[i] < s2-1e-6) {
+                result.push([route.path[i][0], route.path[i][1]]);
+            }
+        }
+        result.push(positionAtProgress(route, s2));
+        return result;
+    }
+
+    function getBusPosition(bus) {
+        if (bus.phase === 'parked' || bus.phase === 'lunch' || bus.phase === 'inDepot') return getParkingPosition(bus);
+        if (bus.phase === 'departing' || bus.phase === 'arriving') {
+            const t = 1 - (bus.transitRemaining / CONFIG.TRANSIT_SEC);
+            const e = easeInOutCubic(Math.max(0, Math.min(1, t)));
+            const from = bus.transitFrom, to = bus.transitTo;
+            return [from[0] + e*(to[0]-from[0]), from[1] + e*(to[1]-from[1])];
+        }
+        const route = ROUTES[bus.routeId];
+        return positionAtProgress(route, bus.progress);
     }
 
     function busBearing(bus) {
         const route = ROUTES[bus.routeId];
         let from, to;
-        if (bus.phase === 'departing' || bus.phase === 'arriving') { from = [bus.lat, bus.lng]; to = bus.transitTo; }
-        else if (bus.phase === 'driving') {
+        if (bus.phase === 'departing' || bus.phase === 'arriving') {
+            from = [bus.lat, bus.lng];
+            to = bus.transitTo;
+        } else if (bus.phase === 'driving') {
             let idx = route.cumPath.length - 1;
-            for (let i = 1; i < route.cumPath.length; i++) { if (bus.progress <= route.cumPath[i]) { idx = i; break; } }
-            if (bus.direction > 0) { from = route.path[Math.max(0, idx - 1)]; to = route.path[Math.min(route.path.length - 1, idx)]; }
-            else { from = route.path[Math.min(route.path.length - 1, idx)]; to = route.path[Math.max(0, idx - 1)]; }
-        } else { return 0; }
-        const dsx = to[1] - from[1], dsy = -(to[0] - from[0]);
+            for (let i = 1; i < route.cumPath.length; i++) {
+                if (bus.progress <= route.cumPath[i]) { idx = i; break; }
+            }
+            if (bus.direction > 0) {
+                from = route.path[Math.max(0, idx - 1)];
+                to   = route.path[Math.min(route.path.length - 1, idx)];
+            } else {
+                from = route.path[Math.min(route.path.length - 1, idx)];
+                to   = route.path[Math.max(0, idx - 1)];
+            }
+        } else {
+            return 0;
+        }
+        const dsx = to[1] - from[1];
+        const dsy = -(to[0] - from[0]);
         if (dsx === 0 && dsy === 0) return 0;
         return Math.atan2(dsx, -dsy) * 180 / Math.PI;
     }
 
-    // ============================================================
-    // 3. СОСТОЯНИЕ АВТОБУСА (Время)
-    // ============================================================
+    function angularDiff(a, b) {
+        return Math.abs(((a - b) % 360 + 540) % 360 - 180);
+    }
+
+    function getBusDirection(bus) {
+        if (bus.phase === 'parked' || bus.phase === 'arriving' || bus.phase === 'lunch' || bus.phase === 'inDepot') {
+            return bus.currentTerminal === 'start' ? 1 : -1;
+        }
+        return bus.direction;
+    }
+
+    function elapsedToProgress(elapsedSec, direction, route) {
+        let timeLeft = elapsedSec;
+        let tripP = 0;
+        const stops = direction > 0 ? route.intermediateStops : [...route.intermediateStops].reverse();
+
+        const travelFromTo = (p1, p2) => {
+            if (direction > 0) return travelTimeSec(route, p1, p2);
+            return travelTimeSec(route, route.pathLength - p2, route.pathLength - p1);
+        };
+
+        const advance = (p, dt) => {
+            if (direction > 0) return computeTargetProgress({ progress: p, direction: 1 }, route, dt);
+            const endRoute = computeTargetProgress({ progress: route.pathLength - p, direction: -1 }, route, dt);
+            return route.pathLength - endRoute;
+        };
+
+        for (const stop of stops) {
+            const nextP = direction > 0 ? stop.s : (route.pathLength - stop.s);
+            const needed = travelFromTo(tripP, nextP);
+            if (timeLeft < needed) return { tripP: advance(tripP, timeLeft), pauseRemaining: 0 };
+            timeLeft -= needed;
+            tripP = nextP;
+            if (timeLeft < CONFIG.STOP_PAUSE_SEC) return { tripP, pauseRemaining: CONFIG.STOP_PAUSE_SEC - timeLeft };
+            timeLeft -= CONFIG.STOP_PAUSE_SEC;
+        }
+        return { tripP: advance(tripP, timeLeft), pauseRemaining: 0 };
+    }
+
     function getBusStateAt(bus, targetMs) {
         const route = ROUTES[bus.routeId];
+
+        // 🆕 Проверка: рабочий день закончился → в парке
         if (targetMs > getEndOfDayMs(bus, route)) {
-            return { phase: 'inDepot', direction: 1, progress: 0, pauseRemaining: 0, currentTerminal: 'start', departureTime: null, transitFrom: null, transitTo: null, transitRemaining: 0 };
+            return {
+                phase: 'inDepot',
+                direction: 1,
+                progress: 0,
+                pauseRemaining: 0,
+                currentTerminal: 'start',
+                departureTime: null,
+                transitFrom: null, transitTo: null, transitRemaining: 0
+            };
         }
-        const d = new Date(targetMs); const todayStart = new Date(d); todayStart.setHours(0, 0, 0, 0);
-        const dayStartMs = todayStart.getTime(); const DAY_MS = 86400000;
-        const TRANSIT = CONFIG.TRANSIT_SEC, TRIP = route.oneWaySec;
+
+        const d = new Date(targetMs);
+        const todayStart = new Date(d);
+        todayStart.setHours(0, 0, 0, 0);
+        const dayStartMs = todayStart.getTime();
+        const DAY_MS = 86400000;
+        const TRANSIT = CONFIG.TRANSIT_SEC;
+        const TRIP = route.oneWaySec;
 
         const allDeps = [];
         for (const dayOffset of [-1, 0, 1]) {
             const base = dayStartMs + dayOffset * DAY_MS;
-            for (const t of bus.schedule.start) { const [h, m] = t.split(':').map(Number); allDeps.push({ time: base + (h * 60 + m) * 60000, dir: 1 }); }
-            for (const t of bus.schedule.end) { const [h, m] = t.split(':').map(Number); allDeps.push({ time: base + (h * 60 + m) * 60000, dir: -1 }); }
+            for (const t of bus.schedule.start) {
+                const [h, m] = t.split(':').map(Number);
+                allDeps.push({ time: base + (h * 60 + m) * 60000, dir: 1 });
+            }
+            for (const t of bus.schedule.end) {
+                const [h, m] = t.split(':').map(Number);
+                allDeps.push({ time: base + (h * 60 + m) * 60000, dir: -1 });
+            }
         }
         allDeps.sort((a, b) => a.time - b.time);
 
         let lastDep = null, nextDep = null;
-        for (const dep of allDeps) { if (dep.time <= targetMs) lastDep = dep; else { nextDep = dep; break; } }
+        for (const dep of allDeps) {
+            if (dep.time <= targetMs) lastDep = dep;
+            else { nextDep = dep; break; }
+        }
 
         if (!lastDep) {
             const dir = nextDep ? nextDep.dir : 1;
             const terminal = dir > 0 ? 'start' : 'end';
-            return { phase: 'parked', direction: dir, progress: terminal === 'start' ? 0 : route.pathLength, pauseRemaining: 0, currentTerminal: terminal, departureTime: nextDep ? nextDep.time : findDeparture(bus.schedule.start, targetMs), transitFrom: null, transitTo: null, transitRemaining: 0 };
+            return {
+                phase: 'parked', direction: dir,
+                progress: terminal === 'start' ? 0 : route.pathLength,
+                pauseRemaining: 0, currentTerminal: terminal,
+                departureTime: nextDep ? nextDep.time : findDeparture(bus.schedule.start, targetMs),
+                transitFrom: null, transitTo: null, transitRemaining: 0
+            };
         }
 
         const elapsedSec = (targetMs - lastDep.time) / 1000;
+
         if (elapsedSec < TRANSIT) {
             const terminal = lastDep.dir > 0 ? 'start' : 'end';
-            const parking = (terminal === 'start' ? route.parkings.start.spots : route.parkings.end.spots)[bus.parkingIndex % (terminal === 'start' ? route.parkings.start.spots.length : route.parkings.end.spots.length)];
-            return { phase: 'departing', direction: lastDep.dir, progress: lastDep.dir > 0 ? 0 : route.pathLength, pauseRemaining: 0, currentTerminal: null, departureTime: null, transitFrom: parking, transitTo: lastDep.dir > 0 ? route.path[0] : route.path[route.path.length - 1], transitRemaining: TRANSIT - elapsedSec };
+            const parking = getParkingPosition({ routeId: bus.routeId, currentTerminal: terminal, parkingIndex: bus.parkingIndex });
+            return {
+                phase: 'departing', direction: lastDep.dir,
+                progress: lastDep.dir > 0 ? 0 : route.pathLength,
+                pauseRemaining: 0, currentTerminal: null, departureTime: null,
+                transitFrom: parking,
+                transitTo: lastDep.dir > 0 ? route.path[0] : route.path[route.path.length - 1],
+                transitRemaining: TRANSIT - elapsedSec
+            };
         }
 
         if (elapsedSec < TRANSIT + TRIP) {
             const driveElapsed = elapsedSec - TRANSIT;
-            let timeLeft = driveElapsed, tripP = 0;
-            const stops = lastDep.dir > 0 ? route.intermediateStops : [...route.intermediateStops].reverse();
-            const advance = (p, dt) => {
-                if (lastDep.dir > 0) return computeTargetProgress({ progress: p, direction: 1 }, route, dt);
-                return route.pathLength - computeTargetProgress({ progress: route.pathLength - p, direction: -1 }, route, dt);
+            const result = elapsedToProgress(driveElapsed, lastDep.dir, route);
+            const progress = lastDep.dir > 0 ? result.tripP : route.pathLength - result.tripP;
+            return {
+                phase: 'driving', direction: lastDep.dir, progress,
+                pauseRemaining: result.pauseRemaining,
+                currentTerminal: null, departureTime: null,
+                transitFrom: null, transitTo: null, transitRemaining: 0
             };
-            let pauseRem = 0;
-            for (const stop of stops) {
-                const nextP = lastDep.dir > 0 ? stop.s : (route.pathLength - stop.s);
-                const needed = lastDep.dir > 0 ? travelTimeSec(route, tripP, nextP) : travelTimeSec(route, route.pathLength - nextP, route.pathLength - tripP);
-                if (timeLeft < needed) { tripP = advance(tripP, timeLeft); pauseRem = 0; break; }
-                timeLeft -= needed; tripP = nextP;
-                if (timeLeft < CONFIG.STOP_PAUSE_SEC) { pauseRem = CONFIG.STOP_PAUSE_SEC - timeLeft; break; }
-                timeLeft -= CONFIG.STOP_PAUSE_SEC;
-            }
-            if (timeLeft >= 0 && pauseRem === 0) tripP = advance(tripP, timeLeft);
-            const progress = lastDep.dir > 0 ? tripP : route.pathLength - tripP;
-            return { phase: 'driving', direction: lastDep.dir, progress, pauseRemaining: pauseRem, currentTerminal: null, departureTime: null, transitFrom: null, transitTo: null, transitRemaining: 0 };
         }
 
         if (elapsedSec < TRANSIT + TRIP + TRANSIT) {
             const arriveElapsed = elapsedSec - TRANSIT - TRIP;
             const terminal = lastDep.dir > 0 ? 'end' : 'start';
-            const parking = (terminal === 'start' ? route.parkings.start.spots : route.parkings.end.spots)[bus.parkingIndex % (terminal === 'start' ? route.parkings.start.spots.length : route.parkings.end.spots.length)];
-            return { phase: 'arriving', direction: lastDep.dir, progress: lastDep.dir > 0 ? route.pathLength : 0, pauseRemaining: 0, currentTerminal: terminal, departureTime: null, transitFrom: lastDep.dir > 0 ? route.path[route.path.length - 1] : route.path[0], transitTo: parking, transitRemaining: TRANSIT - arriveElapsed };
+            const parking = getParkingPosition({ routeId: bus.routeId, currentTerminal: terminal, parkingIndex: bus.parkingIndex });
+            return {
+                phase: 'arriving', direction: lastDep.dir,
+                progress: lastDep.dir > 0 ? route.pathLength : 0,
+                pauseRemaining: 0, currentTerminal: terminal, departureTime: null,
+                transitFrom: lastDep.dir > 0 ? route.path[route.path.length - 1] : route.path[0],
+                transitTo: parking,
+                transitRemaining: TRANSIT - arriveElapsed
+            };
         }
 
         const terminal = lastDep.dir > 0 ? 'end' : 'start';
-        const nextDeparture = nextDep ? nextDep.time : findDeparture(terminal === 'start' ? bus.schedule.start : bus.schedule.end, targetMs);
-        
+        const nextDeparture = nextDep ? nextDep.time : findDeparture(
+            terminal === 'start' ? bus.schedule.start : bus.schedule.end, targetMs);
+
+        // 🆕 Обед: стоянка > 30 минут
         if (nextDeparture - targetMs > CONFIG.LUNCH_THRESHOLD_MS) {
-            return { phase: 'lunch', direction: terminal === 'start' ? 1 : -1, progress: terminal === 'start' ? 0 : route.pathLength, pauseRemaining: 0, currentTerminal: terminal, departureTime: nextDeparture, transitFrom: null, transitTo: null, transitRemaining: 0 };
+            return {
+                phase: 'lunch', direction: terminal === 'start' ? 1 : -1,
+                progress: terminal === 'start' ? 0 : route.pathLength,
+                pauseRemaining: 0, currentTerminal: terminal,
+                departureTime: nextDeparture,
+                transitFrom: null, transitTo: null, transitRemaining: 0
+            };
         }
-        return { phase: 'parked', direction: terminal === 'start' ? 1 : -1, progress: terminal === 'start' ? 0 : route.pathLength, pauseRemaining: 0, currentTerminal: terminal, departureTime: nextDeparture, transitFrom: null, transitTo: null, transitRemaining: 0 };
+
+        return {
+            phase: 'parked', direction: terminal === 'start' ? 1 : -1,
+            progress: terminal === 'start' ? 0 : route.pathLength,
+            pauseRemaining: 0, currentTerminal: terminal,
+            departureTime: nextDeparture,
+            transitFrom: null, transitTo: null, transitRemaining: 0
+        };
     }
 
-    // ============================================================
-    // 4. ОТРИСОВКА UI
-    // ============================================================
-    function makeBusIcon(bus) {
+    buses.forEach(bus => {
+        const state = getBusStateAt(bus, simTime);
+        Object.assign(bus, state);
+        const pos = getBusPosition(bus);
+        bus.lat = pos[0];
+        bus.lng = pos[1];
+    });
+
+    function getDirectionName(bus) {
         const route = ROUTES[bus.routeId];
-        let bg = route.color;
-        let icon = `<span>${route.id}</span>`;
-        
-        if (bus.phase === 'inDepot') { bg = DEPOT_COLOR; icon = `<i class="fas fa-warehouse" style="font-size:12px"></i>`; }
-        else if (bus.phase === 'lunch') { bg = LUNCH_COLOR; icon = `<i class="fas fa-utensils" style="font-size:12px"></i>`; }
-        else if (bus.phase === 'parked') { bg = PARKED_COLOR; icon = `<i class="fas fa-pause" style="font-size:12px"></i>`; }
-        else if (bus.phase === 'departing' || bus.phase === 'arriving') { bg = TRANSIT_COLOR; icon = `<i class="fas fa-bus" style="font-size:12px"></i>`; }
-
-        const load = getBusLoad(bus);
-        const loadHtml = load !== null ? `<div class="bus-marker-load" style="color:${bg}">${load}%</div>` : '';
-        
-        let arrowHtml = '';
-        if (bus.phase !== 'parked' && bus.phase !== 'lunch' && bus.phase !== 'inDepot') {
-            const angle = busBearing(bus);
-            arrowHtml = `<div class="bus-marker-arrow" style="transform: translateX(-50%) rotate(${angle}deg);"><i class="fas fa-caret-up"></i></div>`;
-        }
-
-        return L.divIcon({
-            className: '',
-            html: `<div class="bus-marker-container">
-                <div class="bus-marker-main" style="background: ${bg};">
-                    ${icon}
-                    <div class="bus-marker-badge"><i class="fas fa-bus"></i></div>
-                    ${arrowHtml}
-                </div>
-                ${loadHtml}
-            </div>`,
-            iconSize: [40, 50],
-            iconAnchor: [20, 45]
-        });
+        if (bus.phase === 'parked' || bus.phase === 'arriving' || bus.phase === 'lunch' || bus.phase === 'inDepot')
+            return bus.currentTerminal === 'start' ? route.directionNames.forward : route.directionNames.backward;
+        return bus.direction > 0 ? route.directionNames.forward : route.directionNames.backward;
     }
 
     function getPopupHtml(bus) {
         const route = ROUTES[bus.routeId];
+        const spd = busSpeedLabel(bus);
+
+        let nextLine;
+        if (bus.phase === 'inDepot') {
+            nextLine = '<span style="color:#6b7280;">автобус в парке</span>';
+        } else if (bus.phase === 'lunch') {
+            nextLine = `<span style="color:#a855f7;">на обеде · отправление в ${formatTime(bus.departureTime)}</span>`;
+        } else {
+            const next = getNextStop(bus);
+            nextLine = next
+                ? `<b>${next.stop.name}</b> — через ${formatEta(next.sec)}`
+                : '<span style="color:#9ca3af;">—</span>';
+        }
+
         const load = getBusLoad(bus);
-        const loadPct = load !== null ? load : 0;
-        const loadColor = load >= 80 ? '#dc2626' : load >= 60 ? '#f59e0b' : load >= 30 ? '#2563eb' : '#10b981';
-        const loadLabel = load >= 80 ? 'Битком' : load >= 60 ? 'Плотно' : load >= 30 ? 'Средне' : 'Свободно';
+        let loadHtml;
+        if (load === null) {
+            loadHtml = '<span style="color:#9ca3af;">—</span>';
+        } else {
+            const color = loadColor(load);
+            const label = loadLabel(load);
+            loadHtml = `<b style="color:${color};">${load}% · ${label}</b>
+                <div style="margin-top:4px; height:6px; background:#e5e7eb; border-radius:3px; overflow:hidden;">
+                    <div style="width:${load}%; height:100%; background:${color}; border-radius:3px; transition: width 0.4s;"></div>
+                </div>`;
+        }
 
-        let statusText = '';
-        if (bus.phase === 'inDepot') statusText = 'В парке';
-        else if (bus.phase === 'lunch') statusText = `Обед. Выезд в ${formatTime(bus.departureTime)}`;
-        else if (bus.phase === 'parked') statusText = `Ожидание. Выезд в ${formatTime(bus.departureTime)}`;
-        else if (bus.phase === 'driving') statusText = 'В пути';
-        else statusText = 'Маневрирует';
-
-        return `<div class="popup-card">
-            <div class="popup-header" style="background: ${route.color};">
-                <div>
-                    <div class="route-num">№ ${route.id}</div>
-                    <div class="route-dir">${bus.direction > 0 ? route.directionNames.forward : route.directionNames.backward}</div>
-                </div>
-                <i class="fas fa-bus" style="font-size: 24px; opacity: 0.5;"></i>
-            </div>
-            <div class="popup-body">
-                <div class="popup-row"><span>Статус:</span> <b>${statusText}</b></div>
-                <div class="popup-row"><span>Заполненность:</span> <b style="color:${loadColor};">${loadPct}% · ${loadLabel}</b></div>
-                <div class="popup-progress">
-                    <div class="popup-progress-bar" style="width: ${loadPct}%; background: ${loadColor};"></div>
-                </div>
-                <div class="popup-row" style="margin-top: 10px;"><span>Госномер:</span> <b>А${Math.floor(Math.random()*900)+100}МР70</b></div>
-                <div class="popup-row"><span>Перевозчик:</span> <b>${bus.carrier || 'Не указан'}</b></div>
-            </div>
-        </div>`;
+        return `<b>${bus.name}</b><br>
+            Маршрут: ${route.id}<br>
+            Направление: ${getDirectionName(bus)}<br>
+            Следующая остановка: ${nextLine}<br>
+            Класс автобуса: ${bus.busClass}<br>
+            Доступная среда: ${bus.accessible ? 'да' : 'нет'}<br>
+            Перевозчик: ${bus.carrier}<br>
+            Заполненность автобуса: ${loadHtml}<br>
+            Скорость: <b style="color: ${spd.kmh > 0 ? route.color : '#94a3b8'};">${spd.text}</b>`;
     }
 
-    // ============================================================
-    // 5. ИНИЦИАЛИЗАЦИЯ И АНИМАЦИЯ
-    // ============================================================
-    let mapLayers = L.layerGroup().addTo(map);
+    function makeBusIcon(bus) {
+        const route = ROUTES[bus.routeId];
+        const isActive = bus.id === activeBusId;
+        const size = isActive ? 38 : 32;
+        const border = isActive ? '3px' : '2px';
+        const fontSize = isActive ? '16px' : '14px';
+        const badgeFontSize = isActive ? '12px' : '11px';
+        const badgePadding = isActive ? '3px 6px' : '2px 5px';
+        const badgeGap = 1;
+        let bg, icon, anim = '';
+        if (bus.phase === 'inDepot') { bg = DEPOT_COLOR; icon = '<i class="fas fa-warehouse"></i>'; }
+        else if (bus.phase === 'lunch') { bg = LUNCH_COLOR; icon = '<i class="fas fa-utensils"></i>'; }
+        else if (bus.phase === 'parked') { bg = PARKED_COLOR; icon = '<i class="fas fa-pause"></i>'; anim = 'animation: waiting-pulse 2s infinite;'; }
+        else if (bus.phase === 'departing' || bus.phase === 'arriving') { bg = TRANSIT_COLOR; icon = '<i class="fas fa-bus"></i>'; }
+        else { bg = route.color; icon = '<i class="fas fa-bus"></i>'; }
 
-    function initApp() {
-        mapLayers.clearLayers();
-        buses = [];
-        ROUTES = {};
+        let arrow = '';
+        if (bus.phase !== 'parked' && bus.phase !== 'lunch' && bus.phase !== 'inDepot') {
+            const angle = busBearing(bus);
+            const rad = angle * Math.PI / 180;
+            const r = size / 2 + 3;
+            const ax = Math.sin(rad) * r;
+            const ay = -Math.cos(rad) * r;
+            arrow = `<div style="position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%) translate(${ax}px, ${ay}px); pointer-events: none;">
+                <i class="fas fa-caret-up" style="display: block; transform: rotate(${angle}deg); color: ${bg}; font-size: 16px; line-height: 1; filter: drop-shadow(0 1px 1px rgba(0,0,0,0.35));"></i>
+            </div>`;
+        }
 
-        for (const routeId in ROUTES_DATA) {
-            const route = ROUTES_DATA[routeId];
-            ROUTES[routeId] = route;
-            initRoute(route);
+        const badgeWidth = route.id.length * 8 + 14;
+        const totalWidth = size + badgeGap + badgeWidth;
 
-            // Отрисовка остановок
-            route.stopsWithS.forEach((stop, i) => {
-                const isEndpoint = i === 0 || i === route.stopsWithS.length - 1;
-                L.circleMarker([stop.lat, stop.lng], {
-                    radius: isEndpoint ? 6 : 4, color: route.color, fillColor: '#fff', fillOpacity: 1, weight: 2
-                }).bindTooltip(stop.name, { permanent: isEndpoint, direction: 'top', offset: [0,-6] }).addTo(mapLayers);
-            });
+        return L.divIcon({
+            className: '',
+            html: `<div style="position: relative; width: ${totalWidth}px; height: ${size}px;">
+                <div style="position: absolute; left: 0; top: 0; width: ${size}px; height: ${size}px;">
+                    <div style="background: ${bg}; width: 100%; height: 100%; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-size: ${fontSize}; border: ${border} solid white; box-shadow: 0 2px 8px rgba(0,0,0,0.3); ${anim}">${icon}</div>
+                    ${arrow}
+                </div>
+                <div class="bus-route-badge" style="position: absolute; left: ${size + badgeGap}px; top: 50%; transform: translateY(-50%); color: ${route.color}; border: 1.5px solid ${route.color}; padding: ${badgePadding}; font-size: ${badgeFontSize};">${route.id}</div>
+            </div>`,
+            iconSize: [totalWidth, size],
+            iconAnchor: [size / 2, size / 2]
+        });
+    }
 
-            // Отрисовка линии маршрута (подложка)
-            L.polyline(route.path, { color: route.color, weight: 4, opacity: 0.5 }).addTo(mapLayers);
+    function updateBusIcon(bus) { if (bus.marker) bus.marker.setIcon(makeBusIcon(bus)); }
+    function updatePopup(bus) { bus.marker.setPopupContent(getPopupHtml(bus)); }
 
-            // Создание автобусов
-            route.buses.forEach((cfg, i) => {
-                buses.push({
-                    ...cfg, routeId: route.id, parkingIndex: i,
-                    progress: 0, direction: 1, pauseRemaining: 0, phase: 'parked',
-                    currentTerminal: 'start', departureTime: null,
-                    transitFrom: null, transitTo: null, transitRemaining: 0,
-                    lat: 0, lng: 0, marker: null, _lastBearing: undefined
-                });
+    buses.forEach(bus => {
+        bus.marker = L.marker([bus.lat, bus.lng], { icon: makeBusIcon(bus), bubblingMouseEvents: false })
+            .bindPopup(getPopupHtml(bus));
+        bus.marker.on('click', () => setActiveBus(bus.id));
+    });
+
+    function setActiveBus(id) {
+        if (id === activeBusId) return;
+        const old = activeBusId; activeBusId = id;
+        buses.forEach(b => { if (b.id === old || b.id === id) updateBusIcon(b); });
+        updateRouteHighlight();
+        updateNextStopHighlight();
+        renderBusList('all');
+    }
+
+    function computeETA(bus) {
+        const route = ROUTES[bus.routeId];
+        const s = bus.progress;
+        let travelT, pauses;
+        if (bus.direction > 0) {
+            travelT = travelTimeSec(route, s, route.pathLength);
+            pauses = 0;
+            for (const stop of route.intermediateStops) if (stop.s > s+1) pauses++;
+        } else {
+            travelT = travelTimeSec(route, 0, s);
+            pauses = 0;
+            for (const stop of route.intermediateStops) if (stop.s < s-1) pauses++;
+        }
+        return Math.max(1, Math.round((travelT + pauses*CONFIG.STOP_PAUSE_SEC) / 60));
+    }
+
+    function updateRouteHighlight() {
+        for (const routeId in ROUTES) {
+            const r = ROUTES[routeId];
+            r.passedLayer.setLatLngs([]);
+            r.remainingLayer.setLatLngs(r.path);
+        }
+        const bus = buses.find(b => b.id === activeBusId);
+        if (!bus) return;
+        const route = ROUTES[bus.routeId];
+
+        let effDir = bus.direction;
+        let effS   = bus.progress;
+        if (bus.phase === 'parked' || bus.phase === 'arriving' || bus.phase === 'lunch' || bus.phase === 'inDepot') {
+            effDir = bus.currentTerminal === 'start' ? 1 : -1;
+            effS   = effDir > 0 ? 0 : route.pathLength;
+        }
+
+        if (effDir > 0) {
+            route.passedLayer.setLatLngs(slicePath(route, 0, effS));
+            route.remainingLayer.setLatLngs(slicePath(route, effS, route.pathLength));
+        } else {
+            route.passedLayer.setLatLngs(slicePath(route, effS, route.pathLength));
+            route.remainingLayer.setLatLngs(slicePath(route, 0, effS));
+        }
+    }
+
+    let nextStopRing = null;
+    let nextStopRingName = null;
+
+    function updateNextStopHighlight() {
+        const bus = buses.find(b => b.id === activeBusId);
+        const next = bus ? getNextStop(bus) : null;
+
+        if (!next) {
+            if (nextStopRing) { map.removeLayer(nextStopRing); nextStopRing = null; nextStopRingName = null; }
+            return;
+        }
+        if (nextStopRingName === next.stop.name && nextStopRing) return;
+
+        if (nextStopRing) map.removeLayer(nextStopRing);
+        nextStopRing = L.circleMarker([next.stop.lat, next.stop.lng], {
+            radius: 15, color: '#f59e0b', fillColor: '#f59e0b',
+            fillOpacity: 0.15, weight: 3, className: 'next-stop-ring'
+        }).addTo(map);
+        nextStopRing.bringToFront();
+        nextStopRingName = next.stop.name;
+    }
+
+    function getStatusText(bus) {
+        if (bus.phase === 'inDepot') return { time: '—', label: 'в парке', color: DEPOT_COLOR };          // 🆕
+        if (bus.phase === 'lunch')   return { time: formatTime(bus.departureTime), label: 'обед · отправление', color: LUNCH_COLOR }; // 🆕
+        if (bus.phase === 'parked') return { time: formatTime(bus.departureTime), label: 'отправление (МСК)', color: '#f59e0b' };
+        if (bus.phase === 'departing') return { time: 'выезд', label: 'с парковки', color: TRANSIT_COLOR };
+        if (bus.phase === 'arriving') return { time: 'заезд', label: 'на парковку', color: TRANSIT_COLOR };
+        return { time: `${computeETA(bus)} мин`, label: 'до конечной', color: '#1f2937' };
+    }
+
+    function renderBusList(filterRoute = 'all') {
+        updateRouteSummary();
+        const el = document.getElementById('busList');
+        if (!el) return;
+        el.innerHTML = '';
+
+        let filtered = buses;
+        if (currentSelections.length > 0) {
+            filtered = buses.filter(bus => {
+                const dir = getBusDirection(bus);
+                return currentSelections.some(s => s.routeId === bus.routeId && s.direction === dir);
             });
         }
 
-        // Начальная расстановка автобусов
-        buses.forEach(bus => {
-            const state = getBusStateAt(bus, simTime);
-            Object.assign(bus, state);
-            const pos = getBusPosition(bus);
-            bus.lat = pos[0]; bus.lng = pos[1];
-
-            bus.marker = L.marker([bus.lat, bus.lng], { icon: makeBusIcon(bus) })
-                .bindPopup(getPopupHtml(bus))
-                .addTo(mapLayers);
+        filtered.forEach(bus => {
+            const isActive = bus.id === activeBusId;
+            let st = getStatusText(bus);
+            if (isActive && bus.phase === 'driving') {
+                const next = getNextStop(bus);
+                if (next) st = { time: formatEta(next.sec), label: `→ ${next.stop.name}`, color: '#f59e0b' };
+            }
+            const load = getBusLoad(bus);
+            let loadBarHtml;
+            if (load === null) {
+                loadBarHtml = `<div style="font-size:11px; color:#9ca3af; margin-top:5px;">заполненность: —</div>`;
+            } else {
+                const loadClr = loadColor(load);
+                const loadTxt = loadLabel(load);
+                loadBarHtml = `<div style="display:flex; align-items:center; gap:6px; margin-top:5px;">
+                    <div style="flex:1; height:4px; background:#e5e7eb; border-radius:2px; overflow:hidden;">
+                        <div style="width:${load}%; height:100%; background:${loadClr}; border-radius:2px; transition: width 0.4s;"></div>
+                    </div>
+                    <span style="font-size:11px; font-weight:600; color:${loadClr}; white-space:nowrap;">${load}% · ${loadTxt}</span>
+                </div>`;
+            }
+            const card = document.createElement('div');
+            card.className = 'bus-card' + (isActive ? ' active' : '');
+            card.innerHTML = `
+                <div class="bus-icon"><i class="fas fa-bus"></i></div>
+                <div class="bus-info">
+                    <div class="bus-route">${bus.name}</div>
+                    <div class="bus-details">${getDirectionName(bus)}</div>
+                    ${loadBarHtml}
+                </div>
+                <div class="bus-eta">
+                    <div class="eta-time" style="color: ${st.color};">${st.time}</div>
+                    <div class="eta-label" style="color: ${st.color === '#1f2937' ? '#9ca3af' : st.color};">${st.label}</div>
+                </div>`;
+            card.addEventListener('click', () => {
+                setActiveBus(bus.id);
+                map.setView([bus.lat, bus.lng], 1);
+                bus.marker.openPopup();
+            });
+            el.appendChild(card);
         });
     }
 
-    function updateStatusBar() {
+    let currentSelections = [];
+
+    const picker = document.getElementById('routePicker');
+    const pickerTrigger = document.getElementById('routePickerTrigger');
+    const pickerPanel = document.getElementById('routePickerPanel');
+    const pickerLabel = document.getElementById('routePickerLabel');
+    const pickerClear = document.getElementById('routePickerClear');
+
+    // 🆕 Фильтр «на линии»: обед и парк не считаем
+    function updateRouteSummary() {
+        const summary = document.getElementById('routeSummary');
+        const numEl = document.getElementById('rsNumber');
+        const labelEl = document.getElementById('rsLabel');
+        if (!summary) return;
+        if (currentSelections.length === 0) { summary.classList.remove('visible'); return; }
         let count = 0;
         buses.forEach(bus => {
-            if (bus.phase !== 'lunch' && bus.phase !== 'inDepot' && bus.phase !== 'parked') count++;
+            if (bus.phase === 'lunch' || bus.phase === 'inDepot') return; // 🆕
+            const dir = getBusDirection(bus);
+            if (currentSelections.some(s => s.routeId === bus.routeId && s.direction === dir)) count++;
         });
-        document.getElementById('statusBar').innerHTML = `${count} ТС на линии &middot; данные на ${formatTime(simTime)}`;
+        const n = count;
+        const mod10 = n % 10, mod100 = n % 100;
+        let word = 'автобусов';
+        if (mod10 === 1 && mod100 !== 11) word = 'автобус';
+        else if (mod10 >= 2 && mod10 <= 4 && (mod100 < 10 || mod100 >= 20)) word = 'автобуса';
+        numEl.textContent = count;
+        labelEl.textContent = word;
+        summary.classList.add('visible');
     }
 
-    let lastTime = performance.now();
+    function getPickerItems() {
+        const items = [];
+        for (const routeId in ROUTES) {
+            const r = ROUTES[routeId];
+            items.push({ routeId, dir: 1,  text: `${routeId} (${r.directionNames.forward})` });
+            items.push({ routeId, dir: -1, text: `${routeId} (${r.directionNames.backward})` });
+        }
+        return items;
+    }
+
+    function buildRoutePicker() {
+        const items = getPickerItems();
+        let draftSelections = [...currentSelections];
+        pickerPanel.innerHTML = items.map(d => {
+            const selected = draftSelections.some(s => s.routeId === d.routeId && s.direction === d.dir);
+            return `<div class="rpp-item${selected ? ' selected' : ''}" data-route="${d.routeId}" data-dir="${d.dir}">
+                <span class="rpp-checkbox"><i class="fas fa-check"></i></span>
+                <span class="rpp-dir">${d.text}</span>
+            </div>`;
+        }).join('') + `
+            <div class="rpp-footer">
+                <button class="rpp-btn rpp-btn-reset" id="rppReset"><i class="fas fa-xmark"></i>Сбросить</button>
+                <button class="rpp-btn rpp-btn-apply" id="rppApply" ${draftSelections.length === 0 ? 'disabled' : ''}><i class="fas fa-check"></i>Показать</button>
+            </div>`;
+
+        const updateDraftUI = () => {
+            pickerPanel.querySelectorAll('.rpp-item').forEach(it => {
+                const sel = draftSelections.some(s => s.routeId === it.dataset.route && s.direction === Number(it.dataset.dir));
+                it.classList.toggle('selected', sel);
+            });
+            document.getElementById('rppApply').disabled = (draftSelections.length === 0);
+        };
+
+        pickerPanel.querySelectorAll('.rpp-item').forEach(item => {
+            item.addEventListener('click', () => {
+                const routeId = item.dataset.route;
+                const dir = Number(item.dataset.dir);
+                const idx = draftSelections.findIndex(s => s.routeId === routeId && s.direction === dir);
+                if (idx >= 0) draftSelections.splice(idx, 1);
+                else draftSelections.push({ routeId, direction: dir });
+                updateDraftUI();
+            });
+        });
+
+        document.getElementById('rppReset').addEventListener('click', () => {
+            draftSelections = [];
+            updateDraftUI();
+            currentSelections = [];
+            applyPickerState();
+            renderBusList('all');
+            updateRouteVisibility();
+        });
+
+        document.getElementById('rppApply').addEventListener('click', () => {
+            if (draftSelections.length === 0) return;
+            currentSelections = [...draftSelections];
+            closePicker();
+            applyPickerState();
+            renderBusList('all');
+            updateRouteVisibility();
+        });
+    }
+
+    function applyPickerState() {
+        if (currentSelections.length === 0) {
+            pickerLabel.textContent = 'Выберите маршрут';
+            pickerClear.style.display = 'none';
+            pickerTrigger.classList.remove('open');
+        } else if (currentSelections.length === 1) {
+            const s = currentSelections[0];
+            const r = ROUTES[s.routeId];
+            const dirText = s.direction === 1 ? r.directionNames.forward : r.directionNames.backward;
+            pickerLabel.textContent = `Маршрут ${s.routeId} · ${dirText}`;
+            pickerClear.style.display = 'inline-flex';
+        } else {
+            const routeIds = [...new Set(currentSelections.map(s => s.routeId))];
+            pickerLabel.textContent = `Маршруты: ${routeIds.join(', ')} · ${currentSelections.length} напр.`;
+            pickerClear.style.display = 'inline-flex';
+        }
+    }
+
+    function openPicker() { pickerPanel.classList.add('open'); pickerTrigger.classList.add('open'); }
+    function closePicker() { pickerPanel.classList.remove('open'); pickerTrigger.classList.remove('open'); }
+    function togglePicker() { pickerPanel.classList.contains('open') ? closePicker() : (buildRoutePicker(), openPicker()); }
+
+    pickerTrigger.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (e.target.closest('#routePickerClear')) return;
+        togglePicker();
+    });
+
+    pickerClear.addEventListener('click', (e) => {
+        e.stopPropagation();
+        currentSelections = [];
+        closePicker();
+        applyPickerState();
+        renderBusList('all');
+        updateRouteVisibility();
+    });
+
+    document.addEventListener('click', (e) => {
+        if (!picker.contains(e.target)) closePicker();
+    });
+
+    function updateRouteVisibility() {
+        updateRouteSummary();
+
+        for (const routeId in ROUTES) {
+            const route = ROUTES[routeId];
+            const selectedDirs = currentSelections.filter(s => s.routeId === routeId).map(s => s.direction);
+            const visible = selectedDirs.length > 0;
+
+            [route.passedLayer, route.remainingLayer, ...route.stopMarkers, ...route.parkingMarkers].forEach(layer => {
+                if (visible && !map.hasLayer(layer)) layer.addTo(map);
+                else if (!visible && map.hasLayer(layer)) map.removeLayer(layer);
+            });
+
+            buses.filter(b => b.routeId === routeId).forEach(bus => {
+                const dir = getBusDirection(bus);
+                const showBus = visible && selectedDirs.includes(dir);
+                if (showBus) {
+                    if (!map.hasLayer(bus.marker)) bus.marker.addTo(map);
+                } else {
+                    if (map.hasLayer(bus.marker)) {
+                        bus.marker.closePopup();
+                        map.removeLayer(bus.marker);
+                    }
+                }
+            });
+
+            if (selectedDirs.length === 1) {
+                route.passedLayer.setStyle({ opacity: 0.35 });
+                route.remainingLayer.setStyle({ opacity: 0.35 });
+            } else {
+                route.passedLayer.setStyle({ opacity: 0.7 });
+                route.remainingLayer.setStyle({ opacity: 0.85 });
+            }
+        }
+
+        const activeBus = buses.find(b => b.id === activeBusId);
+        if (nextStopRing && activeBus) {
+            const dir = getBusDirection(activeBus);
+            const showRing = currentSelections.some(s => s.routeId === activeBus.routeId && s.direction === dir);
+            if (showRing) {
+                if (!map.hasLayer(nextStopRing)) nextStopRing.addTo(map);
+            } else {
+                if (map.hasLayer(nextStopRing)) map.removeLayer(nextStopRing);
+            }
+        }
+    }
+
+    let lastTime = performance.now(), renderAccum = 0, popupAccum = 0, clockAccum = 0;
+
     function animate(now) {
         let dt_real = (now - lastTime) / 1000;
         lastTime = now;
         if (dt_real > 1) dt_real = 1;
         if (dt_real <= 0) { requestAnimationFrame(animate); return; }
 
-        simTime = moscowNow(); // Всегда используем реальное время (демо-режим можно добавить позже)
-        
+        simTime = (currentMode === 'real') ? moscowNow() : simTime + dt_real * CONFIG.DEMO_SPEED * 1000;
+        const dt_sim = (currentMode === 'real') ? dt_real : dt_real * CONFIG.DEMO_SPEED;
+
         buses.forEach(bus => {
             const route = ROUTES[bus.routeId];
-            const state = getBusStateAt(bus, simTime);
-            
-            // Если состояние изменилось (например, переход из parked в driving), обновляем попап
-            if (state.phase !== bus.phase) {
-                Object.assign(bus, state);
-                updateBusIcon(bus);
-                bus.marker.setPopupContent(getPopupHtml(bus));
-            } else {
-                Object.assign(bus, state); // Обновляем прогресс/координаты
+
+            if (bus.phase === 'inDepot') {
+                // 🆕 В парке: ничего не делаем, пока не начнётся новый рабочий день
+                if (simTime <= getEndOfDayMs(bus, route)) {
+                    const state = getBusStateAt(bus, simTime);
+                    Object.assign(bus, state);
+                    updateBusIcon(bus); updatePopup(bus);
+                }
+            }
+            else if (bus.phase === 'lunch') {
+                // 🆕 На обеде: ждём отправления
+                if (simTime >= bus.departureTime) {
+                    const terminal = bus.currentTerminal;
+                    bus.phase = 'departing';
+                    bus.direction = terminal === 'start' ? 1 : -1;
+                    bus.progress = bus.direction > 0 ? 0 : route.pathLength;
+                    bus.transitFrom = getParkingPosition(bus);
+                    bus.transitTo = bus.direction > 0 ? route.path[0] : route.path[route.path.length - 1];
+                    bus.transitRemaining = CONFIG.TRANSIT_SEC;
+                    bus.departureTime = null;
+                    updateBusIcon(bus); updatePopup(bus);
+                    renderBusList('all');
+                }
+            }
+            else if (bus.phase === 'parked') {
+                if (simTime >= bus.departureTime) {
+                    const terminal = bus.currentTerminal;
+                    bus.phase = 'departing';
+                    bus.direction = terminal === 'start' ? 1 : -1;
+                    bus.progress = bus.direction > 0 ? 0 : route.pathLength;
+                    bus.transitFrom = getParkingPosition(bus);
+                    bus.transitTo = bus.direction > 0 ? route.path[0] : route.path[route.path.length - 1];
+                    bus.transitRemaining = CONFIG.TRANSIT_SEC;
+                    bus.departureTime = null;
+                    updateBusIcon(bus); updatePopup(bus);
+                    renderBusList('all');
+                } else if (bus.departureTime - simTime > CONFIG.LUNCH_THRESHOLD_MS) {
+                    // 🆕 Стоянка стала длинной → переводим в «обед»
+                    bus.phase = 'lunch';
+                    updateBusIcon(bus); updatePopup(bus);
+                    renderBusList('all');
+                }
+            }
+            else if (bus.phase === 'departing') {
+                bus.transitRemaining -= dt_sim;
+                if (bus.transitRemaining <= 0) {
+                    bus.transitRemaining = 0;
+                    bus.phase = 'driving';
+                    bus.pauseRemaining = 0;
+                    bus.currentTerminal = null;
+                    updateBusIcon(bus); updatePopup(bus);
+                }
+            }
+            else if (bus.phase === 'driving') {
+                if (bus.pauseRemaining > 0) {
+                    bus.pauseRemaining -= dt_sim;
+                    if (bus.pauseRemaining < 0) bus.pauseRemaining = 0;
+                } else {
+                    const np = computeTargetProgress(bus, route, dt_sim);
+
+                    if (bus.direction > 0) {
+                        if (np >= route.pathLength) {
+                            bus.progress = route.pathLength;
+                            bus.phase = 'arriving';
+                            bus.currentTerminal = 'end';
+                            bus.transitFrom = route.path[route.path.length - 1];
+                            bus.transitTo = getParkingPosition(bus);
+                            bus.transitRemaining = CONFIG.TRANSIT_SEC;
+                            bus.departureTime = findDeparture(bus.schedule.end, simTime);
+                            updateBusIcon(bus); updatePopup(bus);
+                        } else {
+                            let stopped = false;
+                            for (const stop of route.intermediateStops) {
+                                if (bus.progress < stop.s && np >= stop.s) { bus.progress = stop.s; bus.pauseRemaining = CONFIG.STOP_PAUSE_SEC; stopped = true; break; }
+                            }
+                            if (!stopped) bus.progress = np;
+                        }
+                    } else {
+                        if (np <= 0) {
+                            bus.progress = 0;
+                            bus.phase = 'arriving';
+                            bus.currentTerminal = 'start';
+                            bus.transitFrom = route.path[0];
+                            bus.transitTo = getParkingPosition(bus);
+                            bus.transitRemaining = CONFIG.TRANSIT_SEC;
+                            bus.departureTime = findDeparture(bus.schedule.start, simTime);
+                            updateBusIcon(bus); updatePopup(bus);
+                        } else {
+                            let stopped = false;
+                            for (let i = route.intermediateStops.length-1; i >= 0; i--) {
+                                const stop = route.intermediateStops[i];
+                                if (bus.progress > stop.s && np <= stop.s) { bus.progress = stop.s; bus.pauseRemaining = CONFIG.STOP_PAUSE_SEC; stopped = true; break; }
+                            }
+                            if (!stopped) bus.progress = np;
+                        }
+                    }
+                }
+            }
+            else if (bus.phase === 'arriving') {
+                bus.transitRemaining -= dt_sim;
+                if (bus.transitRemaining <= 0) {
+                    bus.transitRemaining = 0;
+                    // 🆕 Сразу проверяем: может, это уже обед или даже конец дня
+                    const stayMs = bus.departureTime ? bus.departureTime - simTime : Infinity;
+                    if (bus.departureTime && stayMs > CONFIG.LUNCH_THRESHOLD_MS) {
+                        bus.phase = 'lunch';
+                    } else if (simTime > getEndOfDayMs(bus, route)) {
+                        bus.phase = 'inDepot';
+                    } else {
+                        bus.phase = 'parked';
+                    }
+                    updateBusIcon(bus); updatePopup(bus);
+                    renderBusList('all');
+                }
             }
 
             const pos = getBusPosition(bus);
             bus.lat = pos[0]; bus.lng = pos[1];
             bus.marker.setLatLng([bus.lat, bus.lng]);
-            
+
             if (bus.phase === 'driving' || bus.phase === 'departing' || bus.phase === 'arriving') {
                 const newBearing = busBearing(bus);
-                if (bus._lastBearing === undefined || Math.abs(((newBearing - bus._lastBearing) % 360 + 540) % 360 - 180) > 5) {
+                if (bus._lastBearing === undefined || angularDiff(newBearing, bus._lastBearing) > 5) {
                     bus._lastBearing = newBearing;
                     updateBusIcon(bus);
                 }
             }
         });
 
-        updateStatusBar();
+        updateRouteHighlight();
+
+        clockAccum += dt_real;
+        if (clockAccum >= 0.25) { clockAccum = 0; document.getElementById('simTimeText').textContent = formatTimeWithSeconds(simTime); }
+        renderAccum += dt_real;
+        if (renderAccum >= 0.5) {
+            renderAccum = 0;
+            renderBusList('all');
+            updateNextStopHighlight();
+            updateRouteVisibility();
+        }
+        popupAccum += dt_real;
+        if (popupAccum >= 5) { popupAccum = 0; buses.forEach(updatePopup); }
+
         requestAnimationFrame(animate);
     }
 
-    function updateBusIcon(bus) { if (bus.marker) bus.marker.setIcon(makeBusIcon(bus)); }
+    function updateModeButton() {
+        const btn = document.getElementById('modeBtn'), txt = document.getElementById('modeBtnText');
+        if (currentMode === 'real') { btn.classList.remove('demo'); txt.textContent = 'Реал'; }
+        else { btn.classList.add('demo'); txt.textContent = `Демо ${CONFIG.DEMO_SPEED}x`; }
+    }
 
-    // ============================================================
-    // 6. АВТОРИЗАЦИЯ И АДМИН-ПАНЕЛЬ
-    // ============================================================
-    const ADMIN_EMAIL = 'yaseverskiy@gmail.com';
-    const ADMIN_PASSWORD = 'Severskiy20!+';
-    let isAdminLoggedIn = false;
-
-    const loginModal = document.getElementById('loginModal');
-    const adminModal = document.getElementById('adminModal');
-    const authError = document.getElementById('authError');
-
-    document.getElementById('adminBtn').addEventListener('click', () => {
-        if (isAdminLoggedIn) {
-            document.getElementById('adminJsonInput').value = JSON.stringify(ROUTES_DATA, null, 2);
-            adminModal.classList.add('open');
-        } else {
-            document.getElementById('authEmail').value = '';
-            document.getElementById('authPassword').value = '';
-            authError.style.display = 'none';
-            loginModal.classList.add('open');
+    document.getElementById('modeBtn').addEventListener('click', () => {
+        currentMode = currentMode === 'real' ? 'demo' : 'real';
+        if (currentMode === 'real') {
+            simTime = moscowNow();
+            buses.forEach(bus => {
+                const state = getBusStateAt(bus, simTime);
+                Object.assign(bus, state);
+                const pos = getBusPosition(bus);
+                bus.lat = pos[0];
+                bus.lng = pos[1];
+                updateBusIcon(bus);
+                updatePopup(bus);
+            });
+            updateNextStopHighlight();
         }
+        updateModeButton();
+        renderBusList('all');
+        setTimeout(() => map.invalidateSize(), 50);
     });
 
-    document.getElementById('loginBtn').addEventListener('click', () => {
-        const email = document.getElementById('authEmail').value.trim();
-        const pass = document.getElementById('authPassword').value;
+    map.on('click', function(e) {
+        const y = Math.round(e.latlng.lat), x = Math.round(e.latlng.lng);
+        let closest = null, minDist = Infinity;
 
-        if (email === ADMIN_EMAIL && pass === ADMIN_PASSWORD) {
-            isAdminLoggedIn = true;
-            loginModal.classList.remove('open');
-            document.getElementById('adminJsonInput').value = JSON.stringify(ROUTES_DATA, null, 2);
-            adminModal.classList.add('open');
-        } else {
-            authError.style.display = 'block';
+        for (const routeId in ROUTES) {
+            const route = ROUTES[routeId];
+            route.stopsWithS.forEach(s => {
+                const d = Math.hypot(s.lat-y, s.lng-x);
+                if (d < minDist) { minDist = d; closest = { name: `${s.name} [${routeId}]` }; }
+            });
+            route.parkings.start.spots.forEach((p, i) => {
+                const d = Math.hypot(p[0]-y, p[1]-x);
+                if (d < minDist) { minDist = d; closest = { name: `${route.parkings.start.name} парковка ${i+1} [${routeId}]` }; }
+            });
+            route.parkings.end.spots.forEach((p, i) => {
+                const d = Math.hypot(p[0]-y, p[1]-x);
+                if (d < minDist) { minDist = d; closest = { name: `${route.parkings.end.name} парковка ${i+1} [${routeId}]` }; }
+            });
         }
+
+        console.log(`Клик: [${y}, ${x}]`);
+        if (closest) console.log(`Ближайшее: "${closest.name}" → [${y}, ${x}]`);
+        L.popup().setLatLng(e.latlng).setContent(`
+            <b>Координаты:</b> [${y}, ${x}]<br>
+            ${closest ? `Ближайшее: <b>${closest.name}</b><br><code style="font-size:11px">[${y}, ${x}]</code>` : ''}
+        `).openOn(map);
     });
 
-    // Закрытие по клику вне окна
-    loginModal.addEventListener('click', (e) => { if (e.target === loginModal) loginModal.classList.remove('open'); });
-    adminModal.addEventListener('click', (e) => { if (e.target === adminModal) adminModal.classList.remove('open'); });
+    window.addEventListener('resize', () => setTimeout(() => map.invalidateSize(), 100));
+    window.addEventListener('orientationchange', () => setTimeout(() => map.invalidateSize(), 200));
 
-    // Кнопки в админке
-    document.getElementById('closeAdminBtn').onclick = () => adminModal.classList.remove('open');
-    document.getElementById('cancelAdminBtn').onclick = () => adminModal.classList.remove('open');
-    
-    document.getElementById('saveAdminBtn').onclick = () => {
-        try {
-            const newData = JSON.parse(document.getElementById('adminJsonInput').value);
-            localStorage.setItem('bus_routes_data', JSON.stringify(newData));
-            ROUTES_DATA = newData;
-            initApp(); // Перерисовываем карту с новыми данными
-            adminModal.classList.remove('open');
-            alert('Маршруты успешно обновлены!');
-        } catch (e) {
-            alert('Ошибка в JSON формате! Проверьте синтаксис.');
-        }
-    };
-
-    document.getElementById('resetAdminBtn').onclick = () => {
-        if (confirm('Сбросить все маршруты к заводским настройкам?')) {
-            localStorage.removeItem('bus_routes_data');
-            ROUTES_DATA = JSON.parse(JSON.stringify(DEFAULT_ROUTES_DATA));
-            document.getElementById('adminJsonInput').value = JSON.stringify(ROUTES_DATA, null, 2);
-            initApp();
-            alert('Настройки сброшены.');
-        }
-    };
-
-    // Запуск
-    initApp();
-    updateStatusBar();
+    updateModeButton();
+    applyPickerState();
+    updateRouteSummary();
+    document.getElementById('simTimeText').textContent = formatTimeWithSeconds(simTime);
+    renderBusList('all');
+    updateRouteVisibility();
     requestAnimationFrame(animate);
-    
-    // Фикс размера карты при ресайзе
-    window.addEventListener('resize', () => map.invalidateSize());
-
     </script>
 </body>
 </html>

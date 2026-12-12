@@ -45,6 +45,11 @@
 
         /* --- КАРТА --- */
         #map { width: 100%; height: 100%; flex: 1; z-index: 1; background: #e5e7eb; outline: none; }
+
+        /* ИСПРАВЛЕНО: Кнопки зума опущены чуть ниже, чтобы не мешать вкладкам */
+        .leaflet-top.leaflet-left {
+            top: 60px; 
+        }
         
         .tabs-container { position: absolute; top: 10px; left: 10px; right: 10px; display: flex; gap: 5px; z-index: 500; justify-content: space-between; }
         .tab-btn {
@@ -78,18 +83,17 @@
         footer .f-phone { font-weight: 700; font-size: 14px; margin-top: 4px; }
 
         /* --- ВЫБОР МАРШРУТОВ (Bottom Sheet) --- */
+        /* ИСПРАВЛЕНО: Теперь используется bottom: -100vh вместо transform, чтобы избежать багов рендеринга на мобилках */
         .bottom-sheet {
-            position: fixed; left: 0; right: 0; bottom: 0;
+            position: fixed; left: 0; right: 0; bottom: -100vh;
             z-index: 1500;
             background: white; border-radius: 24px 24px 0 0;
             box-shadow: 0 -4px 20px rgba(0,0,0,0.15);
             height: 60vh; display: flex; flex-direction: column;
-            transform: translateY(100%);
-            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-            will-change: transform;
-            pointer-events: none;
+            transition: bottom 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            overflow: hidden;
         }
-        .bottom-sheet.open { transform: translateY(0); pointer-events: auto; }
+        .bottom-sheet.open { bottom: 0; }
         .bs-header { padding: 16px; border-bottom: 1px solid #f3f4f6; display: flex; justify-content: space-between; align-items: center; flex-shrink: 0; }
         .bs-title { font-size: 16px; font-weight: 700; color: #1f2937; }
         .bs-close { background: #f3f4f6; border: none; width: 30px; height: 30px; border-radius: 50%; color: #6b7280; cursor: pointer; display: flex; align-items: center; justify-content: center; outline: none; }
@@ -180,14 +184,14 @@
 
         /* --- ПАНЕЛЬ МАРШРУТА (Доехать) --- */
         .route-result-panel { 
-            position: fixed; left: 0; right: 0; bottom: 0;
+            position: fixed; left: 0; right: 0; bottom: -100vh; /* Тоже убрали transform */
             background: white; border-radius: 24px 24px 0 0; 
             box-shadow: 0 -4px 20px rgba(0,0,0,0.15); z-index: 2000; 
             display: flex; max-height: 70vh; flex-direction: column;
-            transform: translateY(100%); transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-            pointer-events: none;
+            transition: bottom 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            overflow: hidden;
         }
-        .route-result-panel.open { transform: translateY(0); pointer-events: auto; }
+        .route-result-panel.open { bottom: 0; }
         
         .rp-header { padding: 16px 20px 8px; display: flex; justify-content: space-between; align-items: flex-start; }
         .rp-title { font-size: 22px; font-weight: 800; color: #1f2937; }
@@ -243,7 +247,7 @@
             <div id="map"></div>
             
             <div class="tabs-container">
-                <button class="tab-btn active" id="tabRoutes" onclick="toggleRoutePicker()">Маршруты</button>
+                <button class="tab-btn" id="tabRoutes" onclick="toggleRoutePicker()">Маршруты</button>
                 <button class="tab-btn" id="tabGo" onclick="toggleRoutingMode()">Доехать</button>
                 <button class="tab-btn yellow" id="tabTraffic" onclick="toggleTraffic()">Пробки</button>
             </div>
@@ -558,10 +562,10 @@
     L.imageOverlay('map.png', bounds).addTo(map);
     map.fitBounds(bounds);
     
-    // ИСПРАВЛЕНО: Расширены границы для прокрутки (теперь можно уходить за карту на 300 единиц)
+    // Расширены границы для прокрутки
     const paddedBounds = [[-300, -300], [1300, 1300]]; 
     map.setMaxBounds(paddedBounds);
-    map.options.maxBoundsViscosity = 0.8; // Немного уменьшили "жесткость" краев
+    map.options.maxBoundsViscosity = 0.8;
 
     L.control.zoom({ position: 'topleft' }).addTo(map);
 
@@ -654,7 +658,6 @@
 
     function easeInOutCubic(t) { return t < 0.5 ? 4*t*t*t : 1 - Math.pow(-2*t + 2, 3) / 2; }
 
-    // ВОССТАНОВЛЕНА ФУНКЦИЯ (Ее не хватало в изначальном коде)
     function computeTargetProgress(bus, route, dtSec) {
         let timeLeft = dtSec;
         let p = bus.progress;
@@ -1477,7 +1480,7 @@
     // ==========================================
     initMapApp();
     
-    // ИСПРАВЛЕНО: Убран автоматический выбор маршрута (пустой массив)
+    // Убран автоматический выбор маршрута
     currentSelections = [];
     
     updateMapVisibility();

@@ -81,7 +81,6 @@
         footer .f-phone { font-weight: 700; font-size: 14px; margin-top: 4px; }
 
         /* --- ВЫБОР МАРШРУТОВ (Bottom Sheet) --- */
-        /* Оверлей затемнения */
         .sheet-overlay {
             position: fixed; top: 0; left: 0; right: 0; bottom: 0;
             background: rgba(0,0,0,0.4); z-index: 1400;
@@ -94,11 +93,11 @@
             z-index: 1500;
             background: white; border-radius: 24px 24px 0 0;
             box-shadow: 0 -4px 20px rgba(0,0,0,0.15);
-            height: 75vh; display: flex; flex-direction: column;
-            transform: translateY(100%);
-            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            height: 75vh; display: none; flex-direction: column; /* ИСПРАВЛЕНО: display: none */
         }
-        .bottom-sheet.open { transform: translateY(0); }
+        .bottom-sheet.open { 
+            display: flex; /* ИСПРАВЛЕНО: показываем flex при открытии */
+        }
         
         .bs-header { padding: 16px; border-bottom: 1px solid #f3f4f6; display: flex; justify-content: space-between; align-items: center; flex-shrink: 0; }
         .bs-title { font-size: 20px; font-weight: 700; color: #1f2937; }
@@ -106,7 +105,6 @@
         
         .bs-content { padding: 0; overflow-y: auto; flex: 1; min-height: 0; }
         
-        /* Стиль списка как на скрине */
         .route-option { 
             display: flex; align-items: flex-start; gap: 12px; padding: 14px 16px; 
             border-bottom: 1px solid #f3f4f6; cursor: pointer; transition: background 0.15s; 
@@ -127,19 +125,15 @@
         .route-info { flex: 1; }
         .route-name { font-size: 16px; font-weight: 500; color: #374151; line-height: 1.3; }
 
-        /* Легенда в шторке */
         .bs-legend { padding: 16px; background: #fafafa; border-top: 1px solid #f3f4f6; }
         
-        /* Обновленный футер шторки */
         .bs-footer { 
             padding: 16px; border-top: 1px solid #f3f4f6; background: white; 
             flex-shrink: 0; box-shadow: 0 -2px 10px rgba(0,0,0,0.05);
             display: flex; flex-direction: column; gap: 12px;
         }
         
-        .bs-footer-row {
-            display: flex; justify-content: space-between; gap: 12px;
-        }
+        .bs-footer-row { display: flex; justify-content: space-between; gap: 12px; }
 
         .btn-clear-all {
             flex: 1; padding: 12px; border-radius: 10px; border: 1px solid #3b82f6;
@@ -196,28 +190,27 @@
         .wizard-step.active { display: flex; animation: fadeIn 0.3s ease-out; }
         @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
         
-        .ai-bubble { display: flex; gap: 12px; margin-bottom: 24px; align-items: flex-start; }
-        .ai-avatar-img { width: 40px; height: 40px; border-radius: 50%; background: url('https://i.pravatar.cc/100?img=47') center/cover; flex-shrink: 0; border: 2px solid white; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        .ai-bubble { display: flex; gap: 12px; margin-bottom: 24px; align-items: flex-start; flex-direction: row-reverse; }
+        .ai-avatar-img { width: 40px; height: 40px; border-radius: 8px; background: url('https://i.pravatar.cc/100?img=47') center/cover; flex-shrink: 0; border: 1px solid #e5e7eb; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
         .ai-text-container { flex: 1; }
-        .ai-text { background: #e0f2fe; padding: 12px 16px; border-radius: 12px; border-top-left-radius: 0; font-size: 14px; color: #0369a1; line-height: 1.4; position: relative; }
-        .ai-text::before { content: ''; position: absolute; left: -8px; top: 0; border-top: 0px solid transparent; border-right: 10px solid #e0f2fe; border-bottom: 10px solid transparent; }
-        .ai-text b { display: block; font-size: 15px; color: #0c4a6e; margin-bottom: 2px; }
+        .ai-text { background: #d0e8f7; padding: 16px; border-radius: 8px; font-size: 15px; color: #1f2937; line-height: 1.4; position: relative; }
+        .ai-text b { display: block; font-size: 16px; font-weight: 700; color: #111827; margin-bottom: 2px; }
         
-        .wizard-step h2 { font-size: 24px; font-weight: 800; color: #1f2937; margin-bottom: 8px; line-height: 1.2; }
+        .wizard-step h2 { font-size: 24px; font-weight: 700; color: #111827; margin-bottom: 8px; line-height: 1.2; }
         .wizard-step p { font-size: 14px; color: #6b7280; margin-bottom: 24px; line-height: 1.5; }
         
         .radio-group { display: flex; flex-direction: column; gap: 12px; }
-        .radio-label { display: flex; align-items: center; gap: 12px; font-size: 16px; color: #374151; cursor: pointer; padding: 14px; border-bottom: 1px solid #f3f4f6; transition: all 0.2s; }
+        .radio-label { display: flex; align-items: center; gap: 12px; font-size: 16px; color: #374151; cursor: pointer; padding: 14px 0; border-bottom: 1px solid #f3f4f6; transition: all 0.2s; }
         .radio-label:hover { background: #f9fafb; }
         .radio-label input[type="radio"] { width: 22px; height: 22px; accent-color: #3b82f6; flex-shrink: 0; }
         
-        .wizard-input { width: 100%; padding: 16px; border: 1px solid #e5e7eb; border-radius: 12px; font-family: inherit; font-size: 16px; margin-bottom: 16px; outline: none; background: #f3f4f6; color: #1f2937; transition: border-color 0.2s; }
+        .wizard-input { width: 100%; padding: 16px; border: 1px solid #e5e7eb; border-radius: 8px; font-family: inherit; font-size: 16px; margin-bottom: 16px; outline: none; background: #f3f4f6; color: #1f2937; transition: border-color 0.2s; }
         .wizard-input:focus { border-color: #0078ff; background: white; }
         .wizard-input.textarea { min-height: 200px; resize: vertical; }
         
         .wizard-actions { margin-top: auto; padding-top: 20px; display: flex; gap: 12px; }
-        .btn-back { width: 60px; height: 52px; border-radius: 12px; border: 1px solid #d1d5db; background: white; color: #6b7280; cursor: pointer; font-size: 18px; outline: none; }
-        .btn-next { flex: 1; height: 52px; border-radius: 12px; border: none; background: #0078ff; color: white; font-size: 16px; font-weight: 700; cursor: pointer; outline: none; display: flex; align-items: center; justify-content: center; gap: 8px; box-shadow: 0 4px 10px rgba(0,120,255,0.3); }
+        .btn-back { width: 52px; height: 52px; border-radius: 8px; border: 1px solid #d1d5db; background: white; color: #6b7280; cursor: pointer; font-size: 18px; outline: none; }
+        .btn-next { flex: 1; height: 52px; border-radius: 8px; border: none; background: linear-gradient(90deg, #0078ff 0%, #00c6ff 100%); color: white; font-size: 16px; font-weight: 600; cursor: pointer; outline: none; display: flex; align-items: center; justify-content: center; gap: 8px; box-shadow: 0 4px 10px rgba(0,120,255,0.3); }
         
         /* --- АДМИНКА --- */
         .admin-modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #f8fafc; z-index: 3000; display: none; flex-direction: column; }
@@ -364,12 +357,12 @@
 
         <!-- ЭКРАН: ВИЗАРД (ФОРМА ЗАПРОСА) -->
         <div id="view-wizard" class="view">
-            <div class="view-header" style="background: white;">
-                <button class="back-btn" onclick="showView('map')" style="background: #f3f4f6; color: #6b7280;"><i class="fas fa-times"></i></button>
-                <div class="view-title" style="font-weight: 500; font-size: 16px; color: #374151;">Форма запроса</div>
+            <div class="view-header" style="background: #e0f2fe; border: none; justify-content: space-between;">
+                <div class="view-title" style="font-weight: 400; font-size: 18px; color: #1f2937;">Форма запроса</div>
+                <button class="back-btn" onclick="showView('map')" style="background: white; color: #1f2937; border-radius: 50%; width: 36px; height: 36px; box-shadow: 0 1px 3px rgba(0,0,0,0.1);"><i class="fas fa-times"></i></button>
             </div>
-            <div class="wizard-container">
-                <div class="wizard-progress"><div class="wizard-progress-bar" id="wizardProgress"></div></div>
+            <div class="wizard-container" style="padding-top: 0;">
+                <div class="wizard-progress" style="margin-bottom: 20px;"><div class="wizard-progress-bar" id="wizardProgress"></div></div>
                 
                 <div class="wizard-step active" id="step-1">
                     <h2>Оставьте запрос</h2>
@@ -397,11 +390,11 @@
                     <div class="ai-bubble">
                         <div class="ai-avatar-img"></div>
                         <div class="ai-text-container">
-                            <div class="ai-text"><b>Отдел качества <span style="font-weight:400; font-size:12px; color:#6b7280; margin-left:5px;">ИИ-ассистент</span></b><br>Эта информация поможет нам подробно разобраться в ситуации и принять меры</div>
+                            <div class="ai-text"><b>Отдел качества</b><span style="color:#6b7280; font-size:12px;">ИИ-ассистент</span><br><br>Эта информация поможет нам подробно разобраться в ситуации и принять меры</div>
                         </div>
                     </div>
                     <h2>Номер маршрута</h2>
-                    <p id="wizardRouteTitle">Укажите, пожалуйста, номер маршрута, на котором возникла проблема</p>
+                    <p>Укажите, пожалуйста, номер маршрута, на котором возникла проблема</p>
                     <div class="radio-group" id="wizardRouteSelect"></div>
                     <div class="wizard-actions">
                         <button class="btn-back" onclick="prevWizardStep()"><i class="fas fa-arrow-left"></i></button>
@@ -413,12 +406,29 @@
                     <div class="ai-bubble">
                         <div class="ai-avatar-img"></div>
                         <div class="ai-text-container">
-                            <div class="ai-text"><b>Отдел качества <span style="font-weight:400; font-size:12px; color:#6b7280; margin-left:5px;">ИИ-ассистент</span></b><br>Эта информация будет для нас чрезвычайно полезной.</div>
+                            <div class="ai-text"><b>Отдел качества</b><span style="color:#6b7280; font-size:12px;">ИИ-ассистент</span><br><br>Эта информация будет для нас чрезвычайно полезной.</div>
                         </div>
                     </div>
-                    <h2 id="step4Title">Госномер автобуса</h2>
-                    <p id="step4Desc">Если запомнили, укажите госномер автобуса</p>
+                    <h2>Госномер автобуса</h2>
+                    <p>Если запомнили, укажите госномер автобуса</p>
                     <input type="text" id="wizardInput4" class="wizard-input" placeholder="Например: А123ВС 70" oninput="wizardData.field4=this.value">
+                    <div class="wizard-actions">
+                        <button class="btn-back" onclick="prevWizardStep()"><i class="fas fa-arrow-left"></i></button>
+                        <button class="btn-next" onclick="nextWizardStep()">Далее <i class="fas fa-arrow-right"></i></button>
+                    </div>
+                </div>
+
+                <!-- НОВЫЙ ШАГ: Дата и время -->
+                <div class="wizard-step" id="step-9">
+                    <div class="ai-bubble">
+                        <div class="ai-avatar-img"></div>
+                        <div class="ai-text-container">
+                            <div class="ai-text"><b>Отдел качества</b><span style="color:#6b7280; font-size:12px;">ИИ-ассистент</span><br><br>Эта информация будет для нас чрезвычайно полезной</div>
+                        </div>
+                    </div>
+                    <h2>Дата и время</h2>
+                    <p>Укажите дату, время и направление движения</p>
+                    <input type="text" id="wizardInput9" class="wizard-input" placeholder="Например: 12.12.2026, 14:30" oninput="wizardData.datetime=this.value">
                     <div class="wizard-actions">
                         <button class="btn-back" onclick="prevWizardStep()"><i class="fas fa-arrow-left"></i></button>
                         <button class="btn-next" onclick="nextWizardStep()">Далее <i class="fas fa-arrow-right"></i></button>
@@ -429,7 +439,7 @@
                     <div class="ai-bubble">
                         <div class="ai-avatar-img"></div>
                         <div class="ai-text-container">
-                            <div class="ai-text"><b>Отдел качества <span style="font-weight:400; font-size:12px; color:#6b7280; margin-left:5px;">ИИ-ассистент</span></b><br>Расскажите нам, пожалуйста, что произошло.</div>
+                            <div class="ai-text" id="aiTextStep5"><b>Отдел качества</b><span style="color:#6b7280; font-size:12px;">ИИ-ассистент</span><br><br>Расскажите нам, пожалуйста, что произошло.</div>
                         </div>
                     </div>
                     <h2 id="step5Title">Жалоба</h2>
@@ -445,7 +455,7 @@
                     <div class="ai-bubble">
                         <div class="ai-avatar-img"></div>
                         <div class="ai-text-container">
-                            <div class="ai-text"><b>Отдел качества <span style="font-weight:400; font-size:12px; color:#6b7280; margin-left:5px;">ИИ-ассистент</span></b><br>Дополните, пожалуйста, детали которые могут помочь в решении вопроса</div>
+                            <div class="ai-text"><b>Отдел качества</b><span style="color:#6b7280; font-size:12px;">ИИ-ассистент</span><br><br>Дополните, пожалуйста, детали которые могут помочь в решении вопроса</div>
                         </div>
                     </div>
                     <h2>Дополнительная информация</h2>
@@ -461,24 +471,29 @@
                     <div class="ai-bubble">
                         <div class="ai-avatar-img"></div>
                         <div class="ai-text-container">
-                            <div class="ai-text"><b>Отдел качества <span style="font-weight:400; font-size:12px; color:#6b7280; margin-left:5px;">ИИ-ассистент</span></b><br>Эта информация нам необходима для доставки адресату</div>
+                            <div class="ai-text"><b>Отдел качества</b><span style="color:#6b7280; font-size:12px;">ИИ-ассистент</span><br><br>Эти данные нам необходимы для возможного уточнения деталей и ответа.</div>
                         </div>
                     </div>
                     <h2>Контактные данные</h2>
-                    <input type="text" class="wizard-input" placeholder="Ваше имя" oninput="wizardData.name=this.value">
-                    <input type="tel" class="wizard-input" placeholder="+7 (000) 000-00-00" oninput="wizardData.phone=this.value">
-                    <input type="email" class="wizard-input" placeholder="Ваш e-mail (если хотите ответ)" oninput="wizardData.email=this.value">
-                    <div class="wizard-actions">
+                    <p style="margin-bottom: 12px; color: #374151;">Ваше имя</p>
+                    <input type="text" class="wizard-input" placeholder="" oninput="wizardData.name=this.value" style="margin-bottom: 16px;">
+                    <p style="margin-bottom: 12px; color: #374151;">Ваш номер телефона</p>
+                    <input type="tel" class="wizard-input" placeholder="+7 (000) 000-00-00" oninput="wizardData.phone=this.value" style="margin-bottom: 16px;">
+                    <p style="margin-bottom: 12px; color: #374151;">Ваш e-mail (если хотите ответ)</p>
+                    <input type="email" class="wizard-input" placeholder="" oninput="wizardData.email=this.value">
+                    <div class="wizard-actions" style="margin-top: 30px;">
                         <button class="btn-back" onclick="prevWizardStep()"><i class="fas fa-arrow-left"></i></button>
-                        <button class="btn-next" onclick="submitWizard()" style="background:#3b82f6;">Отправить</button>
+                        <button class="btn-next" onclick="submitWizard()">Отправить</button>
                     </div>
                 </div>
                 
-                <div class="wizard-step" id="step-8" style="align-items: center; justify-content: center; text-align: center; padding-top: 50px;">
-                    <i class="fas fa-check-circle" style="font-size: 80px; color: #10b981; margin-bottom: 20px;"></i>
-                    <h2>Запрос отправлен!</h2>
-                    <p>Ваш запрос передан в отдел качества. Мы свяжемся с вами, если потребуется уточнение.</p>
-                    <button class="btn-next" onclick="showView('map'); resetWizard();" style="margin-top: 20px; width: 100%;">На главную</button>
+                <div class="wizard-step" id="step-8" style="align-items: center; justify-content: center; padding-top: 0;">
+                    <div style="background: #62d196; color: white; padding: 30px 20px; border-radius: 4px; font-size: 18px; line-height: 1.5; text-align: center; width: 100%;">
+                        <span id="successText">Ваше обращение успешно отправлено. Спасибо, что сообщили нам о проблеме. Ваша жалоба будет рассмотрена в ближайшее время, и при необходимости мы свяжемся с вами для уточнения деталей или ответа.</span>
+                    </div>
+                    <div class="wizard-actions" style="margin-top: 40px; width: 100%;">
+                        <button class="btn-next" onclick="showView('map'); resetWizard();" style="width: 100%;">Закрыть</button>
+                    </div>
                 </div>
             </div>
         </div>
@@ -1092,70 +1107,78 @@
     let wizardData = {};
     let currentWizardStep = 1;
     
-    // Настройки шагов в зависимости от типа запроса
     const WIZARD_FLOWS = {
-        'lost': { steps: [1, 2, 3, 5, 6, 7], titles: { 5: 'Описание вещи' } }, // 5 здесь - это шаг с textarea
-        'complaint': { steps: [1, 2, 3, 4, 5, 6, 7], titles: { 4: 'Госномер автобуса', 5: 'Жалоба' } },
-        'thanks': { steps: [1, 2, 3, 5, 6, 7], titles: { 5: 'Благодарность' } }
+        'lost': { steps: [1, 2, 3, 5, 6, 7] },
+        'complaint': { steps: [1, 2, 3, 4, 9, 5, 6, 7] }, 
+        'thanks': { steps: [1, 2, 3, 5, 6, 7] }
     };
 
     function resetWizard() {
         wizardData = {};
-        currentWizardStep = 0;
+        currentWizardStep = 1; 
+        
         document.querySelectorAll('.wizard-step').forEach(s => s.classList.remove('active'));
         document.getElementById('step-1').classList.add('active');
         document.getElementById('wizardProgress').style.width = '0%';
         
+        document.querySelectorAll('input[name="reqType"]').forEach(r => r.checked = false);
+        
         const rGroup = document.getElementById('wizardRouteSelect');
         rGroup.innerHTML = '';
-        // Генерируем список маршрутов для радио-кнопок
         for (const rId in ROUTES_DATA) {
             rGroup.innerHTML += `<label class="radio-label"><input type="radio" name="wRoute" value="${rId}" onchange="wizardData.route=this.value"> ${rId} (${ROUTES_DATA[rId].directionNames.forward.split(' → ')[0]} - ${ROUTES_DATA[rId].directionNames.forward.split(' → ')[1]})</label>`;
         }
+        
+        document.getElementById('wizardInput4').value = '';
+        document.getElementById('wizardInput9').value = '';
+        document.getElementById('wizardInput5').value = '';
     }
 
     function nextWizardStep() {
         let nextStepIndex = 0;
-        let currentFlow = ['1', '2']; // Стартовые шаги
+        let currentFlow = ['1', '2'];
 
         if (wizardData.type) {
             currentFlow = WIZARD_FLOWS[wizardData.type].steps.map(String);
         }
         
-        // Валидация текущего шага
-        if (currentWizardStep === 1 && !document.querySelector('input[name="reqType"]:checked')) { alert('Выберите тип запроса'); return; }
-        if (currentWizardStep === 2 && !wizardData.route) { alert('Выберите маршрут'); return; }
+        if (currentWizardStep === 2 && !wizardData.type) { alert('Выберите тип запроса'); return; }
+        if (currentWizardStep === 3 && !wizardData.route) { alert('Выберите маршрут'); return; }
         
-        // Находим текущий шаг в массиве разрешенных
         let idx = currentFlow.indexOf(String(currentWizardStep));
-        if (idx === -1) idx = 0; // Если что-то пошло не так
+        if (idx === -1) idx = 0;
         
         if (idx < currentFlow.length - 1) {
             nextStepIndex = currentFlow[idx + 1];
         } else {
-            nextStepIndex = '7'; // Финальный шаг перед отправкой
+            nextStepIndex = '7';
         }
 
-        // Настройка контента для шага 4 и 5
         if (nextStepIndex === '4') {
-            document.getElementById('step4Title').textContent = 'Госномер автобуса';
-            document.getElementById('step4Desc').textContent = 'Если запомнили, укажите госномер автобуса';
-            document.getElementById('wizardInput4').placeholder = 'Например: А123ВС 70';
             document.getElementById('wizardInput4').value = wizardData.field4 || '';
         }
+        
+        if (nextStepIndex === '9') {
+            document.getElementById('wizardInput9').value = wizardData.datetime || '';
+        }
+
         if (nextStepIndex === '5') {
+            const aiTextEl = document.getElementById('aiTextStep5');
             if (wizardData.type === 'complaint') {
                 document.getElementById('step5Title').textContent = 'Жалоба';
                 document.getElementById('step5Desc').textContent = 'Опишите суть жалобы';
                 document.getElementById('wizardInput5').placeholder = 'Ваше сообщение...';
+                aiTextEl.innerHTML = '<b>Отдел качества</b><span style="color:#6b7280; font-size:12px;">ИИ-ассистент</span><br><br>Расскажите нам, пожалуйста, что произошло.';
             } else if (wizardData.type === 'thanks') {
                 document.getElementById('step5Title').textContent = 'Благодарность';
                 document.getElementById('step5Desc').textContent = 'Здесь вы можете выразить свою благодарность – мы позаботимся о том, чтобы адресат получил ваше послание';
                 document.getElementById('wizardInput5').placeholder = 'Ваше сообщение...';
+                aiTextEl.innerHTML = '<b>Отдел качества</b><span style="color:#6b7280; font-size:12px;">ИИ-ассистент</span><br><br>Для нас это большая честь';
             } else if (wizardData.type === 'lost') {
                 document.getElementById('step5Title').textContent = 'Описание вещи';
                 document.getElementById('step5Desc').textContent = 'Опишите характеристики утери, которая позволит её идентифицировать (например, цвет, размер, особые отметки)';
                 document.getElementById('wizardInput5').placeholder = 'Например: черный рюкзак с красной нашивкой...';
+                aiTextEl.innerHTML = '<b>Отдел качества</b><span style="color:#6b7280; font-size:12px;">ИИ-ассистент</span><br><br>Расскажите нам, пожалуйста, что произошло.';
             }
             document.getElementById('wizardInput5').value = wizardData.field5 || '';
         }
@@ -1163,7 +1186,6 @@
         document.querySelectorAll('.wizard-step').forEach(s => s.classList.remove('active'));
         document.getElementById(`step-${nextStepIndex}`).classList.add('active');
         
-        // Обновление прогресс-бара
         const progress = (idx + 1) / (currentFlow.length + 1) * 100;
         document.getElementById('wizardProgress').style.width = `${progress}%`;
         
@@ -1194,10 +1216,17 @@
     function submitWizard() {
         if (!wizardData.name || !wizardData.phone) { alert('Заполните имя и телефон'); return; }
         
-        // Сохраняем заявку
         wizardData.dateCreated = new Date().toISOString();
         TICKETS_DATA.push(JSON.parse(JSON.stringify(wizardData)));
         localStorage.setItem('tickets_data', JSON.stringify(TICKETS_DATA));
+        
+        if (wizardData.type === 'complaint') {
+            document.getElementById('successText').textContent = "Ваше обращение успешно отправлено. Спасибо, что сообщили нам о проблеме. Ваша жалоба будет рассмотрена в ближайшее время, и при необходимости мы свяжемся с вами для уточнения деталей или ответа.";
+        } else if (wizardData.type === 'thanks') {
+            document.getElementById('successText').textContent = "Ваше обращение успешно отправлено. Спасибо за вашу благодарность! Мы обязательно передадим её адресату.";
+        } else {
+            document.getElementById('successText').textContent = "Ваше обращение успешно отправлено. Мы постараемся найти вашу вещь и свяжемся с вами.";
+        }
         
         document.querySelectorAll('.wizard-step').forEach(s => s.classList.remove('active'));
         document.getElementById('step-8').classList.add('active');
@@ -1257,7 +1286,7 @@
 
     function applyRoutes() {
         currentSelections = [...draftSelections];
-        toggleRoutePicker(); // Закрываем шторку
+        toggleRoutePicker();
         document.getElementById('tabRoutes').classList.toggle('active', currentSelections.length > 0);
         updateMapVisibility();
     }
@@ -1278,7 +1307,6 @@
                 for (let i = 0; i < path.length - 1; i++) {
                     const rand = Math.random();
                     let color = rand > 0.7 ? '#ef4444' : (rand > 0.4 ? '#f59e0b' : '#10b981');
-                    // Сделали линию тоньше (weight: 4) и прозрачнее (opacity: 0.35), чтобы не перекрывать маршруты
                     L.polyline([path[i], path[i+1]], { color: color, weight: 4, opacity: 0.35 }).addTo(trafficLayer);
                 }
             }
@@ -1743,7 +1771,6 @@
         renderDocs();
     }
 
-    // Отрисовка заявок
     function renderTicketsAdmin() {
         const el = document.getElementById('ticketsAdminList');
         el.innerHTML = '';
@@ -1752,14 +1779,12 @@
             return;
         }
         
-        // Сортируем от новых к старым
         const sorted = [...TICKETS_DATA].reverse();
         
         sorted.forEach((t, index) => {
             let typeName = t.type === 'complaint' ? 'Жалоба' : (t.type === 'thanks' ? 'Благодарность' : 'Утеря');
             let cls = t.type === 'complaint' ? 'complaint' : (t.type === 'thanks' ? 'thanks' : 'lost');
             
-            // Находим правильный индекс для удаления (так как массив перевернут)
             const originalIndex = TICKETS_DATA.length - 1 - index;
             
             el.innerHTML += `
@@ -1771,6 +1796,7 @@
                     <div class="ticket-body">
                         <p><b>Маршрут:</b> ${t.route || '-'}</p>
                         ${t.field4 ? `<p><b>Госномер:</b> ${t.field4}</p>` : ''}
+                        ${t.datetime ? `<p><b>Дата/время:</b> ${t.datetime}</p>` : ''}
                         ${t.field5 ? `<p><b>Текст:</b> ${t.field5}</p>` : ''}
                         ${t.extra ? `<p><b>Доп. инфо:</b> ${t.extra}</p>` : ''}
                         <p><b>Контакт:</b> ${t.name} (${t.phone}) ${t.email ? `/ ${t.email}` : ''}</p>
@@ -1801,7 +1827,14 @@
     // 12. СТАРТ
     // ==========================================
     initMapApp();
+    
+    // ИСПРАВЛЕНО: Автоматически выбираем все маршруты при запуске
     currentSelections = [];
+    for (const rId in ROUTES_DATA) {
+        currentSelections.push({ routeId: rId, direction: 1 });
+        currentSelections.push({ routeId: rId, direction: -1 });
+    }
+    
     updateMapVisibility();
     document.getElementById('tabRoutes').classList.add('active');
 

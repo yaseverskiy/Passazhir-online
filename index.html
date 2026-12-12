@@ -2,169 +2,153 @@
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>Трекер автобусов | Пассажир-Онлайн</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Пассажир ONLINE | Трекер автобусов</title>
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
     <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        html, body { width: 100%; max-width: 100vw; overflow-x: hidden; }
-        body {
-            font-family: 'Inter', sans-serif;
-            background-color: #f0f2f5;
-            display: flex; flex-direction: column;
-            height: 100vh;
-            height: 100dvh;
-            overflow: hidden;
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        html, body { width: 100%; height: 100%; overflow: hidden; font-family: 'Inter', sans-serif; background: #f0f2f5; display: flex; flex-direction: column; }
+
+        /* --- ВЕРХНИЙ ХЕДЕР (Градиент) --- */
+        header {
+            background: linear-gradient(90deg, #0078ff 0%, #00c6ff 100%);
+            color: white;
+            padding: 12px 16px;
+            display: flex; align-items: center; justify-content: space-between;
+            z-index: 1000; flex-shrink: 0;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.15);
         }
-        /* --- ХЕДЕР --- */
-        header { background: #ffffff; padding: 12px 24px; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 2px 10px rgba(0,0,0,0.08); z-index: 1000; flex-shrink: 0; }
-        .logo { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 20px; color: #1a1a2e; }
-        .logo i { color: #2563eb; font-size: 24px; }
-        .header-right { display: flex; align-items: center; gap: 12px; }
-        .mode-btn { display: flex; align-items: center; gap: 6px; padding: 6px 14px; border-radius: 30px; font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.2s; font-family: inherit; border: 1px solid #e5e7eb; background: #f3f4f6; color: #4b5563; }
-        .mode-btn:hover { background: #e5e7eb; }
-        .mode-btn.demo { background: #fef3c7; border-color: #f59e0b; color: #b45309; }
-        .header-time { display: flex; align-items: center; gap: 6px; font-size: 15px; color: #1f2937; background: #f3f4f6; padding: 6px 14px; border-radius: 30px; font-weight: 600; font-variant-numeric: tabular-nums; }
-        .header-time i { color: #2563eb; font-size: 14px; }
-        .header-time .tz { font-size: 11px; color: #6b7280; font-weight: 700; letter-spacing: 0.5px; }
-        .header-status { display: flex; align-items: center; gap: 8px; font-size: 14px; color: #059669; background: #ecfdf5; padding: 6px 14px; border-radius: 30px; font-weight: 500; }
-        .header-status .dot { width: 8px; height: 8px; background: #10b981; border-radius: 50%; animation: pulse 1.5s infinite; }
-        @keyframes pulse { 0% { opacity: 1; transform: scale(1); } 50% { opacity: 0.6; transform: scale(1.2); } 100% { opacity: 1; transform: scale(1); } }
+        .logo { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 20px; letter-spacing: 0.5px; }
+        .logo i { font-size: 26px; }
+        .logo-text span { font-weight: 400; font-size: 12px; opacity: 0.9; display: block; letter-spacing: 1px; }
         
-        .icon-btn { background: none; border: none; color: #6b7280; font-size: 18px; cursor: pointer; transition: color 0.2s; padding: 5px; }
-        .icon-btn:hover { color: #2563eb; }
+        .header-nav { display: flex; gap: 15px; font-size: 13px; font-weight: 500; opacity: 0.9; }
+        .header-nav span { cursor: pointer; transition: opacity 0.2s; }
+        .header-nav span:hover { opacity: 1; }
+        
+        .header-icons { display: flex; align-items: center; gap: 15px; }
+        .header-icons i { font-size: 18px; cursor: pointer; opacity: 0.8; transition: opacity 0.2s; }
+        .header-icons i:hover { opacity: 1; }
 
-        .main-container { display: flex; flex: 1; overflow: hidden; min-height: 0; }
-        .sidebar { width: 380px; background: #ffffff; border-right: 1px solid #e5e7eb; display: flex; flex-direction: column; box-shadow: 2px 0 10px rgba(0,0,0,0.03); z-index: 500; position: relative; }
-        .sidebar-header { padding: 16px 20px; border-bottom: 1px solid #f0f0f0; }
-        .sidebar-header h2 { font-size: 16px; font-weight: 600; color: #374151; margin-bottom: 12px; }
+        /* --- БАННЕР С НОВОСТЬЮ --- */
+        .news-banner {
+            background-color: #003366;
+            color: white;
+            padding: 10px 16px;
+            display: flex; align-items: center; gap: 12px;
+            font-size: 13px; font-weight: 500;
+            z-index: 999; flex-shrink: 0;
+        }
+        .news-badge {
+            background: white; color: #003366;
+            padding: 2px 8px; border-radius: 6px;
+            font-weight: 800; font-size: 14px;
+        }
 
-        .route-picker { position: relative; }
-        .route-picker-trigger {
-            display: flex; align-items: center; justify-content: space-between; gap: 10px;
-            width: 100%; padding: 10px 14px; border-radius: 12px;
-            border: 1.5px solid #d1d5db; background: #fff; cursor: pointer;
-            font-family: inherit; font-size: 14px; font-weight: 600; color: #1f2937;
+        /* --- КАРТА --- */
+        .map-container { flex: 1; position: relative; overflow: hidden; }
+        #map { width: 100%; height: 100%; z-index: 1; background: #e5e7eb; }
+        
+        /* --- ВКЛАДКИ (Поверх карты) --- */
+        .tabs-container {
+            position: absolute; top: 10px; left: 10px; right: 10px;
+            display: flex; gap: 8px; z-index: 500;
+            overflow-x: auto; padding-bottom: 5px;
+        }
+        .tabs-container::-webkit-scrollbar { display: none; }
+        .tab-btn {
+            background: white; color: #333;
+            border: none; padding: 10px 18px; border-radius: 10px;
+            font-family: inherit; font-size: 14px; font-weight: 600;
+            cursor: pointer; white-space: nowrap;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
             transition: all 0.2s;
         }
-        .route-picker-trigger:hover { border-color: #2563eb; box-shadow: 0 2px 8px rgba(37,99,235,0.1); }
-        .route-picker-trigger.open { border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37,99,235,0.15); }
-        .route-picker-trigger .rpt-left { display: flex; align-items: center; gap: 8px; overflow: hidden; }
-        .route-picker-trigger .rpt-left i { color: #2563eb; font-size: 15px; flex-shrink: 0; }
-        .route-picker-trigger .rpt-label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .route-picker-trigger .rpt-caret { color: #9ca3af; font-size: 12px; transition: transform 0.2s; }
-        .route-picker-trigger.open .rpt-caret { transform: rotate(180deg); }
-        .route-picker-trigger .rpt-clear { color: #9ca3af; font-size: 13px; padding: 2px 4px; border-radius: 4px; }
-        .route-picker-trigger .rpt-clear:hover { color: #dc2626; background: #fef2f2; }
+        .tab-btn.active { background: #0078ff; color: white; box-shadow: 0 4px 12px rgba(0,120,255,0.3); }
+        .tab-btn.yellow { background: #facc15; color: #422006; box-shadow: 0 4px 12px rgba(250,204,21,0.3); }
 
-        .route-picker-panel {
-            position: absolute; top: calc(100% + 6px); left: 0; right: 0; z-index: 600;
-            background: #fff; border: 1px solid #e5e7eb; border-radius: 14px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.15); overflow: hidden;
-            opacity: 0; transform: translateY(-6px); pointer-events: none; transition: all 0.18s;
-            max-height: 60vh; overflow-y: auto;
+        /* --- КНОПКА СПРОСИТЬ --- */
+        .fab-ask {
+            position: absolute; bottom: 80px; right: 16px; z-index: 500;
+            background: #0078ff; color: white; border: none;
+            padding: 12px 20px; border-radius: 24px;
+            font-family: inherit; font-size: 15px; font-weight: 700;
+            display: flex; align-items: center; gap: 8px;
+            box-shadow: 0 4px 15px rgba(0,120,255,0.4);
+            cursor: pointer; transition: transform 0.2s;
         }
-        .route-picker-panel.open { opacity: 1; transform: translateY(0); pointer-events: auto; }
+        .fab-ask:active { transform: scale(0.95); }
 
-        .rpp-item {
+        /* --- ПОДВАЛ --- */
+        footer {
+            background: linear-gradient(90deg, #0078ff 0%, #00c6ff 100%);
+            color: white; padding: 12px; text-align: center;
+            font-size: 12px; z-index: 1000; flex-shrink: 0;
+        }
+        footer .f-phone { font-weight: 700; font-size: 14px; margin-top: 4px; }
+
+        /* --- БОТТОМ ШИТ (Список маршрутов) --- */
+        .bottom-sheet {
+            position: absolute; bottom: -100%; left: 0; right: 0; z-index: 2000;
+            background: white; border-radius: 24px 24px 0 0;
+            box-shadow: 0 -4px 20px rgba(0,0,0,0.15);
+            transition: bottom 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            max-height: 70vh; display: flex; flex-direction: column;
+        }
+        .bottom-sheet.open { bottom: 0; }
+        .bs-header { padding: 16px; border-bottom: 1px solid #f3f4f6; display: flex; justify-content: space-between; align-items: center; }
+        .bs-title { font-size: 16px; font-weight: 700; color: #1f2937; }
+        .bs-close { background: #f3f4f6; border: none; width: 30px; height: 30px; border-radius: 50%; color: #6b7280; cursor: pointer; font-size: 16px; display: flex; align-items: center; justify-content: center; }
+        .bs-content { padding: 16px; overflow-y: auto; flex: 1; }
+        
+        .route-option {
             display: flex; align-items: center; gap: 12px;
-            padding: 12px 16px; cursor: pointer; transition: background 0.12s;
-            font-size: 14px; color: #374151; font-weight: 500;
+            padding: 14px; border: 1.5px solid #e5e7eb; border-radius: 14px;
+            margin-bottom: 10px; cursor: pointer; transition: all 0.15s;
         }
-        .rpp-item:hover { background: #f3f4f6; }
-        .rpp-item.selected { background: #eff6ff; color: #1d4ed8; font-weight: 600; }
-
-        .rpp-checkbox {
-            width: 20px; height: 20px; border-radius: 6px;
-            border: 2px solid #d1d5db; background: #fff;
-            display: flex; align-items: center; justify-content: center;
-            flex-shrink: 0; transition: all 0.15s;
+        .route-option.selected { border-color: #0078ff; background: #eff6ff; }
+        .route-color { width: 14px; height: 14px; border-radius: 50%; flex-shrink: 0; }
+        .route-info { flex: 1; }
+        .route-name { font-size: 14px; font-weight: 700; color: #1f2937; }
+        .route-dir { font-size: 12px; color: #6b7280; margin-top: 2px; }
+        .route-check { color: #0078ff; font-size: 18px; opacity: 0; transition: opacity 0.15s; }
+        .route-option.selected .route-check { opacity: 1; }
+        
+        .bs-footer { padding: 16px; border-top: 1px solid #f3f4f6; background: #fafafa; }
+        .btn-apply {
+            width: 100%; padding: 14px; border-radius: 12px; border: none;
+            background: #0078ff; color: white; font-family: inherit; font-size: 15px; font-weight: 700;
+            cursor: pointer;
         }
-        .rpp-item:hover .rpp-checkbox { border-color: #93c5fd; }
-        .rpp-item.selected .rpp-checkbox { background: #2563eb; border-color: #2563eb; }
-        .rpp-checkbox i { color: #fff; font-size: 11px; opacity: 0; transform: scale(0.5); transition: all 0.15s; }
-        .rpp-item.selected .rpp-checkbox i { opacity: 1; transform: scale(1); }
-        .rpp-item .rpp-dir { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .btn-apply:disabled { background: #93c5fd; }
 
-        .rpp-footer {
-            display: flex; gap: 8px; padding: 10px 12px;
-            border-top: 1px solid #f3f4f6; background: #fafafa;
-            position: sticky; bottom: 0;
-        }
-        .rpp-btn {
-            flex: 1; padding: 9px 12px; border-radius: 10px;
-            font-family: inherit; font-size: 13px; font-weight: 600;
-            cursor: pointer; transition: all 0.15s; border: 1.5px solid transparent;
-            display: flex; align-items: center; justify-content: center; gap: 6px;
-        }
-        .rpp-btn-reset { background: #fff; border-color: #e5e7eb; color: #6b7280; }
-        .rpp-btn-reset:hover { border-color: #dc2626; color: #dc2626; background: #fef2f2; }
-        .rpp-btn-apply { background: #2563eb; color: #fff; }
-        .rpp-btn-apply:hover { background: #1d4ed8; }
-        .rpp-btn-apply:disabled { background: #93c5fd; cursor: not-allowed; }
-
-        /* СПИСОК АВТОБУСОВ */
-        .bus-list { display: flex; flex-direction: column; overflow-y: auto; flex: 1; padding: 10px 16px; gap: 8px; }
-        .bus-card {
-            display: flex; align-items: center; gap: 12px;
-            padding: 12px; border-radius: 12px; border: 1.5px solid #e5e7eb;
-            cursor: pointer; transition: all 0.15s; background: #fff;
-        }
-        .bus-card:hover { border-color: #93c5fd; box-shadow: 0 2px 8px rgba(37,99,235,0.08); }
-        .bus-card.active { border-color: #2563eb; background: #eff6ff; }
-        .bus-icon { width: 36px; height: 36px; border-radius: 10px; background: #f3f4f6; display: flex; align-items: center; justify-content: center; color: #4b5563; font-size: 16px; flex-shrink: 0; }
-        .bus-card.active .bus-icon { background: #dbeafe; color: #2563eb; }
-        .bus-info { flex: 1; min-width: 0; }
-        .bus-route { font-weight: 700; font-size: 14px; color: #1f2937; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .bus-details { font-size: 12px; color: #6b7280; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
-        .bus-eta { text-align: right; flex-shrink: 0; }
-        .eta-time { font-weight: 700; font-size: 14px; }
-        .eta-label { font-size: 11px; color: #9ca3af; margin-top: 2px; }
-
-        .route-summary {
-            margin: 8px 16px 12px;
-            padding: 10px 14px;
-            background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
-            border: 1px solid #bfdbfe;
-            border-radius: 12px;
-            display: none;
-        }
-        .route-summary.visible { display: block; }
-        .rs-count { display: flex; align-items: baseline; gap: 8px; }
-        .rs-number { font-size: 28px; font-weight: 700; color: #1d4ed8; line-height: 1; font-variant-numeric: tabular-nums; }
-        .rs-label { font-size: 13px; font-weight: 500; color: #1e40af; }
-        .rs-label-title { font-weight: 700; }
-
-        #map { flex: 1; height: 100%; z-index: 1; background: #aad3df; min-height: 0; }
-        @keyframes waiting-pulse { 0%, 100% { box-shadow: 0 2px 8px rgba(0,0,0,0.3); } 50% { box-shadow: 0 2px 18px rgba(0,0,0,0.7); } }
-        @keyframes nextStopPulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
-        .next-stop-ring { animation: nextStopPulse 1.5s ease-in-out infinite; }
-
+        /* --- МАРКЕРЫ АВТОБУСОВ (Стиль оригинального кода) --- */
         .bus-route-badge {
-            font-family: 'Inter', 'Intro', sans-serif;
-            font-weight: 900;
-            letter-spacing: -0.3px;
-            line-height: 1;
-            white-space: nowrap;
-            background: #fff;
-            border-radius: 6px;
-            box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+            font-family: 'Inter', sans-serif; font-weight: 900;
+            letter-spacing: -0.3px; line-height: 1; white-space: nowrap;
+            background: #fff; border-radius: 6px; box-shadow: 0 2px 6px rgba(0,0,0,0.2);
         }
-
         .stop-tooltip { background: #1e40af; color: #fff; border: none; border-radius: 6px; font-size: 12px; font-weight: 500; padding: 4px 8px; box-shadow: 0 2px 6px rgba(0,0,0,0.2); }
         .stop-tooltip::before { border-top-color: #1e40af; }
         .parking-tooltip { background: #64748b; color: #fff; border: none; border-radius: 6px; font-size: 11px; font-weight: 500; padding: 3px 7px; }
         .parking-tooltip::before { border-top-color: #64748b; }
-        .leaflet-popup-content-wrapper { border-radius: 10px; }
-        .leaflet-popup-content { margin: 12px 14px; }
+        
+        .leaflet-popup-content-wrapper { border-radius: 12px; padding: 0; overflow: hidden; box-shadow: 0 10px 25px rgba(0,0,0,0.15); }
+        .leaflet-popup-content { margin: 0; width: 280px !important; }
+        .leaflet-popup-tip { display: none; }
+        .custom-popup .leaflet-popup-content-wrapper { padding: 14px; }
 
-        /* --- МОДАЛЬНЫЕ ОКНА --- */
+        @keyframes waiting-pulse { 0%, 100% { box-shadow: 0 2px 8px rgba(0,0,0,0.3); } 50% { box-shadow: 0 2px 18px rgba(0,0,0,0.7); } }
+        @keyframes nextStopPulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+        .next-stop-ring { animation: nextStopPulse 1.5s ease-in-out infinite; }
+
+        /* --- МОДАЛЬНЫЕ ОКНА АДМИНКИ --- */
         .modal-overlay {
             position: fixed; top: 0; left: 0; width: 100%; height: 100%;
             background: rgba(0,0,0,0.6); backdrop-filter: blur(5px);
-            z-index: 9999; display: none; align-items: center; justify-content: center; padding: 20px;
+            z-index: 3000; display: none; align-items: center; justify-content: center; padding: 20px;
         }
         .modal-overlay.open { display: flex; }
         
@@ -179,11 +163,11 @@
             border: 1px solid #d1d5db; border-radius: 8px; font-family: inherit; font-size: 14px;
         }
         .auth-box button {
-            width: 100%; padding: 12px; background: #2563eb; color: white;
+            width: 100%; padding: 12px; background: #0078ff; color: white;
             border: none; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 14px;
             margin-top: 5px; transition: background 0.2s;
         }
-        .auth-box button:hover { background: #1d4ed8; }
+        .auth-box button:hover { background: #0060cc; }
         .error-msg { color: #ef4444; font-size: 12px; margin-top: 10px; display: none; }
 
         .admin-content {
@@ -203,77 +187,80 @@
         }
         .admin-footer { padding: 16px; border-top: 1px solid #e5e7eb; display: flex; justify-content: flex-end; gap: 10px; background: #f9fafb; }
         .btn { padding: 10px 20px; border-radius: 8px; font-weight: 600; cursor: pointer; border: none; font-size: 14px; }
-        .btn-save { background: #2563eb; color: white; }
-        .btn-save:hover { background: #1d4ed8; }
+        .btn-save { background: #0078ff; color: white; }
+        .btn-save:hover { background: #0060cc; }
         .btn-reset { background: #ef4444; color: white; }
         .btn-reset:hover { background: #dc2626; }
         .btn-cancel { background: #e5e7eb; color: #374151; }
         @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
 
-        @media (max-width: 768px) {
-            header { padding: 8px 10px; gap: 6px; flex-wrap: nowrap; }
-            .logo { font-size: 15px; gap: 6px; flex-shrink: 0; }
-            .logo i { font-size: 18px; }
-            .header-right { gap: 5px; flex-shrink: 1; min-width: 0; }
-            .mode-btn { padding: 5px 8px; font-size: 12px; }
-            .header-time { padding: 4px 8px; font-size: 12px; gap: 4px; }
-            .header-time .tz { font-size: 9px; }
-            .header-time i { font-size: 11px; }
-            .header-status { padding: 4px 8px; font-size: 11px; gap: 4px; }
-            .mode-btn span { display: none; }
-            .main-container { flex-direction: column; }
-            .sidebar { width: 100%; height: auto; flex-shrink: 0; border-right: none; border-bottom: 1px solid #e5e7eb; max-height: 45vh; }
-            #map { height: auto; flex: 1; min-height: 0; }
-        }
+        /* Скрываем стандартные контролы Leaflet, стилизуем зум */
+        .leaflet-control-zoom { border: none !important; box-shadow: 0 2px 10px rgba(0,0,0,0.15) !important; border-radius: 12px !important; overflow: hidden; margin-top: 60px !important; margin-left: 10px !important; }
+        .leaflet-control-zoom a { background: white !important; color: #374151 !important; border-bottom: 1px solid #f3f4f6 !important; width: 36px !important; height: 36px !important; line-height: 36px !important; font-size: 18px !important; }
     </style>
 </head>
 <body>
+
+    <!-- ХЕДЕР -->
     <header>
-        <div class="logo"><i class="fas fa-bus"></i><span>Пассажир-Онлайн</span></div>
-        <div class="header-right">
-            <button class="mode-btn" id="modeBtn" title="Переключить режим времени">
-                <i class="fas fa-clock"></i><span id="modeBtnText">Реал</span>
-            </button>
-            <div class="header-time">
-                <i class="fas fa-clock"></i>
-                <span id="simTimeText">--:--:--</span>
-                <span class="tz">МСК</span>
-            </div>
-            <div class="header-status"><span class="dot"></span><span>LIVE</span></div>
-            <button class="icon-btn" id="adminBtn" title="Админ-панель"><i class="fas fa-cog"></i></button>
+        <div class="logo">
+            <i class="fas fa-bus"></i>
+            <div class="logo-text">ПАССАЖИР<br><span>ONLINE</span></div>
+        </div>
+        <div class="header-nav">
+            <span>Документы АСОП</span>
+            <span>Оплата проезда</span>
+        </div>
+        <div class="header-icons">
+            <i class="fas fa-envelope" title="Почта"></i>
+            <i class="fas fa-clock" id="modeBtn" title="Режим времени"></i>
+            <i class="fas fa-cog" id="adminBtn" title="Админ-панель"></i>
         </div>
     </header>
-    <div class="main-container">
-        <div class="sidebar">
-            <div class="sidebar-header">
-                <h2>Выберите маршрут</h2>
-                <div class="route-picker" id="routePicker">
-                    <button class="route-picker-trigger" id="routePickerTrigger">
-                        <span class="rpt-left">
-                            <i class="fas fa-route"></i>
-                            <span class="rpt-label" id="routePickerLabel">Выберите маршрут</span>
-                        </span>
-                        <span style="display:flex; align-items:center; gap:6px;">
-                            <span class="rpt-clear" id="routePickerClear" title="Сбросить" style="display:none;"><i class="fas fa-xmark"></i></span>
-                            <i class="fas fa-chevron-down rpt-caret"></i>
-                        </span>
-                    </button>
-                    <div class="route-picker-panel" id="routePickerPanel"></div>
-                </div>
-            </div>
-            <div class="route-summary" id="routeSummary">
-                <div class="rs-count">
-                    <span class="rs-label rs-label-title">На линии:</span>
-                    <span class="rs-number" id="rsNumber">0</span>
-                    <span class="rs-label" id="rsLabel">автобусов</span>
-                </div>
-            </div>
-            <div class="bus-list" id="busList"></div>
-        </div>
-        <div id="map"></div>
+
+    <!-- НОВОСТНОЙ БАННЕР -->
+    <div class="news-banner">
+        <span class="news-badge">112C</span>
+        <span>Жителям Северного парка и Левобережья: 112С с 8 декабря ходит по новому расписанию</span>
     </div>
 
-    <!-- Окно авторизации -->
+    <!-- КАРТА -->
+    <div class="map-container">
+        <div id="map"></div>
+        
+        <!-- ВКЛАДКИ -->
+        <div class="tabs-container">
+            <button class="tab-btn active" id="tabRoutes">Маршруты</button>
+            <button class="tab-btn" onclick="alert('В разработке')">Рядом</button>
+            <button class="tab-btn" onclick="alert('В разработке')">Доехать</button>
+            <button class="tab-btn yellow" onclick="alert('Пробки не подключены')">Пробки</button>
+        </div>
+
+        <!-- КНОПКА СПРОСИТЬ -->
+        <button class="fab-ask"><i class="fas fa-comment-dots"></i> Спросить</button>
+
+        <!-- БОТТОМ ШИТ ДЛЯ ВЫБОРА МАРШРУТОВ -->
+        <div class="bottom-sheet" id="routeSheet">
+            <div class="bs-header">
+                <div class="bs-title">Выберите маршрут</div>
+                <button class="bs-close" id="closeRouteSheet"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="bs-content" id="routeSheetContent">
+                <!-- Сюда рендерятся маршруты -->
+            </div>
+            <div class="bs-footer">
+                <button class="btn-apply" id="applyRouteBtn">Показать на карте</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ПОДВАЛ -->
+    <footer>
+        <div>© Все права защищены</div>
+        <div class="f-phone">Телефон диспетчерской службы - 99-00-99</div>
+    </footer>
+
+    <!-- ОКНО АВТОРИЗАЦИИ -->
     <div class="modal-overlay" id="loginModal">
         <div class="auth-box">
             <h2><i class="fas fa-lock"></i> Вход в систему</h2>
@@ -284,7 +271,7 @@
         </div>
     </div>
 
-    <!-- Окно админ-панели -->
+    <!-- ОКНО АДМИНКИ -->
     <div class="modal-overlay" id="adminModal">
         <div class="admin-content">
             <div class="admin-header">
@@ -317,75 +304,40 @@
             color: '#2563eb',
             directionNames: { forward: 'Серпов → Еманкаши', backward: 'Еманкаши → Серпов' },
             stops: [
-                { name: 'ПАТП', lat: 63, lng: 287 },
-                { name: 'Универмаг', lat: 50, lng: 305 },
-                { name: 'Улица Победы', lat: 26, lng: 312 },
-                { name: 'ДК Октябрь', lat: 26, lng: 345 },
-                { name: 'Улица Набережная', lat: 31, lng: 371 },
-                { name: 'Речной порт', lat: 63, lng: 378 },
-                { name: 'Краснобор', lat: 123, lng: 381 },
-                { name: 'Пертуры', lat: 196, lng: 414 },
-                { name: 'Емшево', lat: 151, lng: 515 },
-                { name: 'Микряево', lat: 165, lng: 636 },
+                { name: 'ПАТП', lat: 63, lng: 287 }, { name: 'Универмаг', lat: 50, lng: 305 },
+                { name: 'Улица Победы', lat: 26, lng: 312 }, { name: 'ДК Октябрь', lat: 26, lng: 345 },
+                { name: 'Улица Набережная', lat: 31, lng: 371 }, { name: 'Речной порт', lat: 63, lng: 378 },
+                { name: 'Краснобор', lat: 123, lng: 381 }, { name: 'Пертуры', lat: 196, lng: 414 },
+                { name: 'Емшево', lat: 151, lng: 515 }, { name: 'Микряево', lat: 165, lng: 636 },
                 { name: 'Еманкаши', lat: 137, lng: 684 }
             ],
             path: [
                 [63, 287], [63, 305], [27, 305], [27, 371], [44, 371],
                 [61, 378], [73, 378], [88, 372], [103, 356], [124, 350],
                 [124, 388], [167, 395], [194, 396], [210, 401], [183, 429],
-                [169, 458], [151, 507], [149, 533], [155, 546],
-                [156, 560],
-                [151, 573],
-                [137, 595], [140, 606], [165, 636], [145, 649], [128, 662],
+                [169, 458], [151, 507], [149, 533], [155, 546], [156, 560],
+                [151, 573], [137, 595], [140, 606], [165, 636], [145, 649], [128, 662],
                 [123, 673], [128, 683], [137, 684]
             ],
-            oneWaySec: 30 * 60,
-            speed1Kmh: 45,
-            speed2Kmh: 65,
-            zoneSplitStop: 'Речной порт',
+            oneWaySec: 30 * 60, speed1Kmh: 45, speed2Kmh: 65, zoneSplitStop: 'Речной порт',
             parkings: {
                 start: { name: 'ПАТП', spots: [[70,289], [70,295], [70,301], [76,289], [76,295], [76,301]] },
                 end: { name: 'Еманкаши', spots: [[144,678], [144,684], [144,690], [150,678], [150,684], [150,690]] }
             },
-            loadRanges: {
-                morning_early: [50, 70],
-                morning_peak:  [70, 90],
-                day:           [50, 70],
-                evening_peak:  [70, 90],
-                evening:       [35, 45],
-                night:         [20, 35]
-            },
+            loadRanges: { morning_early: [50, 70], morning_peak: [70, 90], day: [50, 70], evening_peak: [70, 90], evening: [35, 45], night: [20, 35] },
             buses: [
-                { id: 'bus-442-1', name: 'Автобус №442-1', carrier: 'ИП Шарипов Вячеслав Газинурович', busClass: 'малый', accessible: false,
-                  schedule: {
-                      start: ['06:10','07:10','08:10','09:10','11:10','12:10','13:10','14:10','16:10','17:10','18:10','19:10'],
-                      end: ['06:40','07:40','08:40','09:40','11:40','12:40','13:40','14:40','16:40','17:40','18:40','19:40']
-                  } },
-                { id: 'bus-442-2', name: 'Автобус №442-2', carrier: 'ИП Геворгян Вардгес Альбертович', busClass: 'малый', accessible: false,
-                  schedule: {
-                      start: ['06:20','07:20','08:20','10:20','11:20','12:20','13:20','14:20','15:20','16:20','17:20','18:20','19:20'],
-                      end: ['06:50','07:50','08:50','10:50','11:50','12:50','13:50','14:50','15:50','16:50','17:50','18:50','19:50']
-                  } },
-                { id: 'bus-442-3', name: 'Автобус №442-3', carrier: 'ИП Геворгян Вардгес Альбертович', busClass: 'малый', accessible: false,
-                  schedule: {
-                      start: ['06:30','07:30','08:30','09:30','10:30','12:30','13:30','14:30','16:30','17:30','18:30','19:30','20:30'],
-                      end: ['07:00','08:00','09:00','10:00','11:00','13:00','14:00','15:00','17:00','18:00','19:00','20:00','21:00']
-                  } },
-                { id: 'bus-442-4', name: 'Автобус №442-4', carrier: 'ИП Геворгян Вардгес Альбертович', busClass: 'малый', accessible: false,
-                  schedule: {
-                      start: ['06:40','07:40','08:40','09:40','10:40','11:40','13:40','14:40','15:40','16:40','17:40','18:40','19:40','20:40'],
-                      end: ['07:10','08:10','09:10','10:10','11:10','12:10','14:10','15:10','16:10','17:10','18:10','19:10','20:10','21:10']
-                  } },
-                { id: 'bus-442-5', name: 'Автобус №442-5', carrier: 'ИП Шарипов Вячеслав Газинурович', busClass: 'малый', accessible: false,
-                  schedule: {
-                      start: ['06:50','07:50','08:50','09:50','11:50','12:50','13:50','15:50','16:50','17:50','18:50','19:50','20:50','21:50'],
-                      end: ['07:20','08:20','09:20','10:20','12:20','13:20','14:20','16:20','17:20','18:20','19:20','20:20','21:20','22:20']
-                  } },
-                { id: 'bus-442-6', name: 'Автобус №442-6', carrier: 'ИП Геворгян Вардгес Альбертович', busClass: 'малый', accessible: false,
-                  schedule: {
-                      start: ['07:00','08:00','09:00','10:00','11:00','12:00','13:00','14:00','16:00','17:00','18:00','19:00','20:00','21:00'],
-                      end: ['07:30','08:30','09:30','10:30','11:30','12:30','13:30','14:30','16:30','17:30','18:30','19:30','20:30','21:30']
-                  } }
+                { id: 'bus-442-1', name: 'Автобус №442-1', carrier: 'ИП Шарипов', busClass: 'малый', accessible: false,
+                  schedule: { start: ['06:10','07:10','08:10','09:10','11:10','12:10','13:10','14:10','16:10','17:10','18:10','19:10'], end: ['06:40','07:40','08:40','09:40','11:40','12:40','13:40','14:40','16:40','17:40','18:40','19:40'] } },
+                { id: 'bus-442-2', name: 'Автобус №442-2', carrier: 'ИП Геворгян', busClass: 'малый', accessible: false,
+                  schedule: { start: ['06:20','07:20','08:20','10:20','11:20','12:20','13:20','14:20','15:20','16:20','17:20','18:20','19:20'], end: ['06:50','07:50','08:50','10:50','11:50','12:50','13:50','14:50','15:50','16:50','17:50','18:50','19:50'] } },
+                { id: 'bus-442-3', name: 'Автобус №442-3', carrier: 'ИП Геворгян', busClass: 'малый', accessible: false,
+                  schedule: { start: ['06:30','07:30','08:30','09:30','10:30','12:30','13:30','14:30','16:30','17:30','18:30','19:30','20:30'], end: ['07:00','08:00','09:00','10:00','11:00','13:00','14:00','15:00','17:00','18:00','19:00','20:00','21:00'] } },
+                { id: 'bus-442-4', name: 'Автобус №442-4', carrier: 'ИП Геворгян', busClass: 'малый', accessible: false,
+                  schedule: { start: ['06:40','07:40','08:40','09:40','10:40','11:40','13:40','14:40','15:40','16:40','17:40','18:40','19:40','20:40'], end: ['07:10','08:10','09:10','10:10','11:10','12:10','14:10','15:10','16:10','17:10','18:10','19:10','20:10','21:10'] } },
+                { id: 'bus-442-5', name: 'Автобус №442-5', carrier: 'ИП Шарипов', busClass: 'малый', accessible: false,
+                  schedule: { start: ['06:50','07:50','08:50','09:50','11:50','12:50','13:50','15:50','16:50','17:50','18:50','19:50','20:50','21:50'], end: ['07:20','08:20','09:20','10:20','12:20','13:20','14:20','16:20','17:20','18:20','19:20','20:20','21:20','22:20'] } },
+                { id: 'bus-442-6', name: 'Автобус №442-6', carrier: 'ИП Геворгян', busClass: 'малый', accessible: false,
+                  schedule: { start: ['07:00','08:00','09:00','10:00','11:00','12:00','13:00','14:00','16:00','17:00','18:00','19:00','20:00','21:00'], end: ['07:30','08:30','09:30','10:30','11:30','12:30','13:30','14:30','16:30','17:30','18:30','19:30','20:30','21:30'] } }
             ]
         },
         '211': {
@@ -393,54 +345,24 @@
             color: '#10b981',
             directionNames: { forward: 'Мораши → Москагазы', backward: 'Москагазы → Мораши' },
             stops: [
-                { name: 'Автостанция Мораши', lat: 958, lng: 383 },
-                { name: 'АЗС', lat: 952, lng: 344 },
-                { name: 'МКЗ', lat: 921, lng: 269 },
-                { name: 'Падасы 1', lat: 817, lng: 243 },
-                { name: 'Падасы 2', lat: 804, lng: 252 },
-                { name: 'Падасы 3', lat: 764, lng: 249 },
+                { name: 'Автостанция Мораши', lat: 958, lng: 383 }, { name: 'АЗС', lat: 952, lng: 344 },
+                { name: 'МКЗ', lat: 921, lng: 269 }, { name: 'Падасы 1', lat: 817, lng: 243 },
+                { name: 'Падасы 2', lat: 804, lng: 252 }, { name: 'Падасы 3', lat: 764, lng: 249 },
                 { name: 'Москагазы', lat: 611, lng: 202 }
             ],
             path: [
-                [958,383],
-                [957,373], [952,370],
-                [952,344],
-                [953,317], [949,302], [931,279],
-                [921,269],
-                [905,259], [833,243],
-                [817,243], [804,252],
-                [789,260], [776,258],
-                [764,249],
-                [708,217], [693,212], [651,217], [636,215],
-                [611,202]
+                [958,383], [957,373], [952,370], [952,344], [953,317], [949,302], [931,279],
+                [921,269], [905,259], [833,243], [817,243], [804,252], [789,260], [776,258],
+                [764,249], [708,217], [693,212], [651,217], [636,215], [611,202]
             ],
-            oneWaySec: 15 * 60,
-            speed1Kmh: 50,
-            speed2Kmh: 50,
-            zoneSplitStop: null,
-            parkings: {
-                start: { name: 'Мораши', spots: [[946,343], [943,350]] },
-                end: { name: 'Москагазы', spots: [[605,208], [596,203]] }
-            },
-            loadRanges: {
-                morning_early: [40, 60],
-                morning_peak:  [60, 80],
-                day:           [40, 60],
-                evening_peak:  [60, 80],
-                evening:       [35, 45],
-                night:         [20, 35]
-            },
+            oneWaySec: 15 * 60, speed1Kmh: 50, speed2Kmh: 50, zoneSplitStop: null,
+            parkings: { start: { name: 'Мораши', spots: [[946,343], [943,350]] }, end: { name: 'Москагазы', spots: [[605,208], [596,203]] } },
+            loadRanges: { morning_early: [40, 60], morning_peak: [60, 80], day: [40, 60], evening_peak: [60, 80], evening: [35, 45], night: [20, 35] },
             buses: [
-                { id: 'bus-211-1', name: 'Автобус №211-1', carrier: 'ИП Хабибуллин Мурад Илгарович', busClass: 'микроавтобус', accessible: false,
-                  schedule: {
-                      start: ['06:30','07:10','07:50','08:30','09:10','09:50','10:45','11:25','12:05','12:45','13:25','14:05','14:45','15:40','16:20','17:30','18:10','18:50','19:45','20:25'],
-                      end: ['06:50','07:30','08:10','08:50','09:30','10:10','11:05','11:45','12:25','13:05','13:45','14:25','15:05','16:00','16:40','17:50','18:30','19:10','20:05','20:45']
-                  } },
-                { id: 'bus-211-2', name: 'Автобус №211-2', carrier: 'ИП Хабибуллин Мурад Илгарович', busClass: 'микроавтобус', accessible: false,
-                  schedule: {
-                      start: ['06:50','07:30','08:10','08:50','09:30','10:10','11:05','11:45','12:25','13:05','13:45','14:25','15:05','16:00','17:10','17:50','18:30','19:10','20:05','20:45'],
-                      end: ['07:10','07:50','08:30','09:10','09:50','10:30','12:05','12:45','13:25','14:05','14:45','15:25','16:20','17:30','18:10','18:50','19:30','20:25','21:05']
-                  } }
+                { id: 'bus-211-1', name: 'Автобус №211-1', carrier: 'ИП Хабибуллин', busClass: 'микроавтобус', accessible: false,
+                  schedule: { start: ['06:30','07:10','07:50','08:30','09:10','09:50','10:45','11:25','12:05','12:45','13:25','14:05','14:45','15:40','16:20','17:30','18:10','18:50','19:45','20:25'], end: ['06:50','07:30','08:10','08:50','09:30','10:10','11:05','11:45','12:25','13:05','13:45','14:25','15:05','16:00','16:40','17:50','18:30','19:10','20:05','20:45'] } },
+                { id: 'bus-211-2', name: 'Автобус №211-2', carrier: 'ИП Хабибуллин', busClass: 'микроавтобус', accessible: false,
+                  schedule: { start: ['06:50','07:30','08:10','08:50','09:30','10:10','11:05','11:45','12:25','13:05','13:45','14:25','15:05','16:00','17:10','17:50','18:30','19:10','20:05','20:45'], end: ['07:10','07:50','08:30','09:10','09:50','10:30','12:05','12:45','13:25','14:05','14:45','15:25','16:20','17:30','18:10','18:50','19:30','20:25','21:05'] } }
             ]
         }
     };
@@ -457,10 +379,11 @@
     let activeBusId = null;
     let currentSelections = [];
 
-    const map = L.map('map', { crs: L.CRS.Simple, minZoom: -1, maxZoom: 2 });
+    const map = L.map('map', { crs: L.CRS.Simple, minZoom: -1, maxZoom: 2, zoomControl: false });
     const bounds = [[0, 0], [1000, 1000]];
     L.imageOverlay('map.png', bounds).addTo(map);
     map.fitBounds(bounds);
+    L.control.zoom({ position: 'topleft' }).addTo(map);
 
     // ============================================================
     // 2. ЛОГИКА РАСЧЕТОВ
@@ -505,7 +428,6 @@
     }
 
     function speedAt(route, s) { return s < route.sPort ? route.V1 : route.V2; }
-    
     function travelTimeSec(route, s1, s2) {
         if (s1 >= s2) return 0;
         let t = 0;
@@ -513,7 +435,6 @@
         if (s2 > route.sPort) t += (s2 - Math.max(s1, route.sPort)) / route.V2;
         return t;
     }
-
     function computeTargetProgress(bus, route, dt_sim) {
         let timeLeft = dt_sim, p = bus.progress;
         while (timeLeft > 1e-9) {
@@ -817,117 +738,79 @@
         } else if (buses.length > 0) {
             setActiveBus(buses[0].id);
         }
-        applyPickerState();
         updateRouteVisibility();
-        renderBusList();
     }
 
     function setActiveBus(id) {
         if (id === activeBusId) return;
         const old = activeBusId; activeBusId = id;
         buses.forEach(b => { if (b.id === old || b.id === id) updateBusIcon(b); });
-        updateRouteHighlight(); updateNextStopHighlight(); renderBusList();
+        updateRouteHighlight(); updateNextStopHighlight();
     }
 
     function updateBusIcon(bus) { if (bus.marker) bus.marker.setIcon(makeBusIcon(bus)); }
     function updatePopup(bus) { if (bus.marker) bus.marker.setPopupContent(getPopupHtml(bus)); }
 
-    function renderBusList() {
-        const el = document.getElementById('busList');
-        if (!el) return;
-        el.innerHTML = '';
-        let filtered = buses;
-        if (currentSelections.length > 0) {
-            filtered = buses.filter(bus => currentSelections.some(s => s.routeId === bus.routeId && s.direction === getBusDirection(bus)));
+    // ============================================================
+    // 6. ВЫБОР МАРШРУТА (Боттом Шит)
+    // ============================================================
+    const routeSheet = document.getElementById('routeSheet');
+    const routeSheetContent = document.getElementById('routeSheetContent');
+    const applyRouteBtn = document.getElementById('applyRouteBtn');
+    let draftSelections = [];
+
+    function openRouteSheet() {
+        draftSelections = [...currentSelections];
+        renderRouteSheet();
+        routeSheet.classList.add('open');
+    }
+    function closeRouteSheet() { routeSheet.classList.remove('open'); }
+
+    function renderRouteSheet() {
+        let html = '';
+        for (const routeId in ROUTES) {
+            const r = ROUTES[routeId];
+            for (const dir of [1, -1]) {
+                const selected = draftSelections.some(s => s.routeId === routeId && s.direction === dir);
+                const dirName = dir === 1 ? r.directionNames.forward : r.directionNames.backward;
+                html += `
+                    <div class="route-option ${selected ? 'selected' : ''}" data-route="${routeId}" data-dir="${dir}">
+                        <div class="route-color" style="background: ${r.color};"></div>
+                        <div class="route-info">
+                            <div class="route-name">Маршрут ${routeId}</div>
+                            <div class="route-dir">${dirName}</div>
+                        </div>
+                        <i class="fas fa-check-circle route-check"></i>
+                    </div>
+                `;
+            }
         }
+        routeSheetContent.innerHTML = html;
+        applyRouteBtn.disabled = draftSelections.length === 0;
 
-        filtered.forEach(bus => {
-            const isActive = bus.id === activeBusId;
-            let st = getStatusText(bus);
-            if (isActive && bus.phase === 'driving') { const next = getNextStop(bus); if (next) st = { time: formatEta(next.sec), label: `→ ${next.stop.name}`, color: '#f59e0b' }; }
-            const load = getBusLoad(bus);
-            const loadBarHtml = load === null ? `<div style="font-size:11px; color:#9ca3af; margin-top:5px;">заполненность: —</div>` : `<div style="display:flex; align-items:center; gap:6px; margin-top:5px;"><div style="flex:1; height:4px; background:#e5e7eb; border-radius:2px; overflow:hidden;"><div style="width:${load}%; height:100%; background:${loadColor(load)}; border-radius:2px; transition: width 0.4s;"></div></div><span style="font-size:11px; font-weight:600; color:${loadColor(load)}; white-space:nowrap;">${load}% · ${loadLabel(load)}</span></div>`;
-
-            const card = document.createElement('div');
-            card.className = 'bus-card' + (isActive ? ' active' : '');
-            card.innerHTML = `
-                <div class="bus-icon"><i class="fas fa-bus"></i></div>
-                <div class="bus-info">
-                    <div class="bus-route">${bus.name}</div>
-                    <div class="bus-details">${getDirectionName(bus)}</div>
-                    ${loadBarHtml}
-                </div>
-                <div class="bus-eta">
-                    <div class="eta-time" style="color: ${st.color};">${st.time}</div>
-                    <div class="eta-label" style="color: ${st.color === '#1f2937' ? '#9ca3af' : st.color};">${st.label}</div>
-                </div>`;
-            card.addEventListener('click', () => { setActiveBus(bus.id); map.setView([bus.lat, bus.lng], 1); bus.marker.openPopup(); });
-            el.appendChild(card);
-        });
-        updateRouteSummary();
-    }
-
-    function updateRouteSummary() {
-        const summary = document.getElementById('routeSummary'), numEl = document.getElementById('rsNumber'), labelEl = document.getElementById('rsLabel');
-        if (!summary) return;
-        if (currentSelections.length === 0) { summary.classList.remove('visible'); return; }
-        let count = 0;
-        buses.forEach(bus => { if (bus.phase !== 'lunch' && bus.phase !== 'inDepot') { if (currentSelections.some(s => s.routeId === bus.routeId && s.direction === getBusDirection(bus))) count++; } });
-        const n = count, mod10 = n % 10, mod100 = n % 100;
-        let word = 'автобусов';
-        if (mod10 === 1 && mod100 !== 11) word = 'автобус';
-        else if (mod10 >= 2 && mod10 <= 4 && (mod100 < 10 || mod100 >= 20)) word = 'автобуса';
-        numEl.textContent = count; labelEl.textContent = word; summary.classList.add('visible');
-    }
-
-    // ============================================================
-    // 6. ВЫБОР МАРШРУТА И ВИДИМОСТЬ
-    // ============================================================
-    const picker = document.getElementById('routePicker'), pickerTrigger = document.getElementById('routePickerTrigger'), pickerPanel = document.getElementById('routePickerPanel'), pickerLabel = document.getElementById('routePickerLabel'), pickerClear = document.getElementById('routePickerClear');
-
-    function getPickerItems() {
-        const items = [];
-        for (const routeId in ROUTES) { const r = ROUTES[routeId]; items.push({ routeId, dir: 1, text: `${routeId} (${r.directionNames.forward})` }); items.push({ routeId, dir: -1, text: `${routeId} (${r.directionNames.backward})` }); }
-        return items;
-    }
-
-    function buildRoutePicker() {
-        const items = getPickerItems(); let draftSelections = [...currentSelections];
-        pickerPanel.innerHTML = items.map(d => {
-            const selected = draftSelections.some(s => s.routeId === d.routeId && s.direction === d.dir);
-            return `<div class="rpp-item${selected ? ' selected' : ''}" data-route="${d.routeId}" data-dir="${d.dir}"><span class="rpp-checkbox"><i class="fas fa-check"></i></span><span class="rpp-dir">${d.text}</span></div>`;
-        }).join('') + `<div class="rpp-footer"><button class="rpp-btn rpp-btn-reset" id="rppReset"><i class="fas fa-xmark"></i>Сбросить</button><button class="rpp-btn rpp-btn-apply" id="rppApply" ${draftSelections.length === 0 ? 'disabled' : ''}><i class="fas fa-check"></i>Показать</button></div>`;
-
-        const updateDraftUI = () => {
-            pickerPanel.querySelectorAll('.rpp-item').forEach(it => { it.classList.toggle('selected', draftSelections.some(s => s.routeId === it.dataset.route && s.direction === Number(it.dataset.dir))); });
-            document.getElementById('rppApply').disabled = (draftSelections.length === 0);
-        };
-
-        pickerPanel.querySelectorAll('.rpp-item').forEach(item => {
-            item.addEventListener('click', () => {
-                const routeId = item.dataset.route, dir = Number(item.dataset.dir);
+        routeSheetContent.querySelectorAll('.route-option').forEach(el => {
+            el.addEventListener('click', () => {
+                const routeId = el.dataset.route;
+                const dir = Number(el.dataset.dir);
                 const idx = draftSelections.findIndex(s => s.routeId === routeId && s.direction === dir);
-                if (idx >= 0) draftSelections.splice(idx, 1); else draftSelections.push({ routeId, direction: dir });
-                updateDraftUI();
+                if (idx >= 0) draftSelections.splice(idx, 1);
+                else draftSelections.push({ routeId, direction: dir });
+                renderRouteSheet();
             });
         });
-
-        document.getElementById('rppReset').addEventListener('click', () => { draftSelections = []; updateDraftUI(); currentSelections = []; applyPickerState(); renderBusList(); updateRouteVisibility(); });
-        document.getElementById('rppApply').addEventListener('click', () => { if (draftSelections.length === 0) return; currentSelections = [...draftSelections]; closePicker(); applyPickerState(); renderBusList(); updateRouteVisibility(); });
     }
 
-    function applyPickerState() {
-        if (currentSelections.length === 0) { pickerLabel.textContent = 'Выберите маршрут'; pickerClear.style.display = 'none'; pickerTrigger.classList.remove('open'); }
-        else if (currentSelections.length === 1) { const s = currentSelections[0], r = ROUTES[s.routeId]; pickerLabel.textContent = `Маршрут ${s.routeId} · ${s.direction === 1 ? r.directionNames.forward : r.directionNames.backward}`; pickerClear.style.display = 'inline-flex'; }
-        else { const routeIds = [...new Set(currentSelections.map(s => s.routeId))]; pickerLabel.textContent = `Маршруты: ${routeIds.join(', ')} · ${currentSelections.length} напр.`; pickerClear.style.display = 'inline-flex'; }
-    }
+    document.getElementById('tabRoutes').addEventListener('click', openRouteSheet);
+    document.getElementById('closeRouteSheet').addEventListener('click', closeRouteSheet);
+    applyRouteBtn.addEventListener('click', () => {
+        currentSelections = [...draftSelections];
+        closeRouteSheet();
+        updateRouteVisibility();
+    });
 
-    function openPicker() { pickerPanel.classList.add('open'); pickerTrigger.classList.add('open'); }
-    function closePicker() { pickerPanel.classList.remove('open'); pickerTrigger.classList.remove('open'); }
-    pickerTrigger.addEventListener('click', (e) => { e.stopPropagation(); if (e.target.closest('#routePickerClear')) return; pickerPanel.classList.contains('open') ? closePicker() : (buildRoutePicker(), openPicker()); });
-    pickerClear.addEventListener('click', (e) => { e.stopPropagation(); currentSelections = []; closePicker(); applyPickerState(); renderBusList(); updateRouteVisibility(); });
-    document.addEventListener('click', (e) => { if (!picker.contains(e.target)) closePicker(); });
-
+    // ============================================================
+    // 7. ВИДИМОСТЬ И ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ
+    // ============================================================
     function updateRouteVisibility() {
         for (const routeId in ROUTES) {
             const route = ROUTES[routeId];
@@ -954,12 +837,8 @@
             if (showRing) { if (!map.hasLayer(nextStopRing)) nextStopRing.addTo(map); }
             else { if (map.hasLayer(nextStopRing)) map.removeLayer(nextStopRing); }
         }
-        updateRouteSummary();
     }
 
-    // ============================================================
-    // 7. ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ ДЛЯ UI
-    // ============================================================
     function getNextStop(bus) {
         if (bus.phase !== 'driving') return null;
         const route = ROUTES[bus.routeId], dir = bus.direction;
@@ -1021,15 +900,6 @@
     }
 
     function getDirectionName(bus) { const route = ROUTES[bus.routeId]; return (bus.phase === 'parked' || bus.phase === 'arriving' || bus.phase === 'lunch' || bus.phase === 'inDepot') ? (bus.currentTerminal === 'start' ? route.directionNames.forward : route.directionNames.backward) : (bus.direction > 0 ? route.directionNames.forward : route.directionNames.backward); }
-    
-    function getStatusText(bus) {
-        if (bus.phase === 'inDepot') return { time: '—', label: 'в парке', color: DEPOT_COLOR };
-        if (bus.phase === 'lunch') return { time: formatTime(bus.departureTime), label: 'обед · отправление', color: LUNCH_COLOR };
-        if (bus.phase === 'parked') return { time: formatTime(bus.departureTime), label: 'отправление (МСК)', color: '#f59e0b' };
-        if (bus.phase === 'departing') return { time: 'выезд', label: 'с парковки', color: TRANSIT_COLOR };
-        if (bus.phase === 'arriving') return { time: 'заезд', label: 'на парковку', color: TRANSIT_COLOR };
-        return { time: `${computeETA(bus)} мин`, label: 'до конечной', color: '#1f2937' };
-    }
 
     function buildStopPopup(stop, route) {
         const zoneKmh = stop.s <= route.sPort ? route.speed1Kmh : route.speed2Kmh;
@@ -1110,7 +980,7 @@
     // ============================================================
     // 8. АНИМАЦИЯ И ЦИКЛ
     // ============================================================
-    let lastTime = performance.now(), renderAccum = 0, popupAccum = 0, clockAccum = 0;
+    let lastTime = performance.now(), popupAccum = 0;
 
     function animate(now) {
         let dt_real = (now - lastTime) / 1000; lastTime = now;
@@ -1122,12 +992,12 @@
         buses.forEach(bus => {
             const route = ROUTES[bus.routeId];
             if (bus.phase === 'inDepot') {
-                if (simTime <= getEndOfDayMs(bus, route)) { const state = getBusStateAt(bus, simTime); Object.assign(bus, state); updateBusIcon(bus); updatePopup(bus); renderBusList(); }
+                if (simTime <= getEndOfDayMs(bus, route)) { const state = getBusStateAt(bus, simTime); Object.assign(bus, state); updateBusIcon(bus); updatePopup(bus); }
             } else if (bus.phase === 'lunch') {
-                if (simTime >= bus.departureTime) { const terminal = bus.currentTerminal; bus.phase = 'departing'; bus.direction = terminal === 'start' ? 1 : -1; bus.progress = bus.direction > 0 ? 0 : route.pathLength; bus.transitFrom = getParkingPosition(bus); bus.transitTo = bus.direction > 0 ? route.path[0] : route.path[route.path.length - 1]; bus.transitRemaining = CONFIG.TRANSIT_SEC; bus.departureTime = null; updateBusIcon(bus); updatePopup(bus); renderBusList(); }
+                if (simTime >= bus.departureTime) { const terminal = bus.currentTerminal; bus.phase = 'departing'; bus.direction = terminal === 'start' ? 1 : -1; bus.progress = bus.direction > 0 ? 0 : route.pathLength; bus.transitFrom = getParkingPosition(bus); bus.transitTo = bus.direction > 0 ? route.path[0] : route.path[route.path.length - 1]; bus.transitRemaining = CONFIG.TRANSIT_SEC; bus.departureTime = null; updateBusIcon(bus); updatePopup(bus); }
             } else if (bus.phase === 'parked') {
-                if (simTime >= bus.departureTime) { const terminal = bus.currentTerminal; bus.phase = 'departing'; bus.direction = terminal === 'start' ? 1 : -1; bus.progress = bus.direction > 0 ? 0 : route.pathLength; bus.transitFrom = getParkingPosition(bus); bus.transitTo = bus.direction > 0 ? route.path[0] : route.path[route.path.length - 1]; bus.transitRemaining = CONFIG.TRANSIT_SEC; bus.departureTime = null; updateBusIcon(bus); updatePopup(bus); renderBusList(); }
-                else if (bus.departureTime - simTime > CONFIG.LUNCH_THRESHOLD_MS) { bus.phase = 'lunch'; updateBusIcon(bus); updatePopup(bus); renderBusList(); }
+                if (simTime >= bus.departureTime) { const terminal = bus.currentTerminal; bus.phase = 'departing'; bus.direction = terminal === 'start' ? 1 : -1; bus.progress = bus.direction > 0 ? 0 : route.pathLength; bus.transitFrom = getParkingPosition(bus); bus.transitTo = bus.direction > 0 ? route.path[0] : route.path[route.path.length - 1]; bus.transitRemaining = CONFIG.TRANSIT_SEC; bus.departureTime = null; updateBusIcon(bus); updatePopup(bus); }
+                else if (bus.departureTime - simTime > CONFIG.LUNCH_THRESHOLD_MS) { bus.phase = 'lunch'; updateBusIcon(bus); updatePopup(bus); }
             } else if (bus.phase === 'departing') {
                 bus.transitRemaining -= dt_sim; if (bus.transitRemaining <= 0) { bus.transitRemaining = 0; bus.phase = 'driving'; bus.pauseRemaining = 0; bus.currentTerminal = null; updateBusIcon(bus); updatePopup(bus); }
             } else if (bus.phase === 'driving') {
@@ -1144,7 +1014,7 @@
                 }
             } else if (bus.phase === 'arriving') {
                 bus.transitRemaining -= dt_sim;
-                if (bus.transitRemaining <= 0) { bus.transitRemaining = 0; const stayMs = bus.departureTime ? bus.departureTime - simTime : Infinity; if (bus.departureTime && stayMs > CONFIG.LUNCH_THRESHOLD_MS) bus.phase = 'lunch'; else if (simTime > getEndOfDayMs(bus, route)) bus.phase = 'inDepot'; else bus.phase = 'parked'; updateBusIcon(bus); updatePopup(bus); renderBusList(); }
+                if (bus.transitRemaining <= 0) { bus.transitRemaining = 0; const stayMs = bus.departureTime ? bus.departureTime - simTime : Infinity; if (bus.departureTime && stayMs > CONFIG.LUNCH_THRESHOLD_MS) bus.phase = 'lunch'; else if (simTime > getEndOfDayMs(bus, route)) bus.phase = 'inDepot'; else bus.phase = 'parked'; updateBusIcon(bus); updatePopup(bus); }
             }
 
             const pos = getBusPosition(bus); bus.lat = pos[0]; bus.lng = pos[1]; bus.marker.setLatLng([bus.lat, bus.lng]);
@@ -1156,9 +1026,9 @@
         });
 
         updateRouteHighlight();
-        clockAccum += dt_real; if (clockAccum >= 0.25) { clockAccum = 0; document.getElementById('simTimeText').textContent = formatTimeWithSeconds(simTime); }
-        renderAccum += dt_real;
-        if (renderAccum >= 0.5) { renderAccum = 0; renderBusList(); updateNextStopHighlight(); updateRouteVisibility(); }
+        if (Math.floor(now / 1000) !== Math.floor((now - dt_real * 1000) / 1000)) {
+            // Секунды тикают, можно обновлять что-то если надо
+        }
         popupAccum += dt_real; if (popupAccum >= 5) { popupAccum = 0; buses.forEach(updatePopup); }
 
         requestAnimationFrame(animate);
@@ -1166,12 +1036,13 @@
 
     function getParkingPosition(bus) { const route = ROUTES[bus.routeId]; return (bus.currentTerminal === 'start' ? route.parkings.start.spots : route.parkings.end.spots)[bus.parkingIndex % (bus.currentTerminal === 'start' ? route.parkings.start.spots.length : route.parkings.end.spots.length)]; }
 
+    // Режим времени
     document.getElementById('modeBtn').addEventListener('click', () => {
         currentMode = currentMode === 'real' ? 'demo' : 'real';
-        const btn = document.getElementById('modeBtn'), txt = document.getElementById('modeBtnText');
-        if (currentMode === 'real') { btn.classList.remove('demo'); txt.textContent = 'Реал'; simTime = moscowNow(); buses.forEach(bus => { Object.assign(bus, getBusStateAt(bus, simTime)); const pos = getBusPosition(bus); bus.lat = pos[0]; bus.lng = pos[1]; updateBusIcon(bus); updatePopup(bus); }); updateNextStopHighlight(); }
-        else { btn.classList.add('demo'); txt.textContent = `Демо ${CONFIG.DEMO_SPEED}x`; }
-        renderBusList(); setTimeout(() => map.invalidateSize(), 50);
+        const btn = document.getElementById('modeBtn');
+        if (currentMode === 'real') { btn.style.color = 'white'; simTime = moscowNow(); buses.forEach(bus => { Object.assign(bus, getBusStateAt(bus, simTime)); const pos = getBusPosition(bus); bus.lat = pos[0]; bus.lng = pos[1]; updateBusIcon(bus); updatePopup(bus); }); updateNextStopHighlight(); }
+        else { btn.style.color = '#facc15'; }
+        setTimeout(() => map.invalidateSize(), 50);
     });
 
     // ============================================================
@@ -1199,7 +1070,6 @@
 
     loginModal.addEventListener('click', (e) => { if (e.target === loginModal) loginModal.classList.remove('open'); });
     adminModal.addEventListener('click', (e) => { if (e.target === adminModal) adminModal.classList.remove('open'); });
-
     document.getElementById('closeAdminBtn').onclick = () => adminModal.classList.remove('open');
     document.getElementById('cancelAdminBtn').onclick = () => adminModal.classList.remove('open');
     
@@ -1209,9 +1079,7 @@
             localStorage.setItem('bus_routes_data', JSON.stringify(newData));
             alert('Маршруты обновлены! Страница перезагрузится.');
             location.reload(); 
-        } catch (e) {
-            alert('Ошибка в JSON формате! Проверьте синтаксис.');
-        }
+        } catch (e) { alert('Ошибка в JSON формате! Проверьте синтаксис.'); }
     };
 
     document.getElementById('resetAdminBtn').onclick = () => {
@@ -1226,7 +1094,6 @@
     // 10. ЗАПУСК
     // ============================================================
     initApp();
-    document.getElementById('simTimeText').textContent = formatTimeWithSeconds(simTime);
     requestAnimationFrame(animate);
     
     window.addEventListener('resize', () => setTimeout(() => map.invalidateSize(), 100));

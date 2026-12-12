@@ -11,7 +11,7 @@
         * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
         html, body { width: 100%; height: 100%; overflow: hidden; font-family: 'Inter', sans-serif; background: #f0f2f5; display: flex; flex-direction: column; }
 
-        /* --- ХЕДЕР (Исправлена верстка) --- */
+        /* --- ХЕДЕР --- */
         header {
             background: linear-gradient(90deg, #0078ff 0%, #00c6ff 100%);
             color: white; padding: 12px 12px;
@@ -147,7 +147,6 @@
         .btn-back { width: 60px; height: 50px; border-radius: 12px; border: 1px solid #d1d5db; background: white; color: #6b7280; cursor: pointer; font-size: 18px; outline: none; }
         .btn-next { flex: 1; height: 50px; border-radius: 12px; border: none; background: #0078ff; color: white; font-size: 16px; font-weight: 700; cursor: pointer; outline: none; }
         
-        /* Имитация сообщения ИИ в визарде */
         .ai-bubble { display: flex; gap: 12px; margin-bottom: 24px; }
         .ai-avatar { width: 40px; height: 40px; border-radius: 10px; background: #cffafe; display: flex; align-items: center; justify-content: center; font-size: 20px; color: #0891b2; flex-shrink: 0; overflow: hidden; }
         .ai-text { background: #e0f2fe; padding: 12px 16px; border-radius: 12px; border-top-left-radius: 0; font-size: 14px; color: #0369a1; line-height: 1.4; }
@@ -170,19 +169,47 @@
         .btn-save-admin { background: #10b981; color: white; width: 100%; padding: 14px; border: none; border-radius: 8px; font-weight: 700; font-size: 16px; cursor: pointer; margin-top: 10px; outline: none; }
         .btn-close-admin { background: none; border: none; color: white; font-size: 20px; cursor: pointer; outline: none; }
 
-        /* --- РОУТИНГ (Доехать) --- */
-        .route-result-panel { position: absolute; bottom: 0; left: 0; right: 0; background: white; border-radius: 24px 24px 0 0; padding: 20px; box-shadow: 0 -4px 20px rgba(0,0,0,0.1); z-index: 1000; display: none; max-height: 60vh; overflow-y: auto; }
-        .route-result-panel.open { display: block; }
-        .route-result-title { font-size: 18px; font-weight: 800; margin-bottom: 16px; }
-        .route-step { display: flex; gap: 12px; margin-bottom: 16px; }
-        .route-step-icon { width: 32px; height: 32px; border-radius: 50%; background: #eff6ff; color: #0078ff; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 14px; }
-        .route-step-icon.walk { background: #f3f4f6; color: #6b7280; }
-        .route-step-content { flex: 1; }
-        .route-step-title { font-weight: 700; font-size: 15px; color: #1f2937; }
-        .route-step-desc { font-size: 13px; color: #6b7280; margin-top: 4px; line-height: 1.4; }
-        .route-total { background: #f0fdf4; border: 1px solid #bbf7d0; padding: 12px; border-radius: 12px; text-align: center; margin-bottom: 16px; font-size: 16px; font-weight: 700; color: #166534; }
+        /* --- ОКНО ВХОДА --- */
+        #loginModal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); backdrop-filter: blur(4px); z-index: 5000; display: none; align-items: center; justify-content: center; }
+        #loginModal .login-box { background: white; padding: 24px; border-radius: 16px; width: 100%; max-width: 400px; text-align: center; position: relative; box-shadow: 0 10px 30px rgba(0,0,0,0.3); }
+        .close-login { position: absolute; top: 12px; right: 12px; background: none; border: none; font-size: 24px; cursor: pointer; color: #9ca3af; line-height: 1; }
+
+        /* --- ПАНЕЛЬ МАРШРУТА (Доехать) --- */
+        .route-result-panel { 
+            position: absolute; bottom: 0; left: 0; right: 0; 
+            background: white; border-radius: 24px 24px 0 0; 
+            box-shadow: 0 -4px 20px rgba(0,0,0,0.15); z-index: 2000; 
+            display: none; max-height: 70vh; flex-direction: column;
+            transform: translateY(100%); transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .route-result-panel.open { display: flex; transform: translateY(0); }
         
-        /* Стили для маркеров маршрута */
+        .rp-header { padding: 16px 20px 8px; display: flex; justify-content: space-between; align-items: flex-start; }
+        .rp-title { font-size: 22px; font-weight: 800; color: #1f2937; }
+        .rp-subtitle { font-size: 13px; color: #6b7280; margin-top: 2px; }
+        .rp-close { background: none; border: none; font-size: 24px; color: #9ca3af; cursor: pointer; line-height: 1; }
+        
+        .rp-summary { padding: 0 20px 16px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #e5e7eb; }
+        .rp-time-price { display: flex; gap: 10px; align-items: baseline; }
+        .rp-time { font-size: 20px; font-weight: 800; color: #1f2937; }
+        .rp-price { font-size: 14px; font-weight: 600; color: #6b7280; }
+        .rp-transfers { font-size: 13px; color: #6b7280; text-align: right; }
+
+        .rp-details { padding: 16px 20px; overflow-y: auto; flex: 1; }
+        .rp-step { display: flex; gap: 12px; margin-bottom: 16px; position: relative; }
+        .rp-step:last-child { margin-bottom: 0; }
+        .rp-step::before { content: ''; position: absolute; left: 10px; top: 24px; bottom: -16px; width: 2px; background: #e5e7eb; z-index: 0; }
+        .rp-step:last-child::before { display: none; }
+        
+        .rp-step-icon { width: 22px; height: 22px; border-radius: 50%; background: white; display: flex; align-items: center; justify-content: center; flex-shrink: 0; z-index: 1; font-size: 10px; border: 2px solid #e5e7eb; color: #6b7280; }
+        .rp-step-icon.bus { border: none; font-size: 12px; color: white; }
+        
+        .rp-step-content { flex: 1; font-size: 14px; line-height: 1.4; color: #374151; }
+        .rp-step-content b { font-weight: 700; }
+        
+        .rp-warning { background: #fefce8; border: 1px solid #fef08a; color: #854d0e; padding: 10px 12px; border-radius: 8px; font-size: 13px; margin-top: 12px; display: flex; align-items: center; gap: 8px; }
+        
+        /* --- Маркеры А и Б --- */
         .route-marker-icon { background: white; border-radius: 50%; border: 3px solid #0078ff; display: flex; align-items: center; justify-content: center; font-weight: 800; color: #0078ff; font-size: 14px; box-shadow: 0 2px 5px rgba(0,0,0,0.3); }
     </style>
 </head>
@@ -260,14 +287,12 @@
             <div class="wizard-container">
                 <div class="wizard-progress"><div class="wizard-progress-bar" id="wizardProgress"></div></div>
                 
-                <!-- Шаг 1: Интро -->
                 <div class="wizard-step active" id="step-1">
                     <h2>Оставьте запрос</h2>
                     <p>Здесь вы можете оставить запрос на поиск утерянной вещи, жалобу или благодарность.</p>
                     <button class="btn-next" onclick="nextWizardStep(2)">Отправить запрос!</button>
                 </div>
 
-                <!-- Шаг 2: Тип запроса -->
                 <div class="wizard-step" id="step-2">
                     <h2>Выберите тип</h2>
                     <p>Здесь вы можете оставить запрос на поиск утерянной вещи, жалобу или благодарность.</p>
@@ -282,7 +307,6 @@
                     </div>
                 </div>
 
-                <!-- Шаг 3: Выбор маршрута -->
                 <div class="wizard-step" id="step-3">
                     <div class="ai-bubble">
                         <div class="ai-avatar"><i class="fas fa-robot"></i></div>
@@ -297,7 +321,6 @@
                     </div>
                 </div>
 
-                <!-- Шаг 4: Дата и время -->
                 <div class="wizard-step" id="step-4">
                     <div class="ai-bubble">
                         <div class="ai-avatar"><i class="fas fa-robot"></i></div>
@@ -314,7 +337,6 @@
                     </div>
                 </div>
 
-                <!-- Шаг 5: Описание вещи -->
                 <div class="wizard-step" id="step-5">
                     <div class="ai-bubble">
                         <div class="ai-avatar"><i class="fas fa-robot"></i></div>
@@ -329,7 +351,6 @@
                     </div>
                 </div>
 
-                <!-- Шаг 6: Доп. инфо -->
                 <div class="wizard-step" id="step-6">
                     <div class="ai-bubble">
                         <div class="ai-avatar"><i class="fas fa-robot"></i></div>
@@ -344,7 +365,6 @@
                     </div>
                 </div>
 
-                <!-- Шаг 7: Контакты -->
                 <div class="wizard-step" id="step-7">
                     <div class="ai-bubble">
                         <div class="ai-avatar"><i class="fas fa-robot"></i></div>
@@ -360,7 +380,6 @@
                     </div>
                 </div>
                 
-                <!-- Шаг 8: Успех -->
                 <div class="wizard-step" id="step-8" style="align-items: center; justify-content: center; text-align: center;">
                     <i class="fas fa-check-circle" style="font-size: 80px; color: #10b981; margin-bottom: 20px;"></i>
                     <h2>Запрос отправлен!</h2>
@@ -391,9 +410,25 @@
 
     <!-- ПАНЕЛЬ РЕЗУЛЬТАТА МАРШРУТА (Доехать) -->
     <div class="route-result-panel" id="routeResultPanel">
-        <div class="route-result-title">Маршрут найден</div>
-        <div id="routeResultContent"></div>
-        <button class="btn-apply" style="margin-top: 16px; background: #e5e7eb; color: #374151;" onclick="closeRouteResult()">Закрыть</button>
+        <div class="rp-header">
+            <div>
+                <div class="rp-title">Как доехать</div>
+                <div class="rp-subtitle" id="rpSubtitle">наши автобусы, без пересадок</div>
+            </div>
+            <button class="rp-close" onclick="closeRouteResult()"><i class="fas fa-times"></i></button>
+        </div>
+        
+        <div class="rp-summary">
+            <div class="rp-time-price">
+                <span class="rp-time" id="rpTotalTime">-- мин</span>
+                <span class="rp-price">38 ₽ картой, 40 ₽ наличными</span>
+            </div>
+            <div class="rp-transfers" id="rpTransfersCount">без пересадок</div>
+        </div>
+        
+        <div class="rp-details" id="rpDetailsContent">
+            <!-- Детали маршрута рендерятся JS -->
+        </div>
     </div>
 
     <!-- АДМИНКА -->
@@ -449,8 +484,9 @@
     </div>
 
     <!-- ОКНО АВТОРИЗАЦИИ -->
-    <div class="admin-modal" id="loginModal" style="display:none; background:rgba(0,0,0,0.6); align-items:center; justify-content:center;">
-        <div style="background:white; padding:24px; border-radius:16px; width:100%; max-width:400px; text-align:center;">
+    <div id="loginModal">
+        <div class="login-box">
+            <button class="close-login" onclick="document.getElementById('loginModal').style.display='none'">&times;</button>
             <h2 style="margin-bottom:20px;">Вход в систему</h2>
             <input type="email" id="authEmail" placeholder="Email" style="width:100%; padding:12px; margin-bottom:12px; border:1px solid #ccc; border-radius:8px; outline:none;">
             <input type="password" id="authPassword" placeholder="Пароль" style="width:100%; padding:12px; margin-bottom:12px; border:1px solid #ccc; border-radius:8px; outline:none;">
@@ -496,10 +532,7 @@
 
     const DEFAULT_CARRIERS = [
         { id: 'c1', name: 'ООО «Ружавто»', routes: 'Маршруты № 23, 26', details: '<h4>Диспетчерская служба: 99-00-99</h4><h4>Страхование пассажиров (ОСГОП)</h4><p>Договор обязательного страхования гражданской ответственности перевозчика № VSKX22520421880000, срок действия с 29.12.2025 по 28.12.2026.</p><p>Страховщик: Томский филиал САО «ВСК», 634029, г. Томск, ул. Гоголя, 35.</p><h4>Охрана труда и безопасность движения</h4><ul><li>Инструкция ВА-1 по охране труда водителя</li><li>Инструкция ВА-3 движение автомобиля и стоянка в тёмное время суток</li><li>Инструкция ВА-4 меры безопасности при проезде железнодорожных переездов</li></ul>' },
-        { id: 'c2', name: 'ООО «888»', routes: 'Маршрут № 53', details: '<h4>Диспетчерская служба: 99-00-99</h4><p>Информация о страховке и охране труда временно недоступна.</p>' },
-        { id: 'c3', name: 'ООО «Лана»', routes: 'Маршруты № 101, 401, 514', details: '<h4>Диспетчерская служба: 99-00-99</h4><p>Информация о страховке и охране труда временно недоступна.</p>' },
-        { id: 'c4', name: 'ООО «ЕТВ»', routes: 'Маршруты № 12, 19, 29, 112, 119, 133, 134, 141, 142, 301', details: '<h4>Диспетчерская служба: 99-00-99</h4><p>Информация о страховке и охране труда временно недоступна.</p>' },
-        { id: 'c5', name: 'АО «Томскавтотранс»', routes: 'Маршруты № 442, 443, 308', details: '<h4>Диспетчерская служба: 99-00-99</h4><p>Информация о страховке и охране труда временно недоступна.</p>' }
+        { id: 'c2', name: 'ООО «888»', routes: 'Маршрут № 53', details: '<h4>Диспетчерская служба: 99-00-99</h4><p>Информация о страховке и охране труда временно недоступна.</p>' }
     ];
 
     let ROUTES_DATA = JSON.parse(localStorage.getItem('bus_routes_data')) || JSON.parse(JSON.stringify(DEFAULT_ROUTES_DATA));
@@ -518,12 +551,18 @@
     let routeMarkers = []; let routePolyline = null;
 
     // ==========================================
-    // 2. КАРТА И ЛОГИКА РАСЧЕТОВ
+    // 2. КАРТА И ОГРАНИЧЕНИЯ
     // ==========================================
     const map = L.map('map', { crs: L.CRS.Simple, minZoom: -1, maxZoom: 2, zoomControl: false });
     const bounds = [[0, 0], [1000, 1000]];
     L.imageOverlay('map.png', bounds).addTo(map);
     map.fitBounds(bounds);
+    
+    // Жесткое ограничение панорамирования (чтобы не уезжать за карту)
+    const paddedBounds = [[-20, -20], [1020, 1020]]; // Небольшой запас
+    map.setMaxBounds(paddedBounds);
+    map.options.maxBoundsViscosity = 1.0; 
+
     L.control.zoom({ position: 'topleft' }).addTo(map);
 
     function projectStopOnPath(stop, path, cum) {
@@ -579,19 +618,6 @@
         return t;
     }
     
-    function computeTargetProgress(bus, route, dt_sim) {
-        let timeLeft = dt_sim, p = bus.progress;
-        while (timeLeft > 1e-9) {
-            const v = p < route.sPort ? route.V1 : route.V2;
-            const dist = v * timeLeft;
-            const pNew = p + bus.direction * dist;
-            if (bus.direction > 0 && p < route.sPort && pNew > route.sPort) { timeLeft -= (route.sPort - p) / v; p = route.sPort; continue; }
-            if (bus.direction < 0 && p > route.sPort && pNew < route.sPort) { timeLeft -= (p - route.sPort) / v; p = route.sPort; continue; }
-            p = pNew; timeLeft = 0;
-        }
-        return p;
-    }
-
     function moscowNow() { const n = new Date(); return n.getTime() + n.getTimezoneOffset()*60000 + MOSCOW_OFFSET_HOURS*3600000; }
     let simTime = moscowNow();
 
@@ -899,8 +925,6 @@
                 reply = "Чтобы оставить жалобу, нажмите на иконку конверта в верхней части экрана и выберите пункт «Оставить жалобу».";
             } else if (lower.includes('вещь') || lower.includes('забыл')) {
                 reply = "Чтобы найти забытую вещь, нажмите на конверт в шапке сайта и выберите «Запрос на утерю».";
-            } else if (lower.includes('стоимость') || lower.includes('цена') || lower.includes('проезд')) {
-                reply = "Стоимость проезда зависит от маршрута. Актуальные тарифы можно уточнить в диспетчерской службе по телефону 99-00-99.";
             }
             msgs.innerHTML += `<div class="msg bot">${reply}</div>`;
             msgs.scrollTop = msgs.scrollHeight;
@@ -1021,7 +1045,7 @@
     }
 
     // ==========================================
-    // 9. РОУТИНГ (ДОЕХАТЬ) - НАСТОЯЩИЙ АЛГОРИТМ
+    // 9. РОУТИНГ (ДОЕХАТЬ) - ОБНОВЛЕННЫЙ АЛГОРИТМ И UI
     // ==========================================
     function toggleRoutingMode() {
         isRoutingMode = !isRoutingMode;
@@ -1055,38 +1079,51 @@
         }
     });
 
-    // Алгоритм Дейкстры для поиска пути по остановкам
     function calculateRealRoute() {
-        // 1. Собираем все остановки в один граф
-        const graph = {}; // { stopId: { edges: [{ to: stopId, time: sec, routeId, stopName }], lat, lng } }
-        const stopsMap = {}; // Для быстрого поиска остановки по ID
-
-        // Узел = уникальная остановка на конкретном маршруте (чтобы избежать коллизий имен)
+        // 1. Собираем граф остановок
+        const graph = {};
+        
         for (const rId in ROUTES) {
             const route = ROUTES[rId];
             route.stopsWithS.forEach((stop, idx) => {
                 const stopId = `${rId}_${idx}`;
-                graph[stopId] = { edges: [], lat: stop.lat, lng: stop.lng, name: stop.name, routeId: rId, idx };
-                stopsMap[stopId] = graph[stopId];
+                graph[stopId] = { edges: [], lat: stop.lat, lng: stop.lng, name: stop.name, routeId: rId, idx, color: route.color };
             });
+        }
 
-            // Соединяем остановки внутри маршрута
+        // Соединяем остановки внутри одного маршрута
+        for (const rId in ROUTES) {
+            const route = ROUTES[rId];
             for (let i = 0; i < route.stopsWithS.length - 1; i++) {
                 const s1 = route.stopsWithS[i];
                 const s2 = route.stopsWithS[i+1];
                 const id1 = `${rId}_${i}`;
                 const id2 = `${rId}_${i+1}`;
-                
                 const timeSec = travelTimeSec(route, s1.s, s2.s) + CONFIG.STOP_PAUSE_SEC;
                 
-                graph[id1].edges.push({ to: id2, time: timeSec });
-                // Обратное направление (автобусы ходят в обе стороны)
-                // Для простоты считаем, что время туда и обратно одинаковое
-                graph[id2].edges.push({ to: id1, time: timeSec });
+                graph[id1].edges.push({ to: id2, time: timeSec, type: 'bus' });
+                graph[id2].edges.push({ to: id1, time: timeSec, type: 'bus' });
             }
         }
 
-        // 2. Находим ближайшие остановки к точке А и точке Б
+        // Соединяем близкие остановки разных маршрутов (пересадки)
+        const allNodes = Object.values(graph);
+        for (let i = 0; i < allNodes.length; i++) {
+            for (let j = i + 1; j < allNodes.length; j++) {
+                const n1 = allNodes[i];
+                const n2 = allNodes[j];
+                if (n1.routeId !== n2.routeId) {
+                    const dist = Math.hypot(n1.lat - n2.lat, n1.lng - n2.lng);
+                    if (dist < 25) { // Если остановки близко
+                        const walkTime = (dist / 5) * 60; // ~5 ед. карты = 1 мин пешком
+                        graph[`${n1.routeId}_${n1.idx}`].edges.push({ to: `${n2.routeId}_${n2.idx}`, time: walkTime, type: 'walk' });
+                        graph[`${n2.routeId}_${n2.idx}`].edges.push({ to: `${n1.routeId}_${n1.idx}`, time: walkTime, type: 'walk' });
+                    }
+                }
+            }
+        }
+
+        // 2. Ищем ближайшие остановки к А и Б
         let startNode = null, endNode = null;
         let minDA = Infinity, minDB = Infinity;
 
@@ -1099,23 +1136,15 @@
             if (distB < minDB) { minDB = distB; endNode = id; }
         }
 
-        // 3. Запускаем Дейкстру
-        const distances = {};
-        const previous = {};
-        const queue = new Set();
-
+        // 3. Дейкстра
+        const distances = {}; const previous = {}; const queue = new Set();
         for (const id in graph) { distances[id] = Infinity; previous[id] = null; queue.add(id); }
         distances[startNode] = 0;
 
         while (queue.size > 0) {
-            // Ищем узел с минимальным расстоянием
-            let current = null;
-            let minDist = Infinity;
-            for (const id of queue) {
-                if (distances[id] < minDist) { minDist = distances[id]; current = id; }
-            }
+            let current = null; let minDist = Infinity;
+            for (const id of queue) { if (distances[id] < minDist) { minDist = distances[id]; current = id; } }
             if (current === null || current === endNode) break;
-            
             queue.delete(current);
 
             for (const edge of graph[current].edges) {
@@ -1123,7 +1152,7 @@
                 const alt = distances[current] + edge.time;
                 if (alt < distances[edge.to]) {
                     distances[edge.to] = alt;
-                    previous[edge.to] = { from: current, time: edge.time };
+                    previous[edge.to] = { from: current, time: edge.time, type: edge.type };
                 }
             }
         }
@@ -1138,95 +1167,123 @@
         }
 
         if (path.length === 0 || distances[endNode] === Infinity) {
-            document.getElementById('routeResultContent').innerHTML = '<p>Маршрут не найден. Попробуйте выбрать другие точки.</p>';
+            document.getElementById('rpDetailsContent').innerHTML = '<p>Маршрут не найден. Попробуйте выбрать другие точки.</p>';
             document.getElementById('routeResultPanel').classList.add('open');
             return;
         }
 
-        // 5. Рисуем путь на карте (соединяем координаты остановок)
+        // 5. Рисуем линию на карте
         if (routePolyline) map.removeLayer(routePolyline);
         const polylineCoords = path.map(id => [graph[id].lat, graph[id].lng]);
         polylineCoords.unshift(routePointA);
         polylineCoords.push(routePointB);
         routePolyline = L.polyline(polylineCoords, { color: '#0078ff', weight: 6, dashArray: '10, 10' }).addTo(map);
 
-        // 6. Формируем инструкции
-        let html = '';
-        const walkMinA = Math.max(1, Math.round(minDA * 2)); // Условно 1 единица = 0.5 мин
-        const walkMinB = Math.max(1, Math.round(minDB * 2));
-        html += `<div class="route-step">
-            <div class="route-step-icon walk"><i class="fas fa-walking"></i></div>
-            <div class="route-step-content">
-                <div class="route-step-title">Пешком до остановки "${graph[startNode].name}"</div>
-                <div class="route-step-desc">~ ${walkMinA} мин</div>
-            </div>
-        </div>`;
-
-        // Группируем поездки по маршрутам
+        // 6. Генерируем UI
+        const walkMinA = Math.max(1, Math.round(minDA * 0.5));
+        const walkMinB = Math.max(1, Math.round(minDB * 0.5));
+        
+        // Считаем пересадки и группируем шаги
+        let stepsHtml = '';
+        let transfersCount = 0;
         let currentRouteId = null;
-        let segmentStops = [];
         let totalBusTime = 0;
+
+        // Пешком до первой остановки
+        stepsHtml += `
+            <div class="rp-step">
+                <div class="rp-step-icon"><i class="fas fa-walking"></i></div>
+                <div class="rp-step-content">
+                    пешком <b>${walkMinA} мин</b> до остановки <b>${graph[startNode].name}</b>
+                </div>
+            </div>`;
+
+        let currentSegment = null;
 
         for (let i = 0; i < path.length - 1; i++) {
             const nodeA = graph[path[i]];
             const nodeB = graph[path[i+1]];
-            
-            // Если маршрут сменился
-            if (nodeA.routeId !== nodeB.routeId) {
-                // Значит здесь пересадка (в реальности они не связаны напрямую, но в графе мы их соединяем если рядом)
-                // В нашем графе соединены только остановки внутри одного маршрута. 
-                // Если мы пересаживаемся, значит переход пешком.
-                if (currentRouteId !== null) {
-                    html += `<div class="route-step">
-                        <div class="route-step-icon"><i class="fas fa-bus"></i></div>
-                        <div class="route-step-content">
-                            <div class="route-step-title">Маршрут ${currentRouteId}</div>
-                            <div class="route-step-desc">До остановки "${graph[path[i]].name}"</div>
-                        </div>
-                    </div>`;
+            const edgeInfo = previous[path[i+1]];
+
+            if (nodeA.routeId !== nodeB.routeId || edgeInfo.type === 'walk') {
+                // Завершаем предыдущий сегмент
+                if (currentSegment && currentSegment.routeId) {
+                    stepsHtml += `
+                        <div class="rp-step">
+                            <div class="rp-step-icon bus" style="background: ${currentSegment.color};">${currentSegment.routeId}</div>
+                            <div class="rp-step-content">
+                                на автобусе <b>до ост. ${currentSegment.endName}</b>, <b>${currentSegment.time} мин</b>
+                            </div>
+                        </div>`;
                     currentRouteId = null;
                 }
-                
-                html += `<div class="route-step">
-                    <div class="route-step-icon walk"><i class="fas fa-walking"></i></div>
-                    <div class="route-step-content">
-                        <div class="route-step-title">Пересадка</div>
-                        <div class="route-step-desc">Перейдите к остановке "${nodeB.name}"</div>
-                    </div>
-                </div>`;
-            } else {
-                if (currentRouteId === null) {
-                    currentRouteId = nodeA.routeId;
-                    segmentStops = [nodeA.name];
+
+                // Это пересадка (пешком)
+                if (nodeA.routeId !== nodeB.routeId) {
+                    transfersCount++;
+                    const walkT = Math.max(1, Math.round(edgeInfo.time / 60));
+                    stepsHtml += `
+                        <div class="rp-step">
+                            <div class="rp-step-icon"><i class="fas fa-walking"></i></div>
+                            <div class="rp-step-content">
+                                пересадка, пешком <b>${walkT} мин</b>
+                            </div>
+                        </div>`;
                 }
-                segmentStops.push(nodeB.name);
-                totalBusTime += travelTimeSec(ROUTES[nodeA.routeId], nodeA.idx, nodeB.idx);
+            } else {
+                // Едем по одному маршруту
+                if (!currentSegment) {
+                    currentSegment = { 
+                        routeId: nodeA.routeId, 
+                        color: nodeA.color, 
+                        time: 0,
+                        endName: nodeB.name
+                    };
+                }
+                currentSegment.time += edgeInfo.time / 60;
+                currentSegment.endName = nodeB.name;
             }
         }
-        
-        // Добавляем последний сегмент
-        if (currentRouteId !== null) {
-            html += `<div class="route-step">
-                <div class="route-step-icon"><i class="fas fa-bus"></i></div>
-                <div class="route-step-content">
-                    <div class="route-step-title">Маршрут ${currentRouteId}</div>
-                    <div class="route-step-desc">До остановки "${graph[path[path.length-1]].name}"</div>
-                </div>
-            </div>`;
+
+        // Закрываем последний сегмент, если он остался
+        if (currentSegment && currentSegment.routeId) {
+            stepsHtml += `
+                <div class="rp-step">
+                    <div class="rp-step-icon bus" style="background: ${currentSegment.color};">${currentSegment.routeId}</div>
+                    <div class="rp-step-content">
+                        на автобусе <b>до ост. ${currentSegment.endName}</b>, <b>${Math.round(currentSegment.time)} мин</b>
+                    </div>
+                </div>`;
         }
 
-        html += `<div class="route-step">
-            <div class="route-step-icon walk"><i class="fas fa-walking"></i></div>
-            <div class="route-step-content">
-                <div class="route-step-title">Пешком до точки Б</div>
-                <div class="route-step-desc">~ ${walkMinB} мин</div>
-            </div>
-        </div>`;
+        // Пешком до конца
+        stepsHtml += `
+            <div class="rp-step">
+                <div class="rp-step-icon"><i class="fas fa-walking"></i></div>
+                <div class="rp-step-content">
+                    пешком <b>${walkMinB} мин</b> до точки Б
+                </div>
+            </div>`;
 
-        const totalMins = walkMinA + Math.round(totalBusTime/60) + walkMinB + 5; // +5 на ожидание
-        const finalHtml = `<div class="route-total">Общее время: ~ ${totalMins} мин</div>` + html;
+        // Считаем общее время
+        const totalTime = Math.round(distances[endNode] / 60) + walkMinA + walkMinB + 5; // +5 мин ожидания
+        
+        let subtitle = transfersCount === 0 ? "наши автобусы, без пересадок" : `наши автобусы, с ${transfersCount} пересадкой`;
+        if (transfersCount > 1) subtitle = `наши автобусы, с ${transfersCount} пересадками`;
+        if (transfersCount === 0) subtitle = "наши автобусы, без пересадок";
 
-        document.getElementById('routeResultContent').innerHTML = finalHtml;
+        document.getElementById('rpTotalTime').textContent = `${totalTime} мин`;
+        document.getElementById('rpSubtitle').textContent = subtitle;
+        document.getElementById('rpTransfersCount').textContent = transfersCount === 0 ? "без пересадок" : (transfersCount === 1 ? "1 пересадка" : `${transfersCount} пересадки`);
+        
+        // Добавляем предупреждение (как на скрине)
+        stepsHtml += `
+            <div class="rp-warning">
+                <i class="fas fa-info-circle"></i>
+                Автобуса ${currentRouteId || 'на маршруте'} пока не видно, ожидание оценочное
+            </div>`;
+
+        document.getElementById('rpDetailsContent').innerHTML = stepsHtml;
         document.getElementById('routeResultPanel').classList.add('open');
     }
 

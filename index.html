@@ -45,11 +45,9 @@
 
         /* --- КАРТА --- */
         #map { width: 100%; height: 100%; flex: 1; z-index: 1; background: #e5e7eb; outline: none; }
-
-        /* ИСПРАВЛЕНО: Кнопки зума опущены чуть ниже, чтобы не мешать вкладкам */
-        .leaflet-top.leaflet-left {
-            top: 60px; 
-        }
+        
+        /* Кнопки зума ниже вкладок */
+        .leaflet-top.leaflet-left { top: 60px; }
         
         .tabs-container { position: absolute; top: 10px; left: 10px; right: 10px; display: flex; gap: 5px; z-index: 500; justify-content: space-between; }
         .tab-btn {
@@ -83,34 +81,87 @@
         footer .f-phone { font-weight: 700; font-size: 14px; margin-top: 4px; }
 
         /* --- ВЫБОР МАРШРУТОВ (Bottom Sheet) --- */
-        /* ИСПРАВЛЕНО: Теперь используется bottom: -100vh вместо transform, чтобы избежать багов рендеринга на мобилках */
+        /* Оверлей затемнения */
+        .sheet-overlay {
+            position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.4); z-index: 1400;
+            opacity: 0; pointer-events: none; transition: opacity 0.3s;
+        }
+        .sheet-overlay.open { opacity: 1; pointer-events: auto; }
+
         .bottom-sheet {
-            position: fixed; left: 0; right: 0; bottom: -100vh;
+            position: fixed; left: 0; right: 0; bottom: 0;
             z-index: 1500;
             background: white; border-radius: 24px 24px 0 0;
             box-shadow: 0 -4px 20px rgba(0,0,0,0.15);
-            height: 60vh; display: flex; flex-direction: column;
-            transition: bottom 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-            overflow: hidden;
+            height: 75vh; display: flex; flex-direction: column;
+            transform: translateY(100%);
+            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
         }
-        .bottom-sheet.open { bottom: 0; }
+        .bottom-sheet.open { transform: translateY(0); }
+        
         .bs-header { padding: 16px; border-bottom: 1px solid #f3f4f6; display: flex; justify-content: space-between; align-items: center; flex-shrink: 0; }
-        .bs-title { font-size: 16px; font-weight: 700; color: #1f2937; }
-        .bs-close { background: #f3f4f6; border: none; width: 30px; height: 30px; border-radius: 50%; color: #6b7280; cursor: pointer; display: flex; align-items: center; justify-content: center; outline: none; }
-        .bs-content { padding: 16px; overflow-y: auto; flex: 1; min-height: 0; }
+        .bs-title { font-size: 20px; font-weight: 700; color: #1f2937; }
+        .bs-close { background: none; border: none; font-size: 24px; color: #9ca3af; cursor: pointer; display: flex; align-items: center; justify-content: center; outline: none; }
         
-        .route-option { display: flex; align-items: center; gap: 12px; padding: 14px; border: 1.5px solid #e5e7eb; border-radius: 14px; margin-bottom: 10px; cursor: pointer; transition: all 0.15s; }
-        .route-option.selected { border-color: #0078ff; background: #eff6ff; }
-        .route-color { width: 14px; height: 14px; border-radius: 50%; flex-shrink: 0; }
+        .bs-content { padding: 0; overflow-y: auto; flex: 1; min-height: 0; }
+        
+        /* Стиль списка как на скрине */
+        .route-option { 
+            display: flex; align-items: flex-start; gap: 12px; padding: 14px 16px; 
+            border-bottom: 1px solid #f3f4f6; cursor: pointer; transition: background 0.15s; 
+        }
+        .route-option:hover { background: #f9fafb; }
+        
+        .route-checkbox {
+            appearance: none; -webkit-appearance: none;
+            width: 22px; height: 22px; border: 2px solid #3b82f6; border-radius: 4px;
+            outline: none; cursor: pointer; position: relative; flex-shrink: 0; margin-top: 2px;
+        }
+        .route-checkbox:checked { background-color: #3b82f6; }
+        .route-checkbox:checked::after {
+            content: ''; position: absolute; left: 6px; top: 2px; width: 5px; height: 10px;
+            border: solid white; border-width: 0 2px 2px 0; transform: rotate(45deg);
+        }
+
         .route-info { flex: 1; }
-        .route-name { font-size: 14px; font-weight: 700; color: #1f2937; }
-        .route-dir { font-size: 12px; color: #6b7280; margin-top: 2px; }
-        .route-check { color: #0078ff; font-size: 18px; opacity: 0; }
-        .route-option.selected .route-check { opacity: 1; }
+        .route-name { font-size: 16px; font-weight: 500; color: #374151; line-height: 1.3; }
+
+        /* Легенда в шторке */
+        .bs-legend { padding: 16px; background: #fafafa; border-top: 1px solid #f3f4f6; }
         
-        .bs-footer { padding: 16px; border-top: 1px solid #f3f4f6; background: #fafafa; flex-shrink: 0; }
-        .btn-apply { width: 100%; padding: 14px; border-radius: 12px; border: none; background: #0078ff; color: white; font-family: inherit; font-size: 15px; font-weight: 700; cursor: pointer; outline: none; }
-        .btn-apply:disabled { background: #93c5fd; }
+        /* Обновленный футер шторки */
+        .bs-footer { 
+            padding: 16px; border-top: 1px solid #f3f4f6; background: white; 
+            flex-shrink: 0; box-shadow: 0 -2px 10px rgba(0,0,0,0.05);
+            display: flex; flex-direction: column; gap: 12px;
+        }
+        
+        .bs-footer-row {
+            display: flex; justify-content: space-between; gap: 12px;
+        }
+
+        .btn-clear-all {
+            flex: 1; padding: 12px; border-radius: 10px; border: 1px solid #3b82f6;
+            background: white; color: #3b82f6; font-family: inherit; font-size: 15px;
+            font-weight: 600; cursor: pointer; outline: none; transition: background 0.2s;
+        }
+        .btn-clear-all:active { background: #e0f2fe; }
+
+        .btn-close-sheet {
+            flex: 1; padding: 12px; border-radius: 10px; border: none;
+            background: #9ca3af; color: white; font-family: inherit; font-size: 15px;
+            font-weight: 600; cursor: pointer; outline: none; transition: background 0.2s;
+        }
+        .btn-close-sheet:active { background: #6b7280; }
+
+        .btn-apply { 
+            width: 100%; padding: 14px; border-radius: 10px; border: none; 
+            background: #0078ff; color: white; font-family: inherit; font-size: 16px; 
+            font-weight: 700; cursor: pointer; outline: none; 
+            box-shadow: 0 4px 10px rgba(0,120,255,0.3);
+        }
+        .btn-apply:disabled { background: #93c5fd; box-shadow: none; }
 
         /* --- СТРАНИЦА ДОКУМЕНТОВ --- */
         .doc-item { border-bottom: 1px solid #e5e7eb; padding: 16px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; }
@@ -137,61 +188,86 @@
         .chip { background: white; border: 1px solid #e5e7eb; padding: 8px 16px; border-radius: 20px; font-size: 13px; color: #0078ff; cursor: pointer; font-weight: 600; outline: none; }
 
         /* --- ВИЗАРД (Запросы) --- */
-        .wizard-container { padding: 20px; flex: 1; display: flex; flex-direction: column; }
+        .wizard-container { padding: 20px; flex: 1; display: flex; flex-direction: column; background: #f8fafc; }
         .wizard-progress { height: 4px; background: #e5e7eb; border-radius: 2px; margin-bottom: 24px; }
         .wizard-progress-bar { height: 100%; background: #0078ff; border-radius: 2px; width: 0%; transition: width 0.3s; }
-        .wizard-step { display: none; flex-direction: column; flex: 1; }
-        .wizard-step.active { display: flex; }
-        .wizard-step h2 { font-size: 22px; font-weight: 800; color: #1f2937; margin-bottom: 12px; }
-        .wizard-step p { font-size: 14px; color: #6b7280; margin-bottom: 24px; line-height: 1.5; }
-        .radio-group { display: flex; flex-direction: column; gap: 12px; }
-        .radio-label { display: flex; align-items: center; gap: 12px; font-size: 16px; color: #374151; cursor: pointer; padding: 12px; border: 1px solid #e5e7eb; border-radius: 12px; transition: all 0.2s; }
-        .radio-label:hover { border-color: #93c5fd; background: #eff6ff; }
-        .radio-label input[type="radio"] { width: 20px; height: 20px; accent-color: #0078ff; }
-        .wizard-input { width: 100%; padding: 14px; border: 1px solid #d1d5db; border-radius: 12px; font-family: inherit; font-size: 15px; margin-bottom: 16px; outline: none; background: #f9fafb; }
-        .wizard-input:focus { border-color: #0078ff; background: white; }
-        .wizard-input.textarea { min-height: 120px; resize: vertical; }
-        .wizard-actions { margin-top: auto; padding-top: 20px; display: flex; gap: 12px; }
-        .btn-back { width: 60px; height: 50px; border-radius: 12px; border: 1px solid #d1d5db; background: white; color: #6b7280; cursor: pointer; font-size: 18px; outline: none; }
-        .btn-next { flex: 1; height: 50px; border-radius: 12px; border: none; background: #0078ff; color: white; font-size: 16px; font-weight: 700; cursor: pointer; outline: none; }
         
-        .ai-bubble { display: flex; gap: 12px; margin-bottom: 24px; }
-        .ai-avatar { width: 40px; height: 40px; border-radius: 10px; background: #cffafe; display: flex; align-items: center; justify-content: center; font-size: 20px; color: #0891b2; flex-shrink: 0; overflow: hidden; }
-        .ai-text { background: #e0f2fe; padding: 12px 16px; border-radius: 12px; border-top-left-radius: 0; font-size: 14px; color: #0369a1; line-height: 1.4; }
-        .ai-text b { display: block; font-size: 15px; color: #0c4a6e; margin-bottom: 4px; }
-
+        .wizard-step { display: none; flex-direction: column; flex: 1; }
+        .wizard-step.active { display: flex; animation: fadeIn 0.3s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        
+        .ai-bubble { display: flex; gap: 12px; margin-bottom: 24px; align-items: flex-start; }
+        .ai-avatar-img { width: 40px; height: 40px; border-radius: 50%; background: url('https://i.pravatar.cc/100?img=47') center/cover; flex-shrink: 0; border: 2px solid white; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        .ai-text-container { flex: 1; }
+        .ai-text { background: #e0f2fe; padding: 12px 16px; border-radius: 12px; border-top-left-radius: 0; font-size: 14px; color: #0369a1; line-height: 1.4; position: relative; }
+        .ai-text::before { content: ''; position: absolute; left: -8px; top: 0; border-top: 0px solid transparent; border-right: 10px solid #e0f2fe; border-bottom: 10px solid transparent; }
+        .ai-text b { display: block; font-size: 15px; color: #0c4a6e; margin-bottom: 2px; }
+        
+        .wizard-step h2 { font-size: 24px; font-weight: 800; color: #1f2937; margin-bottom: 8px; line-height: 1.2; }
+        .wizard-step p { font-size: 14px; color: #6b7280; margin-bottom: 24px; line-height: 1.5; }
+        
+        .radio-group { display: flex; flex-direction: column; gap: 12px; }
+        .radio-label { display: flex; align-items: center; gap: 12px; font-size: 16px; color: #374151; cursor: pointer; padding: 14px; border-bottom: 1px solid #f3f4f6; transition: all 0.2s; }
+        .radio-label:hover { background: #f9fafb; }
+        .radio-label input[type="radio"] { width: 22px; height: 22px; accent-color: #3b82f6; flex-shrink: 0; }
+        
+        .wizard-input { width: 100%; padding: 16px; border: 1px solid #e5e7eb; border-radius: 12px; font-family: inherit; font-size: 16px; margin-bottom: 16px; outline: none; background: #f3f4f6; color: #1f2937; transition: border-color 0.2s; }
+        .wizard-input:focus { border-color: #0078ff; background: white; }
+        .wizard-input.textarea { min-height: 200px; resize: vertical; }
+        
+        .wizard-actions { margin-top: auto; padding-top: 20px; display: flex; gap: 12px; }
+        .btn-back { width: 60px; height: 52px; border-radius: 12px; border: 1px solid #d1d5db; background: white; color: #6b7280; cursor: pointer; font-size: 18px; outline: none; }
+        .btn-next { flex: 1; height: 52px; border-radius: 12px; border: none; background: #0078ff; color: white; font-size: 16px; font-weight: 700; cursor: pointer; outline: none; display: flex; align-items: center; justify-content: center; gap: 8px; box-shadow: 0 4px 10px rgba(0,120,255,0.3); }
+        
         /* --- АДМИНКА --- */
-        .admin-modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: white; z-index: 3000; display: none; flex-direction: column; }
+        .admin-modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #f8fafc; z-index: 3000; display: none; flex-direction: column; }
         .admin-modal.open { display: flex; }
         .admin-header { padding: 16px; background: #1f2937; color: white; display: flex; justify-content: space-between; align-items: center; }
-        .admin-tabs { display: flex; background: #f3f4f6; border-bottom: 1px solid #e5e7eb; }
-        .admin-tab { flex: 1; padding: 12px; text-align: center; font-size: 14px; font-weight: 600; color: #6b7280; border: none; background: none; cursor: pointer; border-bottom: 2px solid transparent; outline: none; }
-        .admin-tab.active { color: #0078ff; border-bottom-color: #0078ff; background: white; }
+        .admin-tabs { display: flex; background: white; border-bottom: 1px solid #e5e7eb; overflow-x: auto; }
+        .admin-tab { flex: 1; padding: 14px 10px; text-align: center; font-size: 13px; font-weight: 600; color: #6b7280; border: none; background: none; cursor: pointer; border-bottom: 2px solid transparent; outline: none; white-space: nowrap; }
+        .admin-tab.active { color: #0078ff; border-bottom-color: #0078ff; }
         .admin-body { flex: 1; padding: 16px; overflow-y: auto; }
         .admin-tab-content { display: none; }
         .admin-tab-content.active { display: block; }
-        .admin-form-group { margin-bottom: 16px; }
-        .admin-form-group label { display: block; font-size: 13px; font-weight: 600; color: #374151; margin-bottom: 6px; }
-        .admin-form-group input, .admin-form-group textarea, .admin-form-group select { width: 100%; padding: 10px; border: 1px solid #d1d5db; border-radius: 8px; font-family: inherit; font-size: 14px; outline: none; }
-        .admin-form-group textarea { font-family: monospace; font-size: 12px; }
-        .btn-save-admin { background: #10b981; color: white; width: 100%; padding: 14px; border: none; border-radius: 8px; font-weight: 700; font-size: 16px; cursor: pointer; margin-top: 10px; outline: none; }
+        
+        .admin-form-group { margin-bottom: 16px; background: white; padding: 16px; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+        .admin-form-group label { display: block; font-size: 13px; font-weight: 700; color: #374151; margin-bottom: 8px; }
+        .admin-form-group input, .admin-form-group textarea, .admin-form-group select { width: 100%; padding: 12px; border: 1px solid #d1d5db; border-radius: 8px; font-family: inherit; font-size: 14px; outline: none; background: #f9fafb; }
+        .admin-form-group input:focus, .admin-form-group textarea:focus, .admin-form-group select:focus { border-color: #0078ff; background: white; }
+        .admin-form-group textarea { font-family: monospace; font-size: 13px; }
+        
+        .btn-save-admin { background: #10b981; color: white; width: 100%; padding: 16px; border: none; border-radius: 12px; font-weight: 700; font-size: 16px; cursor: pointer; margin-top: 10px; outline: none; box-shadow: 0 4px 10px rgba(16,185,129,0.3); }
+        .btn-add-admin { background: #3b82f6; color: white; width: 100%; padding: 14px; border: none; border-radius: 12px; font-weight: 600; font-size: 15px; cursor: pointer; margin-bottom: 16px; outline: none; display: flex; align-items: center; justify-content: center; gap: 8px; }
+        .btn-delete { background: #ef4444; color: white; padding: 8px 12px; border: none; border-radius: 6px; font-size: 13px; cursor: pointer; outline: none; }
         .btn-close-admin { background: none; border: none; color: white; font-size: 20px; cursor: pointer; outline: none; }
+        
+        /* Стили для заявок в админке */
+        .ticket-card { background: white; border-radius: 12px; padding: 16px; margin-bottom: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); border-left: 4px solid #3b82f6; }
+        .ticket-card.complaint { border-left-color: #ef4444; }
+        .ticket-card.thanks { border-left-color: #10b981; }
+        .ticket-card.lost { border-left-color: #f59e0b; }
+        .ticket-header { display: flex; justify-content: space-between; margin-bottom: 8px; }
+        .ticket-type { font-weight: 800; font-size: 14px; text-transform: uppercase; color: #374151; }
+        .ticket-date { font-size: 12px; color: #9ca3af; }
+        .ticket-body p { font-size: 14px; margin-bottom: 4px; color: #4b5563; }
+        .ticket-body p b { color: #111827; }
+        .btn-delete-ticket { background: none; border: none; color: #ef4444; font-size: 16px; cursor: pointer; margin-top: 10px; }
 
         /* --- ОКНО ВХОДА --- */
         #loginModal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); backdrop-filter: blur(4px); z-index: 5000; display: none; align-items: center; justify-content: center; }
-        #loginModal .login-box { background: white; padding: 24px; border-radius: 16px; width: 100%; max-width: 400px; text-align: center; position: relative; box-shadow: 0 10px 30px rgba(0,0,0,0.3); }
+        #loginModal .login-box { background: white; padding: 24px; border-radius: 16px; width: 90%; max-width: 400px; text-align: center; position: relative; box-shadow: 0 10px 30px rgba(0,0,0,0.3); }
         .close-login { position: absolute; top: 12px; right: 12px; background: none; border: none; font-size: 24px; cursor: pointer; color: #9ca3af; line-height: 1; }
 
         /* --- ПАНЕЛЬ МАРШРУТА (Доехать) --- */
         .route-result-panel { 
-            position: fixed; left: 0; right: 0; bottom: -100vh; /* Тоже убрали transform */
+            position: fixed; left: 0; right: 0; bottom: 0;
             background: white; border-radius: 24px 24px 0 0; 
             box-shadow: 0 -4px 20px rgba(0,0,0,0.15); z-index: 2000; 
             display: flex; max-height: 70vh; flex-direction: column;
-            transition: bottom 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-            overflow: hidden;
+            transform: translateY(100%); transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            pointer-events: none;
         }
-        .route-result-panel.open { bottom: 0; }
+        .route-result-panel.open { transform: translateY(0); pointer-events: auto; }
         
         .rp-header { padding: 16px 20px 8px; display: flex; justify-content: space-between; align-items: flex-start; }
         .rp-title { font-size: 22px; font-weight: 800; color: #1f2937; }
@@ -247,7 +323,7 @@
             <div id="map"></div>
             
             <div class="tabs-container">
-                <button class="tab-btn" id="tabRoutes" onclick="toggleRoutePicker()">Маршруты</button>
+                <button class="tab-btn active" id="tabRoutes" onclick="toggleRoutePicker()">Маршруты</button>
                 <button class="tab-btn" id="tabGo" onclick="toggleRoutingMode()">Доехать</button>
                 <button class="tab-btn yellow" id="tabTraffic" onclick="toggleTraffic()">Пробки</button>
             </div>
@@ -288,9 +364,9 @@
 
         <!-- ЭКРАН: ВИЗАРД (ФОРМА ЗАПРОСА) -->
         <div id="view-wizard" class="view">
-            <div class="view-header">
-                <button class="back-btn" onclick="showView('map')"><i class="fas fa-times"></i></button>
-                <div class="view-title">Форма запроса</div>
+            <div class="view-header" style="background: white;">
+                <button class="back-btn" onclick="showView('map')" style="background: #f3f4f6; color: #6b7280;"><i class="fas fa-times"></i></button>
+                <div class="view-title" style="font-weight: 500; font-size: 16px; color: #374151;">Форма запроса</div>
             </div>
             <div class="wizard-container">
                 <div class="wizard-progress"><div class="wizard-progress-bar" id="wizardProgress"></div></div>
@@ -298,7 +374,9 @@
                 <div class="wizard-step active" id="step-1">
                     <h2>Оставьте запрос</h2>
                     <p>Здесь вы можете оставить запрос на поиск утерянной вещи, жалобу или благодарность.</p>
-                    <button class="btn-next" onclick="nextWizardStep(2)">Отправить запрос!</button>
+                    <div class="wizard-actions" style="margin-top: 40px;">
+                        <button class="btn-next" onclick="nextWizardStep()">Отправить запрос!</button>
+                    </div>
                 </div>
 
                 <div class="wizard-step" id="step-2">
@@ -310,89 +388,97 @@
                         <label class="radio-label"><input type="radio" name="reqType" value="thanks" onchange="wizardData.type=this.value"> Благодарность</label>
                     </div>
                     <div class="wizard-actions">
-                        <button class="btn-back" onclick="nextWizardStep(1)"><i class="fas fa-arrow-left"></i></button>
-                        <button class="btn-next" onclick="nextWizardStep(3)">Далее <i class="fas fa-arrow-right"></i></button>
+                        <button class="btn-back" onclick="prevWizardStep()"><i class="fas fa-arrow-left"></i></button>
+                        <button class="btn-next" onclick="nextWizardStep()">Далее <i class="fas fa-arrow-right"></i></button>
                     </div>
                 </div>
 
                 <div class="wizard-step" id="step-3">
                     <div class="ai-bubble">
-                        <div class="ai-avatar"><i class="fas fa-robot"></i></div>
-                        <div class="ai-text"><b>Отдел качества</b>Эта информация поможет нам оперативно принять меры для поиска</div>
+                        <div class="ai-avatar-img"></div>
+                        <div class="ai-text-container">
+                            <div class="ai-text"><b>Отдел качества <span style="font-weight:400; font-size:12px; color:#6b7280; margin-left:5px;">ИИ-ассистент</span></b><br>Эта информация поможет нам подробно разобраться в ситуации и принять меры</div>
+                        </div>
                     </div>
                     <h2>Номер маршрута</h2>
-                    <p>Укажите номер маршрута, на котором была оставлена вещь</p>
+                    <p id="wizardRouteTitle">Укажите, пожалуйста, номер маршрута, на котором возникла проблема</p>
                     <div class="radio-group" id="wizardRouteSelect"></div>
                     <div class="wizard-actions">
-                        <button class="btn-back" onclick="nextWizardStep(2)"><i class="fas fa-arrow-left"></i></button>
-                        <button class="btn-next" onclick="nextWizardStep(4)">Далее <i class="fas fa-arrow-right"></i></button>
+                        <button class="btn-back" onclick="prevWizardStep()"><i class="fas fa-arrow-left"></i></button>
+                        <button class="btn-next" onclick="nextWizardStep()">Далее <i class="fas fa-arrow-right"></i></button>
                     </div>
                 </div>
 
                 <div class="wizard-step" id="step-4">
                     <div class="ai-bubble">
-                        <div class="ai-avatar"><i class="fas fa-robot"></i></div>
-                        <div class="ai-text"><b>Отдел качества</b>Эта информация будет для нас чрезвычайно полезной</div>
+                        <div class="ai-avatar-img"></div>
+                        <div class="ai-text-container">
+                            <div class="ai-text"><b>Отдел качества <span style="font-weight:400; font-size:12px; color:#6b7280; margin-left:5px;">ИИ-ассистент</span></b><br>Эта информация будет для нас чрезвычайно полезной.</div>
+                        </div>
                     </div>
-                    <h2>Дата и время</h2>
-                    <p>Укажите дату, время и направление движения</p>
-                    <input type="date" class="wizard-input" onchange="wizardData.date=this.value">
-                    <input type="time" class="wizard-input" onchange="wizardData.time=this.value">
-                    <input type="text" class="wizard-input" placeholder="Направление (например: в сторону Еманкаши)" onchange="wizardData.dir=this.value">
+                    <h2 id="step4Title">Госномер автобуса</h2>
+                    <p id="step4Desc">Если запомнили, укажите госномер автобуса</p>
+                    <input type="text" id="wizardInput4" class="wizard-input" placeholder="Например: А123ВС 70" oninput="wizardData.field4=this.value">
                     <div class="wizard-actions">
-                        <button class="btn-back" onclick="nextWizardStep(3)"><i class="fas fa-arrow-left"></i></button>
-                        <button class="btn-next" onclick="nextWizardStep(5)">Далее <i class="fas fa-arrow-right"></i></button>
+                        <button class="btn-back" onclick="prevWizardStep()"><i class="fas fa-arrow-left"></i></button>
+                        <button class="btn-next" onclick="nextWizardStep()">Далее <i class="fas fa-arrow-right"></i></button>
                     </div>
                 </div>
 
                 <div class="wizard-step" id="step-5">
                     <div class="ai-bubble">
-                        <div class="ai-avatar"><i class="fas fa-robot"></i></div>
-                        <div class="ai-text"><b>Отдел качества</b>Опишите, пожалуйста, детали потери</div>
+                        <div class="ai-avatar-img"></div>
+                        <div class="ai-text-container">
+                            <div class="ai-text"><b>Отдел качества <span style="font-weight:400; font-size:12px; color:#6b7280; margin-left:5px;">ИИ-ассистент</span></b><br>Расскажите нам, пожалуйста, что произошло.</div>
+                        </div>
                     </div>
-                    <h2>Описание вещи</h2>
-                    <p>Опишите характеристики утери, которая позволит её идентифицировать (например, цвет, размер, особые отметки)</p>
-                    <textarea class="wizard-input textarea" placeholder="Например: черный рюкзак с красной нашивкой..." onchange="wizardData.desc=this.value"></textarea>
+                    <h2 id="step5Title">Жалоба</h2>
+                    <p id="step5Desc">Опишите суть жалобы</p>
+                    <textarea id="wizardInput5" class="wizard-input textarea" placeholder="Ваше сообщение..." oninput="wizardData.field5=this.value"></textarea>
                     <div class="wizard-actions">
-                        <button class="btn-back" onclick="nextWizardStep(4)"><i class="fas fa-arrow-left"></i></button>
-                        <button class="btn-next" onclick="nextWizardStep(6)">Далее <i class="fas fa-arrow-right"></i></button>
+                        <button class="btn-back" onclick="prevWizardStep()"><i class="fas fa-arrow-left"></i></button>
+                        <button class="btn-next" onclick="nextWizardStep()">Далее <i class="fas fa-arrow-right"></i></button>
                     </div>
                 </div>
 
                 <div class="wizard-step" id="step-6">
                     <div class="ai-bubble">
-                        <div class="ai-avatar"><i class="fas fa-robot"></i></div>
-                        <div class="ai-text"><b>Отдел качества</b>Дополните, пожалуйста, детали которые могут помочь в решении вопроса</div>
+                        <div class="ai-avatar-img"></div>
+                        <div class="ai-text-container">
+                            <div class="ai-text"><b>Отдел качества <span style="font-weight:400; font-size:12px; color:#6b7280; margin-left:5px;">ИИ-ассистент</span></b><br>Дополните, пожалуйста, детали которые могут помочь в решении вопроса</div>
+                        </div>
                     </div>
                     <h2>Дополнительная информация</h2>
-                    <p>Например тип автобуса (ПАЗ, Вектор, Ютонг), место, где вы сидели, на что обратили внимание?</p>
-                    <textarea class="wizard-input textarea" placeholder="Любые детали..." onchange="wizardData.extra=this.value"></textarea>
+                    <p>Например тип автобуса (ПАЗ, Вектор, Ютонг), место, где вы сидели, на что обратили внимание? (кондуктор пожилая женщина, водитель в очках, зеленые шторки в автобусе и т.д)</p>
+                    <textarea class="wizard-input textarea" placeholder="Любые детали..." oninput="wizardData.extra=this.value"></textarea>
                     <div class="wizard-actions">
-                        <button class="btn-back" onclick="nextWizardStep(5)"><i class="fas fa-arrow-left"></i></button>
-                        <button class="btn-next" onclick="nextWizardStep(7)">Далее <i class="fas fa-arrow-right"></i></button>
+                        <button class="btn-back" onclick="prevWizardStep()"><i class="fas fa-arrow-left"></i></button>
+                        <button class="btn-next" onclick="nextWizardStep()">Далее <i class="fas fa-arrow-right"></i></button>
                     </div>
                 </div>
 
                 <div class="wizard-step" id="step-7">
                     <div class="ai-bubble">
-                        <div class="ai-avatar"><i class="fas fa-robot"></i></div>
-                        <div class="ai-text"><b>Отдел качества</b>Эти данные нам необходимы для возможного уточнения деталей и ответа.</div>
+                        <div class="ai-avatar-img"></div>
+                        <div class="ai-text-container">
+                            <div class="ai-text"><b>Отдел качества <span style="font-weight:400; font-size:12px; color:#6b7280; margin-left:5px;">ИИ-ассистент</span></b><br>Эта информация нам необходима для доставки адресату</div>
+                        </div>
                     </div>
                     <h2>Контактные данные</h2>
-                    <input type="text" class="wizard-input" placeholder="Ваше имя" onchange="wizardData.name=this.value">
-                    <input type="tel" class="wizard-input" placeholder="+7 (000) 000-00-00" onchange="wizardData.phone=this.value">
-                    <input type="email" class="wizard-input" placeholder="Ваш e-mail (если хотите ответ)" onchange="wizardData.email=this.value">
+                    <input type="text" class="wizard-input" placeholder="Ваше имя" oninput="wizardData.name=this.value">
+                    <input type="tel" class="wizard-input" placeholder="+7 (000) 000-00-00" oninput="wizardData.phone=this.value">
+                    <input type="email" class="wizard-input" placeholder="Ваш e-mail (если хотите ответ)" oninput="wizardData.email=this.value">
                     <div class="wizard-actions">
-                        <button class="btn-back" onclick="nextWizardStep(6)"><i class="fas fa-arrow-left"></i></button>
-                        <button class="btn-next" onclick="submitWizard()" style="background:#10b981;">Отправить</button>
+                        <button class="btn-back" onclick="prevWizardStep()"><i class="fas fa-arrow-left"></i></button>
+                        <button class="btn-next" onclick="submitWizard()" style="background:#3b82f6;">Отправить</button>
                     </div>
                 </div>
                 
-                <div class="wizard-step" id="step-8" style="align-items: center; justify-content: center; text-align: center;">
+                <div class="wizard-step" id="step-8" style="align-items: center; justify-content: center; text-align: center; padding-top: 50px;">
                     <i class="fas fa-check-circle" style="font-size: 80px; color: #10b981; margin-bottom: 20px;"></i>
                     <h2>Запрос отправлен!</h2>
                     <p>Ваш запрос передан в отдел качества. Мы свяжемся с вами, если потребуется уточнение.</p>
-                    <button class="btn-next" onclick="showView('map')" style="margin-top: 20px;">На главную</button>
+                    <button class="btn-next" onclick="showView('map'); resetWizard();" style="margin-top: 20px; width: 100%;">На главную</button>
                 </div>
             </div>
         </div>
@@ -404,6 +490,9 @@
         <div class="f-phone">Телефон диспетчерской службы - 99-00-99</div>
     </footer>
 
+    <!-- ОВЕРЛЕЙ ДЛЯ ШТОРКИ -->
+    <div class="sheet-overlay" id="sheetOverlay" onclick="toggleRoutePicker()"></div>
+
     <!-- БОТТОМ ШИТ (Маршруты) -->
     <div class="bottom-sheet" id="routeSheet">
         <div class="bs-header">
@@ -411,8 +500,34 @@
             <button class="bs-close" onclick="toggleRoutePicker()"><i class="fas fa-times"></i></button>
         </div>
         <div class="bs-content" id="routeSheetContent"></div>
+        
+        <!-- Легенда -->
+        <div class="bs-legend">
+            <div style="display:flex; gap:8px; align-items:center; margin-bottom: 12px; font-size:13px; color:#4b5563;">
+                <span style="background:#6b7280; color:white; border-radius:50%; width:22px; height:22px; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:11px;">Б</span>
+                <span style="background:#6b7280; color:white; border-radius:50%; width:22px; height:22px; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:11px;">С</span>
+                <span style="background:#6b7280; color:white; border-radius:50%; width:22px; height:22px; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:11px;">М</span>
+                <span>на значке: большой, средний, малый класс ТС</span>
+            </div>
+            <div style="font-weight:700; font-size:14px; margin-bottom:8px; color:#1f2937;">Сколько людей в автобусе</div>
+            <div style="font-size:13px; font-weight:600; display:flex; align-items:center; gap:8px; margin-bottom:4px; color:#374151;">
+                <div style="width:8px; height:8px; background:#10b981; border-radius:50%;"></div> свободно
+            </div>
+            <div style="font-size:13px; font-weight:600; display:flex; align-items:center; gap:8px; margin-bottom:4px; color:#374151;">
+                <div style="width:8px; height:8px; background:#f59e0b; border-radius:50%;"></div> мест мало
+            </div>
+            <div style="font-size:13px; font-weight:600; display:flex; align-items:center; gap:8px; margin-bottom:12px; color:#374151;">
+                <div style="width:8px; height:8px; background:#ef4444; border-radius:50%;"></div> полный
+            </div>
+            <p style="font-size:12px; color:#6b7280; line-height:1.4;">Наполненность видна только у автобусов с оплатой проезда при входе. Данные приблизительные. Во второй половине пути оценка наполненности может быть неточной.</p>
+        </div>
+
         <div class="bs-footer">
-            <button class="btn-apply" id="applyRouteBtn" onclick="applyRoutes()">Показать на карте</button>
+            <div class="bs-footer-row">
+                <button class="btn-clear-all" onclick="clearAllRoutes()">Снять все</button>
+                <button class="btn-close-sheet" onclick="toggleRoutePicker()">Закрыть</button>
+            </div>
+            <button class="btn-apply" id="applyRouteBtn" onclick="applyRoutes()">Показать</button>
         </div>
     </div>
 
@@ -448,11 +563,14 @@
             <button class="admin-tab active" onclick="switchAdminTab('routes', this)">Маршруты</button>
             <button class="admin-tab" onclick="switchAdminTab('buses', this)">Автобусы</button>
             <button class="admin-tab" onclick="switchAdminTab('carriers', this)">Перевозчики</button>
+            <button class="admin-tab" onclick="switchAdminTab('tickets', this)">Заявки</button>
         </div>
         <div class="admin-body">
+            <!-- Вкладка Маршруты -->
             <div id="tab-routes" class="admin-tab-content active">
+                <button class="btn-add-admin" onclick="addNewRoute()"><i class="fas fa-plus"></i> Создать новый маршрут</button>
                 <div class="admin-form-group">
-                    <label>Выберите маршрут:</label>
+                    <label>Выберите маршрут для редактирования:</label>
                     <select id="adminRouteSelect" onchange="loadRouteToForm()"></select>
                 </div>
                 <div class="admin-form-group"><label>ID:</label><input type="text" id="editRouteId" readonly></div>
@@ -465,7 +583,9 @@
                 <button class="btn-save-admin" onclick="saveRouteAdmin()">Сохранить маршрут</button>
             </div>
             
+            <!-- Вкладка Автобусы -->
             <div id="tab-buses" class="admin-tab-content">
+                <button class="btn-add-admin" onclick="addNewBus()"><i class="fas fa-plus"></i> Добавить автобус</button>
                 <div class="admin-form-group">
                     <label>Выберите автобус:</label>
                     <select id="adminBusSelect" onchange="loadBusToForm()"></select>
@@ -477,12 +597,20 @@
                 <div class="admin-form-group"><label>Отправления от начала (через запятую):</label><textarea id="editBusScheduleStart" rows="3"></textarea></div>
                 <div class="admin-form-group"><label>Отправления от конца (через запятую):</label><textarea id="editBusScheduleEnd" rows="3"></textarea></div>
                 <button class="btn-save-admin" onclick="saveBusAdmin()">Сохранить автобус</button>
+                <button class="btn-delete" style="margin-top: 10px; width: 100%;" onclick="deleteBus()">Удалить автобус</button>
             </div>
 
+            <!-- Вкладка Перевозчики -->
             <div id="tab-carriers" class="admin-tab-content">
-                <p style="font-size:13px; color:#6b7280; margin-bottom:16px;">Редактирование информации для страницы "Документы". Используйте HTML-теги для форматирования.</p>
+                <button class="btn-add-admin" onclick="addCarrier()"><i class="fas fa-plus"></i> Добавить перевозчика</button>
                 <div id="carriersAdminList"></div>
                 <button class="btn-save-admin" onclick="saveCarriersAdmin()">Сохранить перевозчиков</button>
+            </div>
+
+            <!-- Вкладка Заявки -->
+            <div id="tab-tickets" class="admin-tab-content">
+                <h3 style="margin-bottom: 16px; color: #1f2937;">Входящие заявки</h3>
+                <div id="ticketsAdminList"></div>
             </div>
         </div>
     </div>
@@ -541,6 +669,7 @@
 
     let ROUTES_DATA = JSON.parse(localStorage.getItem('bus_routes_data')) || JSON.parse(JSON.stringify(DEFAULT_ROUTES_DATA));
     let CARRIERS_DATA = JSON.parse(localStorage.getItem('carriers_data')) || JSON.parse(JSON.stringify(DEFAULT_CARRIERS));
+    let TICKETS_DATA = JSON.parse(localStorage.getItem('tickets_data')) || [];
 
     const CONFIG = { MODE: 'real', DEMO_SPEED: 70, STOP_PAUSE_SEC: 15, TRANSIT_SEC: 8, LUNCH_THRESHOLD_MS: 30 * 60 * 1000 };
     const MOSCOW_OFFSET_HOURS = 3;
@@ -562,7 +691,6 @@
     L.imageOverlay('map.png', bounds).addTo(map);
     map.fitBounds(bounds);
     
-    // Расширены границы для прокрутки
     const paddedBounds = [[-300, -300], [1300, 1300]]; 
     map.setMaxBounds(paddedBounds);
     map.options.maxBoundsViscosity = 0.8;
@@ -958,52 +1086,139 @@
 
     function handleChatEnter(e) { if (e.key === 'Enter') sendChatMessage(); }
 
-    // ВИЗАРД (ЗАПРОСЫ)
+    // ==========================================
+    // 7. ВИЗАРД (ЗАПРОСЫ)
+    // ==========================================
     let wizardData = {};
     let currentWizardStep = 1;
+    
+    // Настройки шагов в зависимости от типа запроса
+    const WIZARD_FLOWS = {
+        'lost': { steps: [1, 2, 3, 5, 6, 7], titles: { 5: 'Описание вещи' } }, // 5 здесь - это шаг с textarea
+        'complaint': { steps: [1, 2, 3, 4, 5, 6, 7], titles: { 4: 'Госномер автобуса', 5: 'Жалоба' } },
+        'thanks': { steps: [1, 2, 3, 5, 6, 7], titles: { 5: 'Благодарность' } }
+    };
 
     function resetWizard() {
         wizardData = {};
+        currentWizardStep = 0;
         document.querySelectorAll('.wizard-step').forEach(s => s.classList.remove('active'));
         document.getElementById('step-1').classList.add('active');
         document.getElementById('wizardProgress').style.width = '0%';
         
         const rGroup = document.getElementById('wizardRouteSelect');
         rGroup.innerHTML = '';
+        // Генерируем список маршрутов для радио-кнопок
         for (const rId in ROUTES_DATA) {
-            rGroup.innerHTML += `<label class="radio-label"><input type="radio" name="wRoute" value="${rId}" onchange="wizardData.route=this.value"> ${rId}</label>`;
+            rGroup.innerHTML += `<label class="radio-label"><input type="radio" name="wRoute" value="${rId}" onchange="wizardData.route=this.value"> ${rId} (${ROUTES_DATA[rId].directionNames.forward.split(' → ')[0]} - ${ROUTES_DATA[rId].directionNames.forward.split(' → ')[1]})</label>`;
         }
     }
 
-    function nextWizardStep(step) {
-        if (step === 3 && !wizardData.type) { alert('Выберите тип запроса'); return; }
-        if (step === 4 && !wizardData.route) { alert('Выберите маршрут'); return; }
+    function nextWizardStep() {
+        let nextStepIndex = 0;
+        let currentFlow = ['1', '2']; // Стартовые шаги
+
+        if (wizardData.type) {
+            currentFlow = WIZARD_FLOWS[wizardData.type].steps.map(String);
+        }
+        
+        // Валидация текущего шага
+        if (currentWizardStep === 1 && !document.querySelector('input[name="reqType"]:checked')) { alert('Выберите тип запроса'); return; }
+        if (currentWizardStep === 2 && !wizardData.route) { alert('Выберите маршрут'); return; }
+        
+        // Находим текущий шаг в массиве разрешенных
+        let idx = currentFlow.indexOf(String(currentWizardStep));
+        if (idx === -1) idx = 0; // Если что-то пошло не так
+        
+        if (idx < currentFlow.length - 1) {
+            nextStepIndex = currentFlow[idx + 1];
+        } else {
+            nextStepIndex = '7'; // Финальный шаг перед отправкой
+        }
+
+        // Настройка контента для шага 4 и 5
+        if (nextStepIndex === '4') {
+            document.getElementById('step4Title').textContent = 'Госномер автобуса';
+            document.getElementById('step4Desc').textContent = 'Если запомнили, укажите госномер автобуса';
+            document.getElementById('wizardInput4').placeholder = 'Например: А123ВС 70';
+            document.getElementById('wizardInput4').value = wizardData.field4 || '';
+        }
+        if (nextStepIndex === '5') {
+            if (wizardData.type === 'complaint') {
+                document.getElementById('step5Title').textContent = 'Жалоба';
+                document.getElementById('step5Desc').textContent = 'Опишите суть жалобы';
+                document.getElementById('wizardInput5').placeholder = 'Ваше сообщение...';
+            } else if (wizardData.type === 'thanks') {
+                document.getElementById('step5Title').textContent = 'Благодарность';
+                document.getElementById('step5Desc').textContent = 'Здесь вы можете выразить свою благодарность – мы позаботимся о том, чтобы адресат получил ваше послание';
+                document.getElementById('wizardInput5').placeholder = 'Ваше сообщение...';
+            } else if (wizardData.type === 'lost') {
+                document.getElementById('step5Title').textContent = 'Описание вещи';
+                document.getElementById('step5Desc').textContent = 'Опишите характеристики утери, которая позволит её идентифицировать (например, цвет, размер, особые отметки)';
+                document.getElementById('wizardInput5').placeholder = 'Например: черный рюкзак с красной нашивкой...';
+            }
+            document.getElementById('wizardInput5').value = wizardData.field5 || '';
+        }
 
         document.querySelectorAll('.wizard-step').forEach(s => s.classList.remove('active'));
-        document.getElementById(`step-${step}`).classList.add('active');
-        document.getElementById('wizardProgress').style.width = `${(step - 1) * 100 / 7}%`;
-        currentWizardStep = step;
+        document.getElementById(`step-${nextStepIndex}`).classList.add('active');
+        
+        // Обновление прогресс-бара
+        const progress = (idx + 1) / (currentFlow.length + 1) * 100;
+        document.getElementById('wizardProgress').style.width = `${progress}%`;
+        
+        currentWizardStep = parseInt(nextStepIndex);
+    }
+
+    function prevWizardStep() {
+        let currentFlow = ['1', '2'];
+        if (wizardData.type) currentFlow = WIZARD_FLOWS[wizardData.type].steps.map(String);
+        
+        let idx = currentFlow.indexOf(String(currentWizardStep));
+        if (idx > 0) {
+            let prevStep = currentFlow[idx - 1];
+            document.querySelectorAll('.wizard-step').forEach(s => s.classList.remove('active'));
+            document.getElementById(`step-${prevStep}`).classList.add('active');
+            
+            const progress = (idx) / (currentFlow.length + 1) * 100;
+            document.getElementById('wizardProgress').style.width = `${progress}%`;
+            currentWizardStep = parseInt(prevStep);
+        } else {
+            document.querySelectorAll('.wizard-step').forEach(s => s.classList.remove('active'));
+            document.getElementById('step-1').classList.add('active');
+            document.getElementById('wizardProgress').style.width = '0%';
+            currentWizardStep = 1;
+        }
     }
 
     function submitWizard() {
         if (!wizardData.name || !wizardData.phone) { alert('Заполните имя и телефон'); return; }
+        
+        // Сохраняем заявку
+        wizardData.dateCreated = new Date().toISOString();
+        TICKETS_DATA.push(JSON.parse(JSON.stringify(wizardData)));
+        localStorage.setItem('tickets_data', JSON.stringify(TICKETS_DATA));
+        
         document.querySelectorAll('.wizard-step').forEach(s => s.classList.remove('active'));
         document.getElementById('step-8').classList.add('active');
         document.getElementById('wizardProgress').style.width = '100%';
     }
 
     // ==========================================
-    // 7. МАРШРУТЫ (Bottom Sheet)
+    // 8. МАРШРУТЫ (Bottom Sheet)
     // ==========================================
     let draftSelections = [];
     function toggleRoutePicker() {
         const sheet = document.getElementById('routeSheet');
+        const overlay = document.getElementById('sheetOverlay');
         if (sheet.classList.contains('open')) {
             sheet.classList.remove('open');
+            overlay.classList.remove('open');
         } else {
             draftSelections = [...currentSelections];
             renderRouteSheet();
             sheet.classList.add('open');
+            overlay.classList.add('open');
         }
     }
 
@@ -1015,14 +1230,13 @@
             for (const dir of [1, -1]) {
                 const selected = draftSelections.some(s => s.routeId === rId && s.direction === dir);
                 const dirName = dir === 1 ? r.directionNames.forward : r.directionNames.backward;
+                
                 el.innerHTML += `
-                    <div class="route-option ${selected ? 'selected' : ''}" onclick="toggleRouteSelection('${rId}', ${dir})">
-                        <div class="route-color" style="background: ${r.color};"></div>
+                    <div class="route-option" onclick="toggleRouteSelection('${rId}', ${dir})">
+                        <input type="checkbox" class="route-checkbox" ${selected ? 'checked' : ''} onclick="event.stopPropagation(); toggleRouteSelection('${rId}', ${dir});">
                         <div class="route-info">
-                            <div class="route-name">Маршрут ${rId}</div>
-                            <div class="route-dir">${dirName}</div>
+                            <div class="route-name">${rId} (${dirName})</div>
                         </div>
-                        <i class="fas fa-check-circle route-check"></i>
                     </div>`;
             }
         }
@@ -1036,15 +1250,20 @@
         renderRouteSheet();
     }
 
+    function clearAllRoutes() {
+        draftSelections = [];
+        renderRouteSheet();
+    }
+
     function applyRoutes() {
         currentSelections = [...draftSelections];
-        document.getElementById('routeSheet').classList.remove('open');
+        toggleRoutePicker(); // Закрываем шторку
         document.getElementById('tabRoutes').classList.toggle('active', currentSelections.length > 0);
         updateMapVisibility();
     }
 
     // ==========================================
-    // 8. ПРОБКИ
+    // 9. ПРОБКИ
     // ==========================================
     const trafficLayer = L.layerGroup();
     let isTrafficOn = false;
@@ -1059,7 +1278,8 @@
                 for (let i = 0; i < path.length - 1; i++) {
                     const rand = Math.random();
                     let color = rand > 0.7 ? '#ef4444' : (rand > 0.4 ? '#f59e0b' : '#10b981');
-                    L.polyline([path[i], path[i+1]], { color: color, weight: 6, opacity: 0.7 }).addTo(trafficLayer);
+                    // Сделали линию тоньше (weight: 4) и прозрачнее (opacity: 0.35), чтобы не перекрывать маршруты
+                    L.polyline([path[i], path[i+1]], { color: color, weight: 4, opacity: 0.35 }).addTo(trafficLayer);
                 }
             }
             trafficLayer.addTo(map);
@@ -1070,7 +1290,7 @@
     }
 
     // ==========================================
-    // 9. РОУТИНГ (ДОЕХАТЬ)
+    // 10. РОУТИНГ (ДОЕХАТЬ)
     // ==========================================
     function toggleRoutingMode() {
         isRoutingMode = !isRoutingMode;
@@ -1306,7 +1526,7 @@
     }
 
     // ==========================================
-    // 10. АДМИНКА
+    // 11. АДМИНКА
     // ==========================================
     const ADMIN_EMAIL = 'yaseverskiy@gmail.com';
     const ADMIN_PASSWORD = 'Severskiy20!+';
@@ -1319,6 +1539,7 @@
             populateAdminSelects();
             loadRouteToForm();
             renderCarriersAdmin();
+            renderTicketsAdmin();
         } else {
             document.getElementById('loginModal').style.display = 'flex';
         }
@@ -1334,6 +1555,7 @@
             populateAdminSelects();
             loadRouteToForm();
             renderCarriersAdmin();
+            renderTicketsAdmin();
         } else {
             document.getElementById('authError').style.display = 'block';
         }
@@ -1348,6 +1570,7 @@
         if (tabId === 'routes') loadRouteToForm();
         if (tabId === 'buses') loadBusToForm();
         if (tabId === 'carriers') renderCarriersAdmin();
+        if (tabId === 'tickets') renderTicketsAdmin();
     }
 
     function populateAdminSelects() {
@@ -1369,14 +1592,16 @@
         const r = ROUTES_DATA[rId];
         if (!r) return;
         document.getElementById('editRouteId').value = r.id;
-        document.getElementById('editRouteColor').value = r.color;
-        document.getElementById('editRouteDirFwd').value = r.directionNames.forward;
-        document.getElementById('editRouteDirBwd').value = r.directionNames.backward;
+        document.getElementById('editRouteColor').value = r.color || '#2563eb';
+        document.getElementById('editRouteDirFwd').value = r.directionNames ? r.directionNames.forward : '';
+        document.getElementById('editRouteDirBwd').value = r.directionNames ? r.directionNames.backward : '';
         
-        const rawPath = r.path.map(p => [p[0] - MAP_OFFSET.lat, p[1] - MAP_OFFSET.lng]);
-        const rawStops = r.stops.map(s => ({...s, lat: s.lat - MAP_OFFSET.lat, lng: s.lng - MAP_OFFSET.lng}));
-        const rawParkings = JSON.parse(JSON.stringify(r.parkings));
-        for (let k in rawParkings) rawParkings[k].spots = rawParkings[k].spots.map(p => [p[0] - MAP_OFFSET.lat, p[1] - MAP_OFFSET.lng]);
+        const rawPath = r.path ? r.path.map(p => [p[0] - MAP_OFFSET.lat, p[1] - MAP_OFFSET.lng]) : [];
+        const rawStops = r.stops ? r.stops.map(s => ({...s, lat: s.lat - MAP_OFFSET.lat, lng: s.lng - MAP_OFFSET.lng})) : [];
+        const rawParkings = r.parkings ? JSON.parse(JSON.stringify(r.parkings)) : {start: {name:'',spots:[]}, end:{name:'',spots:[]}};
+        if (r.parkings) {
+            for (let k in rawParkings) rawParkings[k].spots = rawParkings[k].spots.map(p => [p[0] - MAP_OFFSET.lat, p[1] - MAP_OFFSET.lng]);
+        }
 
         document.getElementById('editRoutePath').value = JSON.stringify(rawPath);
         document.getElementById('editRouteStops').value = JSON.stringify(rawStops, null, 2);
@@ -1391,10 +1616,49 @@
         if (!b) return;
         document.getElementById('editBusId').value = b.id;
         document.getElementById('editBusName').value = b.name;
-        document.getElementById('editBusCarrier').value = b.carrier;
-        document.getElementById('editBusClass').value = b.busClass;
-        document.getElementById('editBusScheduleStart').value = b.schedule.start.join(', ');
-        document.getElementById('editBusScheduleEnd').value = b.schedule.end.join(', ');
+        document.getElementById('editBusCarrier').value = b.carrier || '';
+        document.getElementById('editBusClass').value = b.busClass || '';
+        document.getElementById('editBusScheduleStart').value = b.schedule ? b.schedule.start.join(', ') : '';
+        document.getElementById('editBusScheduleEnd').value = b.schedule ? b.schedule.end.join(', ') : '';
+    }
+
+    function addNewRoute() {
+        const id = prompt('Введите ID нового маршрута (например, 55):');
+        if (!id) return;
+        if (ROUTES_DATA[id]) { alert('Маршрут с таким ID уже существует!'); return; }
+        
+        ROUTES_DATA[id] = {
+            id: id, color: '#000000',
+            directionNames: { forward: 'А → Б', backward: 'Б → А' },
+            stops: [], path: [],
+            oneWaySec: 15 * 60, speed1Kmh: 50, speed2Kmh: 50, zoneSplitStop: null,
+            parkings: { start: { name: 'Парк', spots: [] }, end: { name: 'Парк', spots: [] } },
+            loadRanges: { morning_early: [50, 70], morning_peak: [70, 90], day: [50, 70], evening_peak: [70, 90], evening: [35, 45], night: [20, 35] },
+            buses: []
+        };
+        localStorage.setItem('bus_routes_data', JSON.stringify(ROUTES_DATA));
+        populateAdminSelects();
+        document.getElementById('adminRouteSelect').value = id;
+        loadRouteToForm();
+        alert('Маршрут создан. Заполните данные.');
+    }
+
+    function addNewBus() {
+        const rId = document.getElementById('adminRouteSelect').value;
+        if (!rId) return;
+        
+        const bId = prompt('Введите ID нового автобуса (например, bus-442-3):');
+        if (!bId) return;
+        
+        ROUTES_DATA[rId].buses.push({
+            id: bId, name: 'Новый автобус', carrier: '', busClass: '', accessible: false,
+            schedule: { start: [], end: [] }
+        });
+        localStorage.setItem('bus_routes_data', JSON.stringify(ROUTES_DATA));
+        populateAdminSelects();
+        document.getElementById('adminBusSelect').value = `${rId}|${bId}`;
+        loadBusToForm();
+        alert('Автобус добавлен.');
     }
 
     function saveRouteAdmin() {
@@ -1421,12 +1685,25 @@
             b.name = document.getElementById('editBusName').value;
             b.carrier = document.getElementById('editBusCarrier').value;
             b.busClass = document.getElementById('editBusClass').value;
-            b.schedule.start = document.getElementById('editBusScheduleStart').value.split(',').map(s => s.trim());
-            b.schedule.end = document.getElementById('editBusScheduleEnd').value.split(',').map(s => s.trim());
+            b.schedule.start = document.getElementById('editBusScheduleStart').value.split(',').map(s => s.trim()).filter(s => s);
+            b.schedule.end = document.getElementById('editBusScheduleEnd').value.split(',').map(s => s.trim()).filter(s => s);
             localStorage.setItem('bus_routes_data', JSON.stringify(ROUTES_DATA));
             alert('Автобус сохранен! Перезагрузка...');
             location.reload();
         } catch(e) { alert('Ошибка: ' + e.message); }
+    }
+
+    function deleteBus() {
+        const val = document.getElementById('adminBusSelect').value;
+        if (!val) return;
+        if (!confirm('Вы уверены, что хотите удалить этот автобус?')) return;
+        
+        const [rId, bId] = val.split('|');
+        ROUTES_DATA[rId].buses = ROUTES_DATA[rId].buses.filter(x => x.id !== bId);
+        localStorage.setItem('bus_routes_data', JSON.stringify(ROUTES_DATA));
+        populateAdminSelects();
+        alert('Автобус удален.');
+        location.reload();
     }
 
     function renderCarriersAdmin() {
@@ -1434,8 +1711,8 @@
         el.innerHTML = '';
         CARRIERS_DATA.forEach((c, idx) => {
             el.innerHTML += `
-                <div class="admin-form-group" style="border:1px solid #ccc; padding:12px; border-radius:8px; background:#f9fafb; position: relative;">
-                    <button onclick="deleteCarrier(${idx})" style="position: absolute; top: 8px; right: 8px; background: #ef4444; color: white; border: none; border-radius: 4px; padding: 4px 8px; font-size: 12px; cursor: pointer;"><i class="fas fa-trash"></i> Удалить</button>
+                <div class="admin-form-group" style="position: relative;">
+                    <button class="btn-delete" onclick="deleteCarrier(${idx})" style="position: absolute; top: 12px; right: 12px;"><i class="fas fa-trash"></i></button>
                     <label>Название</label>
                     <input type="text" value="${c.name}" onchange="CARRIERS_DATA[${idx}].name = this.value">
                     <label style="margin-top:8px;">Маршруты</label>
@@ -1445,15 +1722,6 @@
                 </div>
             `;
         });
-        el.innerHTML += `<button class="btn-save-admin" onclick="addCarrier()" style="background: #3b82f6; margin-bottom: 10px;">Добавить перевозчика</button>`;
-    }
-
-    function deleteCarrier(index) {
-        if (confirm('Вы уверены, что хотите удалить перевозчика?')) {
-            CARRIERS_DATA.splice(index, 1);
-            renderCarriersAdmin();
-            saveCarriersAdmin();
-        }
     }
 
     function addCarrier() {
@@ -1461,10 +1729,64 @@
         renderCarriersAdmin();
     }
 
+    function deleteCarrier(index) {
+        if (confirm('Удалить перевозчика?')) {
+            CARRIERS_DATA.splice(index, 1);
+            renderCarriersAdmin();
+            saveCarriersAdmin();
+        }
+    }
+
     function saveCarriersAdmin() {
         localStorage.setItem('carriers_data', JSON.stringify(CARRIERS_DATA));
         alert('Перевозчики сохранены!');
         renderDocs();
+    }
+
+    // Отрисовка заявок
+    function renderTicketsAdmin() {
+        const el = document.getElementById('ticketsAdminList');
+        el.innerHTML = '';
+        if (TICKETS_DATA.length === 0) {
+            el.innerHTML = '<p style="color:#6b7280; text-align:center; margin-top:20px;">Нет входящих заявок</p>';
+            return;
+        }
+        
+        // Сортируем от новых к старым
+        const sorted = [...TICKETS_DATA].reverse();
+        
+        sorted.forEach((t, index) => {
+            let typeName = t.type === 'complaint' ? 'Жалоба' : (t.type === 'thanks' ? 'Благодарность' : 'Утеря');
+            let cls = t.type === 'complaint' ? 'complaint' : (t.type === 'thanks' ? 'thanks' : 'lost');
+            
+            // Находим правильный индекс для удаления (так как массив перевернут)
+            const originalIndex = TICKETS_DATA.length - 1 - index;
+            
+            el.innerHTML += `
+                <div class="ticket-card ${cls}">
+                    <div class="ticket-header">
+                        <span class="ticket-type">${typeName}</span>
+                        <span class="ticket-date">${new Date(t.dateCreated).toLocaleString('ru-RU')}</span>
+                    </div>
+                    <div class="ticket-body">
+                        <p><b>Маршрут:</b> ${t.route || '-'}</p>
+                        ${t.field4 ? `<p><b>Госномер:</b> ${t.field4}</p>` : ''}
+                        ${t.field5 ? `<p><b>Текст:</b> ${t.field5}</p>` : ''}
+                        ${t.extra ? `<p><b>Доп. инфо:</b> ${t.extra}</p>` : ''}
+                        <p><b>Контакт:</b> ${t.name} (${t.phone}) ${t.email ? `/ ${t.email}` : ''}</p>
+                    </div>
+                    <button class="btn-delete-ticket" onclick="deleteTicket(${originalIndex})"><i class="fas fa-trash"></i> Удалить заявку</button>
+                </div>
+            `;
+        });
+    }
+
+    function deleteTicket(index) {
+        if (confirm('Удалить эту заявку?')) {
+            TICKETS_DATA.splice(index, 1);
+            localStorage.setItem('tickets_data', JSON.stringify(TICKETS_DATA));
+            renderTicketsAdmin();
+        }
     }
 
     function toggleTimeMode(e) {
@@ -1476,13 +1798,10 @@
     }
 
     // ==========================================
-    // 11. СТАРТ
+    // 12. СТАРТ
     // ==========================================
     initMapApp();
-    
-    // Убран автоматический выбор маршрута
     currentSelections = [];
-    
     updateMapVisibility();
     document.getElementById('tabRoutes').classList.add('active');
 

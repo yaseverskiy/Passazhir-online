@@ -729,7 +729,8 @@
 
     let CARRIERS_DATA = JSON.parse(localStorage.getItem('carriers_data')) || JSON.parse(JSON.stringify(DEFAULT_CARRIERS));
     let TICKETS_DATA = JSON.parse(localStorage.getItem('tickets_data')) || [];
-    let savedSelections = JSON.parse(localStorage.getItem('current_selections')) || [];
+    // Всегда пустой старт — не восстанавливаем выбранные маршруты из прошлых сессий
+    localStorage.removeItem('current_selections');
 
     const CONFIG = { MODE: 'real', DEMO_SPEED: 70, STOP_PAUSE_SEC: 15, TRANSIT_SEC: 8, LUNCH_THRESHOLD_MS: 30 * 60 * 1000 };
     const MOSCOW_OFFSET_HOURS = 3;
@@ -738,7 +739,7 @@
     let currentMode = CONFIG.MODE;
     let buses = []; let ROUTES = {};
     let activeBusId = null;
-    let currentSelections = savedSelections; 
+    let currentSelections = []; // всегда пустой старт
     let isRoutingMode = false;
     let routePointA = null, routePointB = null;
     let routeMarkers = []; let routePolyline = null;
@@ -863,10 +864,138 @@
         return Math.min(p, route.pathLength);
     }
 
+    // -------- НОВАЯ ФУНКЦИЯ: расчёт состояния автобуса по расписанию --------
+    function computeProgressForward(route, dtSec) {
+        let p = 0, t = dtSec;
+        if (route.V1 > 0 && t > 0) {
+            const tToPort = route.sPort / route.V1;
+            if (t <= tToPort) return route.V1 * t;
+            t -= tToPort;
+            p = route.sPort;
+        }
+        if (route.V2 > 0 && t > 0) p += route.V2 * t;
+        return Math.min(p, route.pathLength);
+    }
+
+    function getBusStateAt(bus, atMs) {
+        const route = ROUTES[bus.routeId];
+        const fallback = {
+            phase: 'inDepot', progress: 0, direction: 1,
+            pauseRemaining: 0, transitRemaining: 0,
+            currentTerminal: 'start', departureTime: 0
+        };
+        if (!route || !bus.schedule) return fallback;
+
+        const pausesTotal = route.intermediateStops.length * CONFIG.STOP_PAUSE_SEC;
+        const moveMs = (route.oneWaySec - pausesTotal) * 1000;
+        const transitMs = CONFIG.TRANSIT_SEC * 1000;
+
+        const d = new Date(atMs);
+        const dayStart = new Date(d); dayStart.setHours(0,0,0,0);
+        const dayStartMs = dayStart.getTime();
+
+        const todayEvents = [];
+        (bus.schedule.start || []).forEach(t => {
+            const [h,m] = t.split(':').map(Number);
+            todayEvents.push({ time: dayStartMs + (h*60+m)*60000, terminal: 'start' });
+        });
+        (bus.schedule.end || []).forEach(t => {
+            const [h,m] = t.split(':').map(Number);
+            todayEvents.push({ time: dayStartMs + (h*60+m)*60000, terminal: 'end' });
+        });
+        todayEvents.sort((a,b) => a.time - b.time);
+        if (todayEvents.length === 0) return fallback;
+
+        const allEvents = todayEvents.map(e => ({ time: e.time - 86400000, terminal: e.terminal }))
+                                    .concat(todayEvents);
+
+        let lastIdx = -1;
+        for (let i = 0; i < allEvents.length; i++) {
+            if (allEvents[i].time <= atMs) lastIdx = i;
+            else break;
+        }
+
+        if (lastIdx === -1) {
+            const first = todayEvents[0];
+            return {
+                phase: 'inDepot',
+                progress: first.terminal === 'start' ? 0 : route.pathLength,
+                direction: first.terminal === 'start' ? 1 : -1,
+                pauseRemaining: 0, transitRemaining: 0,
+                currentTerminal: first.terminal,
+                departureTime: 0
+            };
+        }
+
+        const last = allEvents[lastIdx];
+        const elapsed = atMs - last.time;
+        const dir = last.terminal === 'start' ? 1 : -1;
+        const startProg = last.terminal === 'start' ? 0 : route.pathLength;
+        const endProg = last.terminal === 'start' ? route.pathLength : 0;
+
+        const startSpots = route.parkings.start.spots || [];
+        const endSpots = route.parkings.end.spots || [];
+        const startParking = startSpots.length ? startSpots[bus.parkingIndex % startSpots.length] : route.path[0];
+        const endParking = endSpots.length ? endSpots[bus.parkingIndex % endSpots.length] : route.path[route.path.length - 1];
+
+        if (elapsed < transitMs) {
+            return {
+                phase: 'departing', progress: startProg, direction: dir,
+                pauseRemaining: 0,
+                transitRemaining: (transitMs - elapsed) / 1000,
+                transitFrom: last.terminal === 'start' ? startParking : endParking,
+                transitTo: last.terminal === 'start' ? route.path[0] : route.path[route.path.length - 1],
+                currentTerminal: last.terminal,
+                departureTime: last.time
+            };
+        }
+
+        const driveElapsed = elapsed - transitMs;
+        if (driveElapsed < moveMs) {
+            const fwd = computeProgressForward(route, driveElapsed / 1000);
+            return {
+                phase: 'driving',
+                progress: dir === 1 ? fwd : route.pathLength - fwd,
+                direction: dir,
+                pauseRemaining: 0, transitRemaining: 0,
+                currentTerminal: last.terminal,
+                departureTime: last.time
+            };
+        }
+
+        const arriveElapsed = driveElapsed - moveMs;
+        if (arriveElapsed < transitMs) {
+            const other = last.terminal === 'start' ? 'end' : 'start';
+            return {
+                phase: 'arriving',
+                progress: endProg,
+                direction: dir,
+                pauseRemaining: 0,
+                transitRemaining: (transitMs - arriveElapsed) / 1000,
+                transitFrom: last.terminal === 'start' ? route.path[route.path.length - 1] : route.path[0],
+                transitTo: last.terminal === 'start' ? endParking : startParking,
+                currentTerminal: other,
+                departureTime: last.time
+            };
+        }
+
+        const other = last.terminal === 'start' ? 'end' : 'start';
+        return {
+            phase: 'parked',
+            progress: endProg,
+            direction: dir,
+            pauseRemaining: 0, transitRemaining: 0,
+            currentTerminal: other,
+            departureTime: last.time
+        };
+    }
+    // -------------------------------------------------------------------
+
     function getBusPosition(bus) {
         const route = ROUTES[bus.routeId];
         if (bus.phase === 'parked' || bus.phase === 'lunch' || bus.phase === 'inDepot') {
             const spots = bus.currentTerminal === 'start' ? route.parkings.start.spots : route.parkings.end.spots;
+            if (!spots || spots.length === 0) return route.path[0];
             return spots[bus.parkingIndex % spots.length];
         }
         if (bus.phase === 'departing' || bus.phase === 'arriving') {
@@ -1478,7 +1607,7 @@
 
     function applyRoutes() {
         currentSelections = [...draftSelections];
-        localStorage.setItem('current_selections', JSON.stringify(currentSelections));
+        // Не сохраняем выбор в localStorage — при перезагрузке карта всегда чистая
         
         toggleRoutePicker();
         document.getElementById('tabRoutes').classList.toggle('active', currentSelections.length > 0);
@@ -2024,7 +2153,7 @@
     // ==========================================
     initMapApp();
     
-    // Если выбранных маршрутов нет, карта будет пустой
+    // Стартуем с пустой картой — пользователь сам выберет маршруты
     updateMapVisibility();
     document.getElementById('tabRoutes').classList.toggle('active', currentSelections.length > 0);
 

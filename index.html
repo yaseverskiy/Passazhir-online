@@ -773,6 +773,7 @@
     let routePointA = null, routePointB = null;
     let routeMarkers = []; let routePolyline = null;
     let clickMarker = null;
+    let uniqueStops = {}; // Группированные остановки
 
     // ==========================================
     // 2. КАРТА
@@ -802,6 +803,14 @@
         return bestS;
     }
 
+    function travelTimeSec(route, s1, s2) {
+        if (s1 >= s2) return 0;
+        let t = 0;
+        if (s1 < route.sPort) t += (Math.min(s2, route.sPort) - s1) / route.V1;
+        if (s2 > route.sPort) t += (s2 - Math.max(s1, route.sPort)) / route.V2;
+        return t;
+    }
+
     function initRoute(route) {
         route.path = route.path.map(p => [p[0] + MAP_OFFSET.lat, p[1] + MAP_OFFSET.lng]);
         route.stops = route.stops.map(s => ({ ...s, lat: s.lat + MAP_OFFSET.lat, lng: s.lng + MAP_OFFSET.lng }));
@@ -829,16 +838,36 @@
         const l1 = route.sPort, l2 = route.pathLength - route.sPort;
 
         route.MAP_METERS_PER_UNIT = moveSecTotal / (l1 / v1mps + l2 / v2mps);
-        route.V1 = v1mps / route.METERS_PER_UNIT;
-        route.V2 = v2mps / route.METERS_PER_UNIT;
-    }
+        route.V1 = v1mps / route.MAP_METERS_PER_UNIT;
+        route.V2 = v2mps / route.MAP_METERS_PER_UNIT;
 
-    function travelTimeSec(route, s1, s2) {
-        if (s1 >= s2) return 0;
-        let t = 0;
-        if (s1 < route.sPort) t += (Math.min(s2, route.sPort) - s1) / route.V1;
-        if (s2 > route.sPort) t += (s2 - Math.max(s1, route.sPort)) / route.V2;
-        return t;
+        // Сегменты для симуляции остановок
+        route.segmentsForward = [];
+        for (let i = 0; i < route.stopsWithS.length; i++) {
+            const stop = route.stopsWithS[i];
+            if (i > 0) {
+                const prevS = route.stopsWithS[i-1].s;
+                const t = travelTimeSec(route, prevS, stop.s);
+                route.segmentsForward.push({ startS: prevS, endS: stop.s, time: t, isStop: false });
+            }
+            if (i < route.stopsWithS.length - 1) {
+                route.segmentsForward.push({ startS: stop.s, endS: stop.s, time: CONFIG.STOP_PAUSE_SEC, isStop: true, stopName: stop.name });
+            }
+        }
+
+        route.segmentsBackward = [];
+        const revStops = [...route.stopsWithS].reverse();
+        for (let i = 0; i < revStops.length; i++) {
+            const stop = revStops[i];
+            if (i > 0) {
+                const prevS = revStops[i-1].s;
+                const t = travelTimeSec(route, stop.s, prevS);
+                route.segmentsBackward.push({ startS: prevS, endS: stop.s, time: t, isStop: false });
+            }
+            if (i < revStops.length - 1) {
+                route.segmentsBackward.push({ startS: stop.s, endS: stop.s, time: CONFIG.STOP_PAUSE_SEC, isStop: true, stopName: stop.name });
+            }
+        }
     }
 
     function moscowNow() { const n = new Date(); return n.getTime() + n.getTimezoneOffset()*60000 + MOSCOW_OFFSET_HOURS*3600000; }
@@ -846,21 +875,9 @@
 
     function easeInOutCubic(t) { return t < 0.5 ? 4*t*t*t : 1 - Math.pow(-2*t + 2, 3) / 2; }
 
-    function computeProgressForward(route, dtSec) {
-        let p = 0, t = dtSec;
-        if (route.V1 > 0 && t > 0) {
-            const tToPort = route.sPort / route.V1;
-            if (t <= tToPort) return route.V1 * t;
-            t -= tToPort;
-            p = route.sPort;
-        }
-        if (route.V2 > 0 && t > 0) p += route.V2 * t;
-        return Math.min(p, route.pathLength);
-    }
-
     function getBusStateAt(bus, atMs) {
         const route = ROUTES[bus.routeId];
-        const fallback = { phase: 'inDepot', progress: 0, direction: 1, pauseRemaining: 0, transitRemaining: 0, currentTerminal: 'start', departureTime: 0 };
+        const fallback = { phase: 'inDepot', progress: 0, direction: 1, pauseRemaining: 0, transitRemaining: 0, currentTerminal: 'start', departureTime: 0, currentSpeed: 0, atStop: null };
         if (!route || !bus.schedule) return fallback;
 
         const pausesTotal = route.intermediateStops.length * CONFIG.STOP_PAUSE_SEC;
@@ -896,7 +913,7 @@
 
         if (lastIdx === -1) {
             const first = todayEvents[0];
-            return { phase: 'inDepot', progress: first.terminal === 'start' ? 0 : route.pathLength, direction: first.terminal === 'start' ? 1 : -1, pauseRemaining: 0, transitRemaining: 0, currentTerminal: first.terminal, departureTime: 0 };
+            return { phase: 'inDepot', progress: first.terminal === 'start' ? 0 : route.pathLength, direction: first.terminal === 'start' ? 1 : -1, pauseRemaining: 0, transitRemaining: 0, currentTerminal: first.terminal, departureTime: 0, currentSpeed: 0, atStop: null };
         }
 
         const last = allEvents[lastIdx];
@@ -911,47 +928,82 @@
         const endParking = endSpots.length ? endSpots[bus.parkingIndex % endSpots.length] : route.path[route.path.length - 1];
 
         if (elapsed < transitMs) {
-            return { phase: 'departing', progress: startProg, direction: dir, pauseRemaining: 0, transitRemaining: (transitMs - elapsed) / 1000, transitFrom: last.terminal === 'start' ? startParking : endParking, transitTo: last.terminal === 'start' ? route.path[0] : route.path[route.path.length - 1], currentTerminal: last.terminal, departureTime: last.time };
+            return { phase: 'departing', progress: startProg, direction: dir, pauseRemaining: 0, transitRemaining: (transitMs - elapsed) / 1000, transitFrom: last.terminal === 'start' ? startParking : endParking, transitTo: last.terminal === 'start' ? route.path[0] : route.path[route.path.length - 1], currentTerminal: last.terminal, departureTime: last.time, currentSpeed: 0, atStop: null };
         }
 
         const driveElapsed = elapsed - transitMs;
         if (driveElapsed < moveMs) {
-            const fwd = computeProgressForward(route, driveElapsed / 1000);
-            return { phase: 'driving', progress: dir === 1 ? fwd : route.pathLength - fwd, direction: dir, pauseRemaining: 0, transitRemaining: 0, currentTerminal: last.terminal, departureTime: last.time };
+            const segments = dir === 1 ? route.segmentsForward : route.segmentsBackward;
+            let remainingSec = driveElapsed / 1000;
+            let progress = dir === 1 ? 0 : route.pathLength;
+            let speed = 0;
+            let atStop = null;
+
+            for (let i = 0; i < segments.length; i++) {
+                const seg = segments[i];
+                if (remainingSec <= seg.time || i === segments.length - 1) {
+                    if (seg.isStop) {
+                        progress = seg.endS;
+                        speed = 0;
+                        atStop = seg.stopName;
+                    } else {
+                        const t = Math.min(1, remainingSec / seg.time);
+                        progress = seg.startS + (seg.endS - seg.startS) * t;
+                        speed = (seg.endS <= route.sPort) ? route.speed1Kmh : route.speed2Kmh;
+                    }
+                    break;
+                } else {
+                    remainingSec -= seg.time;
+                    progress = seg.endS;
+                }
+            }
+            return { phase: 'driving', progress, direction: dir, pauseRemaining: 0, transitRemaining: 0, currentTerminal: last.terminal, departureTime: last.time, currentSpeed: speed, atStop: atStop };
         }
 
         const arriveElapsed = driveElapsed - moveMs;
         if (arriveElapsed < transitMs) {
             const other = last.terminal === 'start' ? 'end' : 'start';
-            return { phase: 'arriving', progress: endProg, direction: dir, pauseRemaining: 0, transitRemaining: (transitMs - arriveElapsed) / 1000, transitFrom: last.terminal === 'start' ? route.path[route.path.length - 1] : route.path[0], transitTo: last.terminal === 'start' ? endParking : startParking, currentTerminal: other, departureTime: last.time };
+            return { phase: 'arriving', progress: endProg, direction: dir, pauseRemaining: 0, transitRemaining: (transitMs - arriveElapsed) / 1000, transitFrom: last.terminal === 'start' ? route.path[route.path.length - 1] : route.path[0], transitTo: last.terminal === 'start' ? endParking : startParking, currentTerminal: other, departureTime: last.time, currentSpeed: 0, atStop: null };
         }
 
         const other = last.terminal === 'start' ? 'end' : 'start';
-        return { phase: 'parked', progress: endProg, direction: dir, pauseRemaining: 0, transitRemaining: 0, currentTerminal: other, departureTime: last.time };
+        return { phase: 'parked', progress: endProg, direction: dir, pauseRemaining: 0, transitRemaining: 0, currentTerminal: other, departureTime: last.time, currentSpeed: 0, atStop: null };
     }
 
     function getBusPosition(bus) {
         const route = ROUTES[bus.routeId];
+        let pos;
         if (bus.phase === 'parked' || bus.phase === 'lunch' || bus.phase === 'inDepot') {
             const spots = bus.currentTerminal === 'start' ? route.parkings.start.spots : route.parkings.end.spots;
-            if (!spots || spots.length === 0) return route.path[0];
-            return spots[bus.parkingIndex % spots.length];
-        }
-        if (bus.phase === 'departing' || bus.phase === 'arriving') {
+            pos = (spots && spots.length) ? spots[bus.parkingIndex % spots.length] : route.path[0];
+        } else if (bus.phase === 'departing' || bus.phase === 'arriving') {
             const t = 1 - (bus.transitRemaining / CONFIG.TRANSIT_SEC);
             const e = easeInOutCubic(Math.max(0, Math.min(1, t)));
-            return [bus.transitFrom[0] + e*(bus.transitTo[0]-bus.transitFrom[0]), bus.transitFrom[1] + e*(bus.transitTo[1]-bus.transitFrom[1])];
-        }
-        const path = route.path, cum = route.cumPath, s = bus.progress;
-        if (s <= 0) return path[0];
-        if (s >= cum[cum.length-1]) return path[path.length-1];
-        for (let i = 1; i < cum.length; i++) {
-            if (s <= cum[i]) {
-                const t = (s - cum[i-1]) / (cum[i]-cum[i-1]);
-                return [path[i-1][0] + t*(path[i][0]-path[i-1][0]), path[i-1][1] + t*(path[i][1]-path[i-1][1])];
+            pos = [bus.transitFrom[0] + e*(bus.transitTo[0]-bus.transitFrom[0]), bus.transitFrom[1] + e*(bus.transitTo[1]-bus.transitFrom[1])];
+        } else {
+            const path = route.path, cum = route.cumPath, s = bus.progress;
+            if (s <= 0) pos = path[0];
+            else if (s >= cum[cum.length-1]) pos = path[path.length-1];
+            else {
+                pos = path[path.length-1];
+                for (let i = 1; i < cum.length; i++) {
+                    if (s <= cum[i]) {
+                        const t = (s - cum[i-1]) / (cum[i]-cum[i-1]);
+                        pos = [path[i-1][0] + t*(path[i][0]-path[i-1][0]), path[i-1][1] + t*(path[i][1]-path[i-1][1])];
+                        break;
+                    }
+                }
             }
         }
-        return path[path.length-1];
+
+        // Микро-смещение, чтобы едущие автобусы не перекрывались
+        if (bus.phase === 'driving' || bus.phase === 'departing' || bus.phase === 'arriving') {
+            const offset = 4;
+            const idx = bus.parkingIndex || 0;
+            const angle = idx * 2.399; // золотое сечение в радианах
+            pos = [pos[0] + Math.sin(angle) * offset, pos[1] + Math.cos(angle) * offset];
+        }
+        return pos;
     }
 
     function getBusDirection(bus) { return (bus.phase === 'parked' || bus.phase === 'arriving' || bus.phase === 'lunch' || bus.phase === 'inDepot') ? (bus.currentTerminal === 'start' ? 1 : -1) : bus.direction; }
@@ -961,16 +1013,13 @@
     // ==========================================
     function findNearestStop(lat, lng) {
         let best = null, bestDist = Infinity;
-        for (const rId in ROUTES) {
-            const route = ROUTES[rId];
-            if (!route || !route.stopsWithS) continue;
-            route.stopsWithS.forEach(stop => {
-                const d = Math.hypot(stop.lat - lat, stop.lng - lng);
-                if (d < bestDist) {
-                    bestDist = d;
-                    best = { name: stop.name, routeId: rId, routeColor: route.color, distance: d };
-                }
-            });
+        for (const key in uniqueStops) {
+            const stop = uniqueStops[key];
+            const d = Math.hypot(stop.lat - lat, stop.lng - lng);
+            if (d < bestDist) {
+                bestDist = d;
+                best = { name: stop.name, routes: stop.routes, distance: d };
+            }
         }
         return best;
     }
@@ -984,8 +1033,9 @@
         html += `<div class="click-info-coords">${coordStr}</div>`;
         html += `<div class="click-info-label">Ближайшая остановка</div>`;
         if (nearest) {
+            const firstRoute = nearest.routes[0];
             html += `<div style="display: flex; align-items: center; gap: 8px; margin-bottom: 4px;">
-                <span style="background: ${nearest.routeColor}; color: white; padding: 2px 8px; border-radius: 6px; font-size: 11px; font-weight: 800; flex-shrink: 0;">${nearest.routeId}</span>
+                <span style="background: ${firstRoute.color}; color: white; padding: 2px 8px; border-radius: 6px; font-size: 11px; font-weight: 800; flex-shrink: 0;">${firstRoute.routeId}</span>
                 <span style="font-size: 14px; font-weight: 700; color: #1f2937;">${nearest.name}</span>
             </div>`;
             html += `<div style="font-size: 12px; color: #9ca3af; margin-top: 4px;">≈ ${Math.round(nearest.distance)} ед. от точки</div>`;
@@ -1021,6 +1071,7 @@
     }
 
     function getDynamicSpeed(bus) {
+        if (bus.phase === 'parked' || bus.phase === 'inDepot' || bus.phase === 'lunch' || bus.atStop) return 0;
         const base = ROUTES[bus.routeId].speed1Kmh || 50;
         const timeOffset = simTime / 60000;
         const wave = Math.sin(timeOffset) * 10;
@@ -1030,6 +1081,10 @@
     }
 
     function getOccupancy(bus, route) {
+        if (bus.phase === 'parked' || bus.phase === 'inDepot' || bus.phase === 'lunch') {
+            return { percent: 0, text: 'пусто', color: '#6b7280' };
+        }
+
         const d = new Date(simTime);
         const hour = d.getHours();
         let range = route.loadRanges ? route.loadRanges.day : [40, 60];
@@ -1155,27 +1210,36 @@
         `;
     }
 
-    function generateStopPopupHTML(stop, routeId) {
-        const route = ROUTES[routeId];
-        let html = `<div class="popup-title">🚏 ${stop.name}</div>`;
-        html += `<div style="margin-bottom: 12px;"><span class="popup-badge" style="background: ${route.color}; margin-bottom:0;">${routeId}</span></div>`;
+    function generateUniqueStopPopupHTML(uStop) {
+        let html = `<div class="popup-title">🚏 ${uStop.name}</div>`;
+        html += `<div style="margin-bottom: 8px; display: flex; gap: 4px; flex-wrap: wrap;">`;
+        uStop.routes.forEach(r => {
+            html += `<span class="popup-badge" style="background: ${r.color}; margin-bottom:0;">${r.routeId}</span>`;
+        });
+        html += `</div>`;
+        html += `<div style="font-size: 11px; color: #9ca3af; margin-bottom: 12px; font-family: monospace;">[${uStop.lat.toFixed(1)}, ${uStop.lng.toFixed(1)}]</div>`;
         html += `<div class="popup-subtitle" style="text-transform: uppercase; font-size: 11px; margin-bottom: 8px;">Ближайшие автобусы</div>`;
         let hasBuses = false;
-        [1, -1].forEach(dir => {
-            const dirBuses = buses.filter(b => b.routeId === routeId && getBusDirection(b) === dir && b.phase !== 'lunch' && b.phase !== 'inDepot');
-            const etas = [];
-            dirBuses.forEach(bus => {
-                let etaSec = 0;
-                if (dir === 1 && bus.progress < stop.s) etaSec = travelTimeSec(route, bus.progress, stop.s);
-                else if (dir === -1 && bus.progress > stop.s) etaSec = travelTimeSec(route, stop.s, bus.progress);
-                if (etaSec > 0 && etaSec < route.oneWaySec) etas.push(Math.max(1, Math.round(etaSec / 60)));
+
+        uStop.routes.forEach(rInfo => {
+            const route = ROUTES[rInfo.routeId];
+            const stop = rInfo.stop;
+            [1, -1].forEach(dir => {
+                const dirBuses = buses.filter(b => b.routeId === route.id && getBusDirection(b) === dir && b.phase !== 'lunch' && b.phase !== 'inDepot');
+                const etas = [];
+                dirBuses.forEach(bus => {
+                    let etaSec = 0;
+                    if (dir === 1 && bus.progress < stop.s) etaSec = travelTimeSec(route, bus.progress, stop.s);
+                    else if (dir === -1 && bus.progress > stop.s) etaSec = travelTimeSec(route, stop.s, bus.progress);
+                    if (etaSec > 0 && etaSec < route.oneWaySec) etas.push(Math.max(1, Math.round(etaSec / 60)));
+                });
+                if (etas.length > 0) {
+                    hasBuses = true;
+                    etas.sort((a,b) => a-b);
+                    const dirName = dir === 1 ? route.directionNames.forward : route.directionNames.backward;
+                    html += `<div class="popup-row" style="margin-bottom: 8px;"><span style="font-weight:500; color:#374151;">${route.id} ${dirName}</span><span style="color: #0078ff;">${etas.slice(0, 3).join(', ')} мин</span></div>`;
+                }
             });
-            if (etas.length > 0) {
-                hasBuses = true;
-                etas.sort((a,b) => a-b);
-                const dirName = dir === 1 ? route.directionNames.forward : route.directionNames.backward;
-                html += `<div class="popup-row" style="margin-bottom: 8px;"><span style="font-weight:500; color:#374151;">${routeId} ${dirName}</span><span style="color: #0078ff;">${etas.slice(0, 3).join(', ')} мин</span></div>`;
-            }
         });
         if (!hasBuses) html += `<div style="font-size: 13px; color: #9ca3af; font-style: italic;">Нет автобусов на подходе</div>`;
         return html;
@@ -1185,7 +1249,6 @@
         for (const rId in ROUTES) {
             const r = ROUTES[rId];
             if (r.remainingLayer && map.hasLayer(r.remainingLayer)) map.removeLayer(r.remainingLayer);
-            if (Array.isArray(r.stopMarkers)) r.stopMarkers.forEach(m => { if (map.hasLayer(m)) map.removeLayer(m); });
         }
         buses.forEach(b => { if (b.marker && map.hasLayer(b.marker)) map.removeLayer(b.marker); });
         if (clickMarker && map.hasLayer(clickMarker)) { map.removeLayer(clickMarker); clickMarker = null; }
@@ -1196,25 +1259,41 @@
         });
         toRemove.forEach(l => map.removeLayer(l));
 
-        buses = []; ROUTES = {};
+        buses = []; ROUTES = {}; uniqueStops = {};
 
         for (const routeId in ROUTES_DATA) {
             const route = JSON.parse(JSON.stringify(ROUTES_DATA[routeId]));
             ROUTES[routeId] = route;
             initRoute(route);
             route.remainingLayer = L.polyline(route.path, { color: route.color, weight: 5, opacity: 0.85 });
-            route.stopMarkers = route.stopsWithS.map((stop, i) => {
-                const marker = L.circleMarker([stop.lat, stop.lng], {
-                    radius: (i === 0 || i === route.stopsWithS.length - 1) ? 8 : 6,
-                    color: route.color, fillColor: '#fff', fillOpacity: 1, weight: 2,
-                    bubblingMouseEvents: false
-                });
-                marker.bindPopup(() => generateStopPopupHTML(stop, route.id));
-                return marker;
-            });
+
             route.buses.forEach((cfg, i) => {
                 buses.push({ ...cfg, schedule: JSON.parse(JSON.stringify(cfg.schedule || { start: [], end: [] })), routeId: route.id, parkingIndex: i, progress: 0, direction: 1, pauseRemaining: 0, phase: 'parked', currentTerminal: 'start', lat: 0, lng: 0, marker: null });
             });
+        }
+
+        // Группировка остановок
+        for (const routeId in ROUTES) {
+            const route = ROUTES[routeId];
+            route.stopsWithS.forEach(stop => {
+                const key = stop.name;
+                if (!uniqueStops[key]) {
+                    uniqueStops[key] = { name: stop.name, lat: stop.lat, lng: stop.lng, routes: [] };
+                }
+                uniqueStops[key].routes.push({ routeId, color: route.color, stop });
+            });
+        }
+
+        // Создание маркеров уникальных остановок
+        for (const key in uniqueStops) {
+            const uStop = uniqueStops[key];
+            const mainColor = uStop.routes[0].color || '#2563eb';
+            const marker = L.circleMarker([uStop.lat, uStop.lng], {
+                radius: 6, color: mainColor, fillColor: '#fff', fillOpacity: 1, weight: 2,
+                bubblingMouseEvents: false
+            });
+            marker.bindPopup(() => generateUniqueStopPopupHTML(uStop));
+            uStop.marker = marker;
         }
 
         buses.forEach(bus => {
@@ -1237,15 +1316,21 @@
             const route = ROUTES[routeId];
             const selectedDirs = currentSelections.filter(s => s.routeId === routeId).map(s => s.direction);
             const visible = selectedDirs.length > 0;
-            [route.remainingLayer, ...route.stopMarkers].forEach(layer => {
-                if (visible && !map.hasLayer(layer)) layer.addTo(map);
-                else if (!visible && map.hasLayer(layer)) map.removeLayer(layer);
-            });
+            if (visible && !map.hasLayer(route.remainingLayer)) route.remainingLayer.addTo(map);
+            else if (!visible && map.hasLayer(route.remainingLayer)) map.removeLayer(route.remainingLayer);
+
             buses.filter(b => b.routeId === routeId).forEach(bus => {
                 const showBus = visible && selectedDirs.includes(getBusDirection(bus));
                 if (showBus) { if (!map.hasLayer(bus.marker)) bus.marker.addTo(map); }
                 else { if (map.hasLayer(bus.marker)) map.removeLayer(bus.marker); }
             });
+        }
+
+        for (const key in uniqueStops) {
+            const uStop = uniqueStops[key];
+            const visible = uStop.routes.some(r => currentSelections.some(s => s.routeId === r.routeId));
+            if (visible && !map.hasLayer(uStop.marker)) uStop.marker.addTo(map);
+            else if (!visible && map.hasLayer(uStop.marker)) map.removeLayer(uStop.marker);
         }
     }
 
@@ -1294,6 +1379,8 @@
                 bus.progress = state.progress;
                 bus.pauseRemaining = state.pauseRemaining;
                 bus.transitRemaining = state.transitRemaining;
+                bus.currentSpeed = state.currentSpeed;
+                bus.atStop = state.atStop;
             }
             const pos = getBusPosition(bus); bus.lat = pos[0]; bus.lng = pos[1];
             if (bus.marker && map.hasLayer(bus.marker)) {

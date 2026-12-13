@@ -818,9 +818,16 @@
         const moveMs = (route.oneWaySec - pausesTotal) * 1000;
         const transitMs = CONFIG.TRANSIT_SEC * 1000;
 
+        // Начало московских суток (в "сдвинутой" системе координат atMs).
+        // Геттеры getFullYear/getMonth/getDate на atMs уже возвращают московские компоненты,
+        // поэтому сначала собираем московскую дату, затем считаем её полночь в UTC (МСК = UTC+3),
+        // после чего возвращаемся обратно в сдвинутую систему координат.
         const d = new Date(atMs);
-        const dayStart = new Date(d); dayStart.setHours(0,0,0,0);
-        const dayStartMs = dayStart.getTime();
+        const moscowY = d.getFullYear();
+        const moscowM = d.getMonth();
+        const moscowD = d.getDate();
+        const shiftMs = new Date().getTimezoneOffset() * 60000 + MOSCOW_OFFSET_HOURS * 3600000;
+        const dayStartMs = Date.UTC(moscowY, moscowM, moscowD) - MOSCOW_OFFSET_HOURS * 3600000 + shiftMs;
 
         const todayEvents = [];
         (bus.schedule.start || []).forEach(t => {
@@ -1079,7 +1086,7 @@
     }
 
     function initMapApp() {
-        // Явно снести слои прошлых маршрутов/автобусов (фикс «фантомов» после удаления)
+        // Явно снести слои прошлых маршрутов/автобусов
         for (const rId in ROUTES) {
             const r = ROUTES[rId];
             if (r.remainingLayer && map.hasLayer(r.remainingLayer)) map.removeLayer(r.remainingLayer);
@@ -1087,7 +1094,6 @@
         }
         buses.forEach(b => { if (b.marker && map.hasLayer(b.marker)) map.removeLayer(b.marker); });
 
-        // Страховочная чистка остального
         const toRemove = [];
         map.eachLayer((layer) => {
             if (layer instanceof L.Polyline || layer instanceof L.Marker || layer instanceof L.CircleMarker) toRemove.push(layer);
@@ -1162,11 +1168,12 @@
         const textEl = document.getElementById('busCount');
         if (textEl) textEl.textContent = `${count} ${word}`;
 
+        // Время показываем по Москве независимо от часового пояса пользователя
         const timeEl = document.getElementById('statusTime');
         if (timeEl) {
-            const now = new Date();
-            const hh = String(now.getHours()).padStart(2, '0');
-            const mm = String(now.getMinutes()).padStart(2, '0');
+            const moscow = new Date(moscowNow());
+            const hh = String(moscow.getHours()).padStart(2, '0');
+            const mm = String(moscow.getMinutes()).padStart(2, '0');
             timeEl.textContent = `${hh}:${mm}`;
         }
     }
@@ -2001,7 +2008,6 @@
         currentSelections = currentSelections.filter(s => s.routeId !== rId);
         if (typeof draftSelections !== 'undefined') draftSelections = draftSelections.filter(s => s.routeId !== rId);
 
-        // Закрываем шторку выбора маршрутов, если она открыта
         const sheet = document.getElementById('routeSheet');
         const overlay = document.getElementById('sheetOverlay');
         if (sheet && sheet.classList.contains('open')) { sheet.classList.remove('open'); overlay.classList.remove('open'); }
@@ -2144,11 +2150,16 @@
             let typeName = t.type === 'complaint' ? 'Жалоба' : (t.type === 'thanks' ? 'Благодарность' : 'Утеря');
             let cls = t.type === 'complaint' ? 'complaint' : (t.type === 'thanks' ? 'thanks' : 'lost');
             const originalIndex = TICKETS_DATA.length - 1 - index;
+            const moscowDate = new Intl.DateTimeFormat('ru-RU', {
+                timeZone: 'Europe/Moscow',
+                day: '2-digit', month: '2-digit', year: 'numeric',
+                hour: '2-digit', minute: '2-digit'
+            }).format(new Date(t.dateCreated));
             el.innerHTML += `
                 <div class="ticket-card ${cls}">
                     <div class="ticket-header">
                         <span class="ticket-type">${typeName}</span>
-                        <span class="ticket-date">${new Date(t.dateCreated).toLocaleString('ru-RU')}</span>
+                        <span class="ticket-date">${moscowDate} (МСК)</span>
                     </div>
                     <div class="ticket-body">
                         <p><b>Маршрут:</b> ${t.route || '-'}</p>

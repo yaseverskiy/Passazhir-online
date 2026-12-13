@@ -57,7 +57,7 @@
         .popup-subtitle { font-size: 13px; color: #4b5563; margin-bottom: 2px; }
         .popup-badge { display: inline-block; padding: 2px 8px; border-radius: 6px; font-size: 11px; font-weight: 700; color: white; margin-bottom: 8px; }
         .popup-divider { height: 1px; background: #e5e7eb; margin: 8px 0; }
-        .popup-row { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 4px; color: #374151; }
+        .popup-row { display: flex; justify-content: space-between; align-items: center; font-size: 13px; margin-bottom: 4px; color: #374151; }
         .popup-row span:first-child { color: #6b7280; }
         .popup-row span:last-child { font-weight: 600; text-align: right; }
         .load-bar-container { margin-top: 8px; background: #e5e7eb; height: 6px; border-radius: 3px; overflow: hidden; width: 100%; }
@@ -972,38 +972,26 @@
 
     function getBusPosition(bus) {
         const route = ROUTES[bus.routeId];
-        let pos;
         if (bus.phase === 'parked' || bus.phase === 'lunch' || bus.phase === 'inDepot') {
             const spots = bus.currentTerminal === 'start' ? route.parkings.start.spots : route.parkings.end.spots;
-            pos = (spots && spots.length) ? spots[bus.parkingIndex % spots.length] : route.path[0];
-        } else if (bus.phase === 'departing' || bus.phase === 'arriving') {
+            if (!spots || spots.length === 0) return route.path[0];
+            return spots[bus.parkingIndex % spots.length];
+        }
+        if (bus.phase === 'departing' || bus.phase === 'arriving') {
             const t = 1 - (bus.transitRemaining / CONFIG.TRANSIT_SEC);
             const e = easeInOutCubic(Math.max(0, Math.min(1, t)));
-            pos = [bus.transitFrom[0] + e*(bus.transitTo[0]-bus.transitFrom[0]), bus.transitFrom[1] + e*(bus.transitTo[1]-bus.transitFrom[1])];
-        } else {
-            const path = route.path, cum = route.cumPath, s = bus.progress;
-            if (s <= 0) pos = path[0];
-            else if (s >= cum[cum.length-1]) pos = path[path.length-1];
-            else {
-                pos = path[path.length-1];
-                for (let i = 1; i < cum.length; i++) {
-                    if (s <= cum[i]) {
-                        const t = (s - cum[i-1]) / (cum[i]-cum[i-1]);
-                        pos = [path[i-1][0] + t*(path[i][0]-path[i-1][0]), path[i-1][1] + t*(path[i][1]-path[i-1][1])];
-                        break;
-                    }
-                }
+            return [bus.transitFrom[0] + e*(bus.transitTo[0]-bus.transitFrom[0]), bus.transitFrom[1] + e*(bus.transitTo[1]-bus.transitFrom[1])];
+        }
+        const path = route.path, cum = route.cumPath, s = bus.progress;
+        if (s <= 0) return path[0];
+        if (s >= cum[cum.length-1]) return path[path.length-1];
+        for (let i = 1; i < cum.length; i++) {
+            if (s <= cum[i]) {
+                const t = (s - cum[i-1]) / (cum[i]-cum[i-1]);
+                return [path[i-1][0] + t*(path[i][0]-path[i-1][0]), path[i-1][1] + t*(path[i][1]-path[i-1][1])];
             }
         }
-
-        // Микро-смещение, чтобы едущие автобусы не перекрывались
-        if (bus.phase === 'driving' || bus.phase === 'departing' || bus.phase === 'arriving') {
-            const offset = 4;
-            const idx = bus.parkingIndex || 0;
-            const angle = idx * 2.399; // золотое сечение в радианах
-            pos = [pos[0] + Math.sin(angle) * offset, pos[1] + Math.cos(angle) * offset];
-        }
-        return pos;
+        return path[path.length-1];
     }
 
     function getBusDirection(bus) { return (bus.phase === 'parked' || bus.phase === 'arriving' || bus.phase === 'lunch' || bus.phase === 'inDepot') ? (bus.currentTerminal === 'start' ? 1 : -1) : bus.direction; }
@@ -1072,16 +1060,11 @@
 
     function getDynamicSpeed(bus) {
         if (bus.phase === 'parked' || bus.phase === 'inDepot' || bus.phase === 'lunch' || bus.atStop) return 0;
-        const base = ROUTES[bus.routeId].speed1Kmh || 50;
-        const timeOffset = simTime / 60000;
-        const wave = Math.sin(timeOffset) * 10;
-        const rand = (Math.random() - 0.5) * 5;
-        let speed = Math.round(base + wave + rand);
-        return Math.max(20, Math.min(80, speed));
+        return Math.round(bus.currentSpeed || 0);
     }
 
     function getOccupancy(bus, route) {
-        if (bus.phase === 'parked' || bus.phase === 'inDepot' || bus.phase === 'lunch') {
+        if (bus.phase === 'parked' || bus.phase === 'inDepot' || bus.phase === 'lunch' || bus.atStop) {
             return { percent: 0, text: 'пусто', color: '#6b7280' };
         }
 
@@ -1225,7 +1208,14 @@
             const route = ROUTES[rInfo.routeId];
             const stop = rInfo.stop;
             [1, -1].forEach(dir => {
-                const dirBuses = buses.filter(b => b.routeId === route.id && getBusDirection(b) === dir && b.phase !== 'lunch' && b.phase !== 'inDepot');
+                // ИСКЛЮЧАЕМ АВТОБУСЫ НА ПАРКОВКАХ
+                const dirBuses = buses.filter(b => 
+                    b.routeId === route.id && 
+                    getBusDirection(b) === dir && 
+                    b.phase !== 'lunch' && 
+                    b.phase !== 'inDepot' && 
+                    b.phase !== 'parked'
+                );
                 const etas = [];
                 dirBuses.forEach(bus => {
                     let etaSec = 0;
@@ -1236,8 +1226,9 @@
                 if (etas.length > 0) {
                     hasBuses = true;
                     etas.sort((a,b) => a-b);
+                    const uniqueEtas = [...new Set(etas)]; // Убираем дубли
                     const dirName = dir === 1 ? route.directionNames.forward : route.directionNames.backward;
-                    html += `<div class="popup-row" style="margin-bottom: 8px;"><span style="font-weight:500; color:#374151;">${route.id} ${dirName}</span><span style="color: #0078ff;">${etas.slice(0, 3).join(', ')} мин</span></div>`;
+                    html += `<div class="popup-row" style="margin-bottom: 8px; align-items: center;"><span style="font-weight:500; color:#374151; margin-right: 8px;">${route.id} ${dirName}</span><span style="color: #0078ff; white-space: nowrap;">${uniqueEtas.slice(0, 3).join(', ')} мин</span></div>`;
                 }
             });
         });
@@ -1342,7 +1333,14 @@
         for (const routeId in ROUTES) {
             const sel = currentSelections.filter(s => s.routeId === routeId).map(s => s.direction);
             if (!sel.length) continue;
-            count += buses.filter(b => b.routeId === routeId && sel.includes(getBusDirection(b))).length;
+            // СЧИТАЕМ ТОЛЬКО ТЕХ, КТО НА ЛИНИИ (не на парковке и не в депо)
+            count += buses.filter(b => 
+                b.routeId === routeId && 
+                sel.includes(getBusDirection(b)) &&
+                b.phase !== 'parked' &&
+                b.phase !== 'inDepot' &&
+                b.phase !== 'lunch'
+            ).length;
         }
         let word = 'автобусов';
         if (count % 10 === 1 && count % 100 !== 11) word = 'автобус';

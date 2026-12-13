@@ -276,6 +276,25 @@
         .rp-step-content b { font-weight: 700; }
         .rp-warning { background: #fefce8; border: 1px solid #fef08a; color: #854d0e; padding: 10px 12px; border-radius: 8px; font-size: 13px; margin-top: 12px; display: flex; align-items: center; gap: 8px; }
         .route-marker-icon { background: white; border-radius: 50%; border: 3px solid #0078ff; display: flex; align-items: center; justify-content: center; font-weight: 800; color: #0078ff; font-size: 14px; box-shadow: 0 2px 5px rgba(0,0,0,0.3); }
+
+        .click-info-coords { font-family: 'SF Mono', Menlo, Consolas, monospace; font-size: 14px; font-weight: 700; color: #1f2937; background: #f3f4f6; padding: 8px 10px; border-radius: 6px; margin-bottom: 12px; letter-spacing: 0.3px; }
+        .click-info-label { font-size: 11px; font-weight: 700; color: #6b7280; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+
+        .btn-move {
+            background: #f3f4f6; border: 1px solid #d1d5db; border-radius: 6px;
+            width: 34px; height: 34px; cursor: pointer; font-size: 15px;
+            color: #374151; display: flex; align-items: center; justify-content: center;
+            outline: none; transition: background 0.15s;
+        }
+        .btn-move:hover:not(:disabled) { background: #e5e7eb; }
+        .btn-move:disabled { opacity: 0.3; cursor: not-allowed; }
+        .route-order-row {
+            display: flex; align-items: center; gap: 8px; padding: 8px 0;
+            border-bottom: 1px solid #f3f4f6;
+        }
+        .route-order-row:last-child { border-bottom: none; }
+        .route-order-row .route-order-name { flex: 1; font-weight: 700; color: #374151; font-size: 15px; }
+        .route-order-row .route-order-color { width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0; }
     </style>
 </head>
 <body>
@@ -556,6 +575,12 @@
 
             <div id="tab-routes" class="admin-tab-content active">
                 <button class="btn-add-admin" onclick="addNewRoute()"><i class="fas fa-plus"></i> Создать новый маршрут</button>
+
+                <div class="admin-form-group">
+                    <label>Порядок маршрутов в списке:</label>
+                    <div id="routeOrderList"></div>
+                </div>
+
                 <div class="admin-form-group">
                     <label>Выберите маршрут для редактирования:</label>
                     <select id="adminRouteSelect" onchange="loadRouteToForm()"></select>
@@ -713,6 +738,29 @@
     let TICKETS_DATA = JSON.parse(localStorage.getItem('tickets_data')) || [];
     localStorage.removeItem('current_selections');
 
+    // --- Порядок маршрутов ---
+    let ROUTE_ORDER = (() => {
+        let saved = null;
+        try { saved = JSON.parse(localStorage.getItem('route_order')); } catch (e) { saved = null; }
+        if (!Array.isArray(saved)) saved = [];
+        saved = saved.filter(id => ROUTES_DATA[id]);
+        for (const id in ROUTES_DATA) {
+            if (!saved.includes(id)) saved.push(id);
+        }
+        return saved;
+    })();
+    function saveRouteOrder() {
+        localStorage.setItem('route_order', JSON.stringify(ROUTE_ORDER));
+    }
+    function syncRouteOrder() {
+        ROUTE_ORDER = ROUTE_ORDER.filter(id => ROUTES_DATA[id]);
+        for (const id in ROUTES_DATA) {
+            if (!ROUTE_ORDER.includes(id)) ROUTE_ORDER.push(id);
+        }
+        saveRouteOrder();
+    }
+    syncRouteOrder();
+
     const CONFIG = { MODE: 'real', DEMO_SPEED: 70, STOP_PAUSE_SEC: 15, TRANSIT_SEC: 8, LUNCH_THRESHOLD_MS: 30 * 60 * 1000 };
     const MOSCOW_OFFSET_HOURS = 3;
     const TRANSIT_COLOR = '#f59e0b'; const PARKED_COLOR = '#94a3b8'; const LUNCH_COLOR = '#a855f7'; const DEPOT_COLOR = '#6b7280';
@@ -724,6 +772,7 @@
     let isRoutingMode = false;
     let routePointA = null, routePointB = null;
     let routeMarkers = []; let routePolyline = null;
+    let clickMarker = null;
 
     // ==========================================
     // 2. КАРТА
@@ -780,8 +829,8 @@
         const l1 = route.sPort, l2 = route.pathLength - route.sPort;
 
         route.MAP_METERS_PER_UNIT = moveSecTotal / (l1 / v1mps + l2 / v2mps);
-        route.V1 = v1mps / route.MAP_METERS_PER_UNIT;
-        route.V2 = v2mps / route.MAP_METERS_PER_UNIT;
+        route.V1 = v1mps / route.METERS_PER_UNIT;
+        route.V2 = v2mps / route.METERS_PER_UNIT;
     }
 
     function travelTimeSec(route, s1, s2) {
@@ -818,10 +867,6 @@
         const moveMs = (route.oneWaySec - pausesTotal) * 1000;
         const transitMs = CONFIG.TRANSIT_SEC * 1000;
 
-        // Начало московских суток (в "сдвинутой" системе координат atMs).
-        // Геттеры getFullYear/getMonth/getDate на atMs уже возвращают московские компоненты,
-        // поэтому сначала собираем московскую дату, затем считаем её полночь в UTC (МСК = UTC+3),
-        // после чего возвращаемся обратно в сдвинутую систему координат.
         const d = new Date(atMs);
         const moscowY = d.getFullYear();
         const moscowM = d.getMonth();
@@ -910,6 +955,57 @@
     }
 
     function getBusDirection(bus) { return (bus.phase === 'parked' || bus.phase === 'arriving' || bus.phase === 'lunch' || bus.phase === 'inDepot') ? (bus.currentTerminal === 'start' ? 1 : -1) : bus.direction; }
+
+    // ==========================================
+    // 2.1. КЛИК ПО КАРТЕ — КООРДИНАТЫ И БЛИЖАЙШАЯ ОСТАНОВКА
+    // ==========================================
+    function findNearestStop(lat, lng) {
+        let best = null, bestDist = Infinity;
+        for (const rId in ROUTES) {
+            const route = ROUTES[rId];
+            if (!route || !route.stopsWithS) continue;
+            route.stopsWithS.forEach(stop => {
+                const d = Math.hypot(stop.lat - lat, stop.lng - lng);
+                if (d < bestDist) {
+                    bestDist = d;
+                    best = { name: stop.name, routeId: rId, routeColor: route.color, distance: d };
+                }
+            });
+        }
+        return best;
+    }
+
+    function showClickInfo(lat, lng) {
+        const coordStr = `[${lat.toFixed(1)}, ${lng.toFixed(1)}]`;
+        const nearest = findNearestStop(lat, lng);
+
+        let html = `<div style="min-width: 220px; line-height: 1.4;">`;
+        html += `<div class="click-info-label">Координаты [Y, X]</div>`;
+        html += `<div class="click-info-coords">${coordStr}</div>`;
+        html += `<div class="click-info-label">Ближайшая остановка</div>`;
+        if (nearest) {
+            html += `<div style="display: flex; align-items: center; gap: 8px; margin-bottom: 4px;">
+                <span style="background: ${nearest.routeColor}; color: white; padding: 2px 8px; border-radius: 6px; font-size: 11px; font-weight: 800; flex-shrink: 0;">${nearest.routeId}</span>
+                <span style="font-size: 14px; font-weight: 700; color: #1f2937;">${nearest.name}</span>
+            </div>`;
+            html += `<div style="font-size: 12px; color: #9ca3af; margin-top: 4px;">≈ ${Math.round(nearest.distance)} ед. от точки</div>`;
+        } else {
+            html += `<div style="font-size: 13px; color: #9ca3af;">Остановок нет</div>`;
+        }
+        html += `</div>`;
+
+        if (clickMarker) map.removeLayer(clickMarker);
+        clickMarker = L.circleMarker([lat, lng], {
+            radius: 7, color: '#0078ff', fillColor: '#0078ff', fillOpacity: 1, weight: 3,
+            bubblingMouseEvents: false
+        }).addTo(map);
+        clickMarker.bindPopup(html).openPopup();
+    }
+
+    map.on('click', (e) => {
+        if (isRoutingMode) return;
+        showClickInfo(e.latlng.lat, e.latlng.lng);
+    });
 
     // ==========================================
     // 3. ДИНАМИЧЕСКИЕ ФУНКЦИИ
@@ -1086,13 +1182,13 @@
     }
 
     function initMapApp() {
-        // Явно снести слои прошлых маршрутов/автобусов
         for (const rId in ROUTES) {
             const r = ROUTES[rId];
             if (r.remainingLayer && map.hasLayer(r.remainingLayer)) map.removeLayer(r.remainingLayer);
             if (Array.isArray(r.stopMarkers)) r.stopMarkers.forEach(m => { if (map.hasLayer(m)) map.removeLayer(m); });
         }
         buses.forEach(b => { if (b.marker && map.hasLayer(b.marker)) map.removeLayer(b.marker); });
+        if (clickMarker && map.hasLayer(clickMarker)) { map.removeLayer(clickMarker); clickMarker = null; }
 
         const toRemove = [];
         map.eachLayer((layer) => {
@@ -1109,7 +1205,9 @@
             route.remainingLayer = L.polyline(route.path, { color: route.color, weight: 5, opacity: 0.85 });
             route.stopMarkers = route.stopsWithS.map((stop, i) => {
                 const marker = L.circleMarker([stop.lat, stop.lng], {
-                    radius: (i === 0 || i === route.stopsWithS.length - 1) ? 8 : 6, color: route.color, fillColor: '#fff', fillOpacity: 1, weight: 2
+                    radius: (i === 0 || i === route.stopsWithS.length - 1) ? 8 : 6,
+                    color: route.color, fillColor: '#fff', fillOpacity: 1, weight: 2,
+                    bubblingMouseEvents: false
                 });
                 marker.bindPopup(() => generateStopPopupHTML(stop, route.id));
                 return marker;
@@ -1123,7 +1221,7 @@
             Object.assign(bus, getBusStateAt(bus, simTime));
             const pos = getBusPosition(bus);
             bus.lat = pos[0]; bus.lng = pos[1];
-            bus.marker = L.marker([bus.lat, bus.lng], { icon: makeBusIcon(bus) }).addTo(map);
+            bus.marker = L.marker([bus.lat, bus.lng], { icon: makeBusIcon(bus), bubblingMouseEvents: false }).addTo(map);
             bus.marker.bindPopup(() => generateBusPopupHTML(bus));
         });
 
@@ -1168,7 +1266,6 @@
         const textEl = document.getElementById('busCount');
         if (textEl) textEl.textContent = `${count} ${word}`;
 
-        // Время показываем по Москве независимо от часового пояса пользователя
         const timeEl = document.getElementById('statusTime');
         if (timeEl) {
             const moscow = new Date(moscowNow());
@@ -1186,7 +1283,6 @@
         if (dt_real <= 0) { requestAnimationFrame(animate); return; }
 
         simTime = (currentMode === 'real') ? moscowNow() : simTime + dt_real * CONFIG.DEMO_SPEED * 1000;
-        const dt_sim = (currentMode === 'real') ? dt_real : dt_real * CONFIG.DEMO_SPEED;
 
         buses.forEach(bus => {
             if (!ROUTES[bus.routeId]) return;
@@ -1292,7 +1388,8 @@
         document.querySelectorAll('input[name="reqType"]').forEach(r => r.checked = false);
         const rGroup = document.getElementById('wizardRouteSelect');
         rGroup.innerHTML = '';
-        for (const rId in ROUTES_DATA) {
+        for (const rId of ROUTE_ORDER) {
+            if (!ROUTES_DATA[rId]) continue;
             rGroup.innerHTML += `<label class="radio-label"><input type="radio" name="wRoute" value="${rId}" onchange="wizardData.route=this.value"> ${rId} (${ROUTES_DATA[rId].directionNames.forward.split(' → ')[0]} - ${ROUTES_DATA[rId].directionNames.forward.split(' → ')[1] || ''})</label>`;
         }
         document.getElementById('wizardInput4').value = '';
@@ -1400,8 +1497,9 @@
     function renderRouteSheet() {
         const el = document.getElementById('routeSheetContent');
         el.innerHTML = '';
-        for (const rId in ROUTES) {
+        for (const rId of ROUTE_ORDER) {
             const r = ROUTES[rId];
+            if (!r) continue;
             for (const dir of [1, -1]) {
                 const selected = draftSelections.some(s => s.routeId === rId && s.direction === dir);
                 const dirName = dir === 1 ? r.directionNames.forward : r.directionNames.backward;
@@ -1596,6 +1694,7 @@
             routeMarkers.forEach(m => map.removeLayer(m));
             routeMarkers = [];
             if (routePolyline) { map.removeLayer(routePolyline); routePolyline = null; }
+            if (clickMarker) { map.removeLayer(clickMarker); clickMarker = null; }
             document.getElementById('routeResultPanel').classList.remove('open');
             alert('Кликните на карту, чтобы выбрать точку А (Откуда)');
         } else {
@@ -1810,6 +1909,8 @@
             });
         }
 
+        syncRouteOrder();
+
         currentSelections = currentSelections.filter(s => ROUTES_DATA[s.routeId]);
         if (typeof draftSelections !== 'undefined') {
             draftSelections = draftSelections.filter(s => ROUTES_DATA[s.routeId]);
@@ -1828,6 +1929,7 @@
             loadBusToForm();
             renderCarriersAdmin();
             renderTicketsAdmin();
+            renderRouteOrderAdmin();
         } else {
             document.getElementById('loginModal').style.display = 'flex';
         }
@@ -1845,6 +1947,7 @@
             loadBusToForm();
             renderCarriersAdmin();
             renderTicketsAdmin();
+            renderRouteOrderAdmin();
         } else {
             document.getElementById('authError').style.display = 'block';
         }
@@ -1855,22 +1958,26 @@
         document.querySelectorAll('.admin-tab-content').forEach(c => c.classList.remove('active'));
         btn.classList.add('active');
         document.getElementById(`tab-${tabId}`).classList.add('active');
-        if (tabId === 'routes') { populateAdminSelects(); loadRouteToForm(); }
+        if (tabId === 'routes') { populateAdminSelects(); loadRouteToForm(); renderRouteOrderAdmin(); }
         if (tabId === 'buses') { populateAdminSelects(); loadBusToForm(); }
         if (tabId === 'carriers') renderCarriersAdmin();
         if (tabId === 'tickets') renderTicketsAdmin();
     }
 
     function populateAdminSelects() {
-        const routeIds = Object.keys(ROUTES_DATA);
+        const routeIds = ROUTE_ORDER.filter(id => ROUTES_DATA[id]);
         const rSelect = document.getElementById('adminRouteSelect');
+        const prev = rSelect.value;
         rSelect.innerHTML = routeIds.length === 0 ? '<option value="">— Нет маршрутов —</option>' : '';
         routeIds.forEach(id => rSelect.innerHTML += `<option value="${id}">Маршрут ${id}</option>`);
+        if (routeIds.includes(prev)) rSelect.value = prev;
 
         const busRouteSelect = document.getElementById('adminBusRouteSelect');
         if (busRouteSelect) {
+            const prevB = busRouteSelect.value;
             busRouteSelect.innerHTML = routeIds.length === 0 ? '<option value="">— Нет маршрутов —</option>' : '';
             routeIds.forEach(id => busRouteSelect.innerHTML += `<option value="${id}">Маршрут ${id}</option>`);
+            if (routeIds.includes(prevB)) busRouteSelect.value = prevB;
             populateBusSelectForRoute();
         }
     }
@@ -1883,6 +1990,41 @@
         const list = ROUTES_DATA[rId].buses || [];
         if (list.length === 0) { bSelect.innerHTML = '<option value="">— Нет автобусов —</option>'; return; }
         list.forEach(b => bSelect.innerHTML += `<option value="${rId}|${b.id}">${b.name}</option>`);
+    }
+
+    // --- Порядок маршрутов в админке ---
+    function renderRouteOrderAdmin() {
+        const el = document.getElementById('routeOrderList');
+        if (!el) return;
+        el.innerHTML = '';
+        if (ROUTE_ORDER.length === 0) {
+            el.innerHTML = '<p style="color:#9ca3af; font-size:13px; padding: 4px 0;">Нет маршрутов</p>';
+            return;
+        }
+        ROUTE_ORDER.forEach((id, idx) => {
+            const r = ROUTES_DATA[id];
+            if (!r) return;
+            el.innerHTML += `
+                <div class="route-order-row">
+                    <span class="route-order-color" style="background: ${r.color || '#2563eb'};"></span>
+                    <span class="route-order-name">${id}</span>
+                    <button class="btn-move" title="Выше" onclick="moveRouteInOrder(${idx}, -1)" ${idx === 0 ? 'disabled' : ''}>↑</button>
+                    <button class="btn-move" title="Ниже" onclick="moveRouteInOrder(${idx}, 1)" ${idx === ROUTE_ORDER.length - 1 ? 'disabled' : ''}>↓</button>
+                </div>
+            `;
+        });
+    }
+
+    function moveRouteInOrder(idx, dir) {
+        const newIdx = idx + dir;
+        if (newIdx < 0 || newIdx >= ROUTE_ORDER.length) return;
+        [ROUTE_ORDER[idx], ROUTE_ORDER[newIdx]] = [ROUTE_ORDER[newIdx], ROUTE_ORDER[idx]];
+        saveRouteOrder();
+        renderRouteOrderAdmin();
+        const adminSel = document.getElementById('adminRouteSelect');
+        const cur = adminSel.value;
+        populateAdminSelects();
+        if (ROUTE_ORDER.includes(cur)) adminSel.value = cur;
     }
 
     function clearRouteForm() {
@@ -1944,11 +2086,14 @@
             loadRanges: { morning_early:[30,50], morning_peak:[70,90], day:[40,60], evening_peak:[70,90], evening:[30,50], night:[10,30] },
             buses: []
         };
+        if (!ROUTE_ORDER.includes(id)) ROUTE_ORDER.push(id);
+        saveRouteOrder();
         localStorage.setItem('bus_routes_data', JSON.stringify(ROUTES_DATA));
         reinitApp();
         populateAdminSelects();
         document.getElementById('adminRouteSelect').value = id;
         loadRouteToForm();
+        renderRouteOrderAdmin();
         showAdminToast(`Маршрут ${id} создан`);
     }
 
@@ -1990,6 +2135,7 @@
             populateAdminSelects();
             document.getElementById('adminRouteSelect').value = rId;
             loadRouteToForm();
+            renderRouteOrderAdmin();
             showAdminToast('Маршрут сохранён');
         } catch (e) {
             showAdminToast('Ошибка: ' + e.message, 'error');
@@ -2004,6 +2150,8 @@
         if (!confirm(msg)) return;
 
         delete ROUTES_DATA[rId];
+        ROUTE_ORDER = ROUTE_ORDER.filter(x => x !== rId);
+        saveRouteOrder();
         localStorage.setItem('bus_routes_data', JSON.stringify(ROUTES_DATA));
         currentSelections = currentSelections.filter(s => s.routeId !== rId);
         if (typeof draftSelections !== 'undefined') draftSelections = draftSelections.filter(s => s.routeId !== rId);
@@ -2015,6 +2163,7 @@
         reinitApp();
         populateAdminSelects();
         loadRouteToForm();
+        renderRouteOrderAdmin();
         showAdminToast(`Маршрут ${rId} удалён`);
     }
 

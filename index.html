@@ -341,7 +341,7 @@
             <div id="map"></div>
             
             <div class="tabs-container">
-                <button class="tab-btn active" id="tabRoutes" onclick="toggleRoutePicker()">Маршруты</button>
+                <button class="tab-btn" id="tabRoutes" onclick="toggleRoutePicker()">Маршруты</button>
                 <button class="tab-btn" id="tabGo" onclick="toggleRoutingMode()">Доехать</button>
                 <button class="tab-btn yellow" id="tabTraffic" onclick="toggleTraffic()">Пробки</button>
             </div>
@@ -712,11 +712,24 @@
         { id: 'c2', name: 'ООО «888»', routes: 'Маршрут № 53', details: '<h4>Диспетчерская служба: 99-00-99</h4><p>Информация о страховке и охране труда временно недоступна.</p>' }
     ];
 
-    // Загрузка данных с сохранением
+    // Загрузка данных с сохранением и защитой от старых версий
     let ROUTES_DATA = JSON.parse(localStorage.getItem('bus_routes_data')) || JSON.parse(JSON.stringify(DEFAULT_ROUTES_DATA));
+    
+    // ЗАЩИТА ОТ СТАРЫХ ДАННЫХ: проверяем наличие loadRanges и других полей
+    for (const rId in ROUTES_DATA) {
+        if (!ROUTES_DATA[rId].loadRanges) {
+            ROUTES_DATA[rId].loadRanges = { morning_early: [30, 50], morning_peak: [70, 90], day: [40, 60], evening_peak: [70, 90], evening: [30, 50], night: [10, 30] };
+        }
+        ROUTES_DATA[rId].buses.forEach(bus => {
+            if (bus.busClass === undefined) bus.busClass = 'малый';
+            if (bus.accessible === undefined) bus.accessible = false;
+        });
+    }
+    localStorage.setItem('bus_routes_data', JSON.stringify(ROUTES_DATA)); // Пересохраняем обновленные данные
+
     let CARRIERS_DATA = JSON.parse(localStorage.getItem('carriers_data')) || JSON.parse(JSON.stringify(DEFAULT_CARRIERS));
     let TICKETS_DATA = JSON.parse(localStorage.getItem('tickets_data')) || [];
-    let savedSelections = JSON.parse(localStorage.getItem('current_selections'));
+    let savedSelections = JSON.parse(localStorage.getItem('current_selections')) || [];
 
     const CONFIG = { MODE: 'real', DEMO_SPEED: 70, STOP_PAUSE_SEC: 15, TRANSIT_SEC: 8, LUNCH_THRESHOLD_MS: 30 * 60 * 1000 };
     const MOSCOW_OFFSET_HOURS = 3;
@@ -725,7 +738,7 @@
     let currentMode = CONFIG.MODE;
     let buses = []; let ROUTES = {};
     let activeBusId = null;
-    let currentSelections = savedSelections || [];
+    let currentSelections = savedSelections; 
     let isRoutingMode = false;
     let routePointA = null, routePointB = null;
     let routeMarkers = []; let routePolyline = null;
@@ -889,7 +902,7 @@
     }
 
     function getDynamicSpeed(bus) {
-        const base = ROUTES[bus.routeId].speed1Kmh;
+        const base = ROUTES[bus.routeId].speed1Kmh || 50;
         const timeOffset = simTime / 60000; 
         const wave = Math.sin(timeOffset) * 10;
         const rand = (Math.random() - 0.5) * 5;
@@ -901,12 +914,14 @@
         const d = new Date(simTime);
         const hour = d.getHours();
         
-        let range = route.loadRanges.day;
-        if (hour >= 7 && hour < 10) range = route.loadRanges.morning_peak;
-        else if (hour >= 17 && hour < 20) range = route.loadRanges.evening_peak;
-        else if (hour >= 23 || hour < 6) range = route.loadRanges.night;
-        else if (hour >= 10 && hour < 17) range = route.loadRanges.day;
-        else if (hour >= 20 && hour < 23) range = route.loadRanges.evening;
+        let range = route.loadRanges ? route.loadRanges.day : [40, 60];
+        if (route.loadRanges) {
+            if (hour >= 7 && hour < 10) range = route.loadRanges.morning_peak;
+            else if (hour >= 17 && hour < 20) range = route.loadRanges.evening_peak;
+            else if (hour >= 23 || hour < 6) range = route.loadRanges.night;
+            else if (hour >= 10 && hour < 17) range = route.loadRanges.day;
+            else if (hour >= 20 && hour < 23) range = route.loadRanges.evening;
+        }
 
         const progressPercent = bus.progress / route.pathLength;
         let positionModifier = 1;
@@ -964,7 +979,6 @@
         else if (bus.phase === 'parked') { bg = PARKED_COLOR; icon = '<i class="fas fa-pause"></i>'; anim = 'animation: waiting-pulse 2s infinite;'; }
         else if (bus.phase === 'departing' || bus.phase === 'arriving') { bg = TRANSIT_COLOR; }
 
-        // Формируем HTML иконки
         return L.divIcon({
             className: '',
             html: `<div style="position: relative; width: 70px; height: 50px;">
@@ -1009,7 +1023,6 @@
         const p1 = path[prevIdx];
         const p2 = path[nextIdx];
         
-        // Вычисляем угол (dx, dy) и корректируем для CSS
         let angle = Math.atan2(p2[1] - p1[1], p2[0] - p1[0]) * 180 / Math.PI;
         if (bus.direction === -1) angle += 180;
         
@@ -2011,16 +2024,7 @@
     // ==========================================
     initMapApp();
     
-    // Если сохраненных маршрутов нет, показываем все по умолчанию
-    if (currentSelections.length === 0 && !localStorage.getItem('current_selections')) {
-        currentSelections = [];
-        for (const rId in ROUTES_DATA) {
-            currentSelections.push({ routeId: rId, direction: 1 });
-            currentSelections.push({ routeId: rId, direction: -1 });
-        }
-        localStorage.setItem('current_selections', JSON.stringify(currentSelections));
-    }
-    
+    // Если выбранных маршрутов нет, карта будет пустой
     updateMapVisibility();
     document.getElementById('tabRoutes').classList.toggle('active', currentSelections.length > 0);
 

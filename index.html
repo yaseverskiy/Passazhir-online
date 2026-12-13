@@ -10,14 +10,7 @@
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
         html, body { width: 100%; height: 100%; overflow: hidden; font-family: 'Inter', sans-serif; background: #f0f2f5; display: flex; flex-direction: column; }
-
-        header {
-            background: linear-gradient(90deg, #0078ff 0%, #00c6ff 100%);
-            color: white; padding: 12px 12px;
-            display: flex; align-items: center; justify-content: space-between;
-            z-index: 1000; flex-shrink: 0; box-shadow: 0 2px 10px rgba(0,0,0,0.15);
-            cursor: pointer; gap: 5px;
-        }
+        header { background: linear-gradient(90deg, #0078ff 0%, #00c6ff 100%); color: white; padding: 12px 12px; display: flex; align-items: center; justify-content: space-between; z-index: 1000; flex-shrink: 0; box-shadow: 0 2px 10px rgba(0,0,0,0.15); cursor: pointer; gap: 5px; }
         .logo { display: flex; align-items: center; gap: 6px; font-weight: 800; font-size: 16px; flex-shrink: 0; }
         .logo i { font-size: 22px; }
         .logo-text span { font-weight: 400; font-size: 10px; opacity: 0.9; display: block; }
@@ -33,26 +26,18 @@
         .view-header { padding: 16px; background: #f8fafc; border-bottom: 1px solid #e5e7eb; display: flex; align-items: center; gap: 15px; position: sticky; top: 0; z-index: 10; }
         .back-btn { background: none; border: none; font-size: 20px; color: #0078ff; cursor: pointer; width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: #e0f2fe; }
         .view-title { font-size: 18px; font-weight: 700; color: #1f2937; }
-
         #map { width: 100%; height: 100%; flex: 1; z-index: 1; background: #e5e7eb; outline: none; }
-
-        .leaflet-popup-content-wrapper {
-            border-radius: 14px; box-shadow: 0 6px 24px rgba(0,0,0,0.12); padding: 0; font-family: 'Inter', sans-serif;
-        }
+        .leaflet-popup-content-wrapper { border-radius: 14px; box-shadow: 0 6px 24px rgba(0,0,0,0.12); padding: 0; font-family: 'Inter', sans-serif; }
         .leaflet-popup-content { margin: 0; padding: 16px 40px 16px 18px; min-width: 260px; max-width: 300px; line-height: 1.45; }
         .leaflet-popup-tip { box-shadow: 0 6px 24px rgba(0,0,0,0.12); }
-        .leaflet-container a.leaflet-popup-close-button {
-            color: #9ca3af; font-size: 24px; font-weight: 300; padding: 8px 10px 0 0; width: 28px; height: 28px;
-        }
+        .leaflet-container a.leaflet-popup-close-button { color: #9ca3af; font-size: 24px; font-weight: 300; padding: 8px 10px 0 0; width: 28px; height: 28px; }
         .leaflet-container a.leaflet-popup-close-button:hover { color: #374151; }
-
         .bus-popup-title { font-size: 16px; font-weight: 700; color: #111827; margin-bottom: 10px; line-height: 1.3; }
         .bus-popup-line { font-size: 14px; color: #374151; margin-bottom: 5px; }
         .bus-popup-occ { margin-top: 10px; margin-bottom: 6px; }
         .bus-popup-progress { height: 8px; background: #e5e7eb; border-radius: 4px; overflow: hidden; margin-bottom: 12px; }
         .bus-popup-progress-bar { height: 100%; border-radius: 4px; transition: width 0.3s; }
         .bus-popup-speed { font-size: 14px; }
-
         .popup-title { font-weight: 800; font-size: 16px; color: #111827; margin-bottom: 4px; line-height: 1.2; display: flex; align-items: center; gap: 6px; }
         .popup-subtitle { font-size: 13px; color: #4b5563; margin-bottom: 2px; }
         .popup-badge { display: inline-block; padding: 2px 8px; border-radius: 6px; font-size: 11px; font-weight: 700; color: white; margin-bottom: 8px; }
@@ -63,119 +48,40 @@
         .load-bar-container { margin-top: 8px; background: #e5e7eb; height: 6px; border-radius: 3px; overflow: hidden; width: 100%; }
         .load-bar { height: 100%; border-radius: 3px; transition: width 0.3s; }
         .leaflet-top.leaflet-left { top: 90px; }
-
-        .tabs-container {
-            position: absolute; top: 10px; left: 10px; right: 10px;
-            display: flex; gap: 5px; z-index: 500; justify-content: space-between;
-        }
-        .tab-btn {
-            flex: 1; text-align: center; background: white; color: #333;
-            border: none; padding: 10px 0; border-radius: 8px;
-            font-family: inherit; font-size: 13px; font-weight: 600;
-            cursor: pointer; white-space: nowrap; box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-            transition: all 0.2s; outline: none;
-        }
+        .tabs-container { position: absolute; top: 10px; left: 10px; right: 10px; display: flex; gap: 5px; z-index: 500; justify-content: space-between; }
+        .tab-btn { flex: 1; text-align: center; background: white; color: #333; border: none; padding: 10px 0; border-radius: 8px; font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap; box-shadow: 0 2px 8px rgba(0,0,0,0.1); transition: all 0.2s; outline: none; }
         .tab-btn.active { background: #0078ff; color: white; }
         .tab-btn.yellow { background: #facc15; color: #422006; }
         .tab-btn.yellow.active { background: #eab308; color: white; }
-
-        .info-pills {
-            position: absolute; top: 58px; left: 10px; right: 10px;
-            display: flex; flex-direction: column; gap: 6px; z-index: 500; pointer-events: none;
-        }
-        .pill {
-            background: white; padding: 8px 12px; border-radius: 8px;
-            font-size: 12px; font-weight: 600; color: #1f2937;
-            box-shadow: 0 2px 6px rgba(0,0,0,0.1); align-self: center;
-        }
-
-        .fab-ask {
-            position: absolute; bottom: 16px; right: 16px; z-index: 500;
-            background: #0078ff; color: white; border: none;
-            padding: 12px 20px; border-radius: 24px;
-            font-family: inherit; font-size: 15px; font-weight: 700;
-            display: flex; align-items: center; gap: 8px;
-            box-shadow: 0 4px 15px rgba(0,120,255,0.4); cursor: pointer;
-            outline: none;
-        }
-
-        footer {
-            background: linear-gradient(90deg, #0078ff 0%, #00c6ff 100%);
-            color: white; padding: 12px; text-align: center;
-            font-size: 12px; z-index: 1000; flex-shrink: 0;
-        }
+        .info-pills { position: absolute; top: 58px; left: 10px; right: 10px; display: flex; flex-direction: column; gap: 6px; z-index: 500; pointer-events: none; }
+        .pill { background: white; padding: 8px 12px; border-radius: 8px; font-size: 12px; font-weight: 600; color: #1f2937; box-shadow: 0 2px 6px rgba(0,0,0,0.1); align-self: center; }
+        .fab-ask { position: absolute; bottom: 16px; right: 16px; z-index: 500; background: #0078ff; color: white; border: none; padding: 12px 20px; border-radius: 24px; font-family: inherit; font-size: 15px; font-weight: 700; display: flex; align-items: center; gap: 8px; box-shadow: 0 4px 15px rgba(0,120,255,0.4); cursor: pointer; outline: none; }
+        footer { background: linear-gradient(90deg, #0078ff 0%, #00c6ff 100%); color: white; padding: 12px; text-align: center; font-size: 12px; z-index: 1000; flex-shrink: 0; }
         footer .f-phone { font-weight: 700; font-size: 14px; margin-top: 4px; }
-
-        .sheet-overlay {
-            position: fixed; top: 0; left: 0; right: 0; bottom: 0;
-            background: rgba(0,0,0,0.5); z-index: 2400;
-            opacity: 0; pointer-events: none; transition: opacity 0.3s;
-        }
+        .sheet-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); z-index: 2400; opacity: 0; pointer-events: none; transition: opacity 0.3s; }
         .sheet-overlay.open { opacity: 1; pointer-events: auto; }
-
-        .bottom-sheet {
-            position: fixed; left: 0; right: 0; bottom: 0;
-            z-index: 2500;
-            background: white; border-radius: 24px 24px 0 0;
-            box-shadow: 0 -4px 20px rgba(0,0,0,0.15);
-            height: 75vh;
-            display: flex; flex-direction: column;
-            transform: translateY(100%);
-            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s;
-            opacity: 0;
-            pointer-events: none;
-        }
+        .bottom-sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 2500; background: white; border-radius: 24px 24px 0 0; box-shadow: 0 -4px 20px rgba(0,0,0,0.15); height: 75vh; display: flex; flex-direction: column; transform: translateY(100%); transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s; opacity: 0; pointer-events: none; }
         .bottom-sheet.open { transform: translateY(0); opacity: 1; pointer-events: auto; }
-
         .bs-header { padding: 16px; border-bottom: 1px solid #f3f4f6; display: flex; justify-content: space-between; align-items: center; flex-shrink: 0; }
         .bs-title { font-size: 20px; font-weight: 700; color: #1f2937; }
         .bs-close { background: none; border: none; font-size: 24px; color: #9ca3af; cursor: pointer; display: flex; align-items: center; justify-content: center; outline: none; }
         .bs-content { padding: 0; overflow-y: auto; flex: 1; min-height: 0; }
-
-        .route-option {
-            display: flex; align-items: flex-start; gap: 12px; padding: 14px 16px;
-            border-bottom: 1px solid #f3f4f6; cursor: pointer; transition: background 0.15s;
-        }
+        .route-option { display: flex; align-items: flex-start; gap: 12px; padding: 14px 16px; border-bottom: 1px solid #f3f4f6; cursor: pointer; transition: background 0.15s; }
         .route-option:hover { background: #f9fafb; }
-        .route-checkbox {
-            appearance: none; -webkit-appearance: none;
-            width: 22px; height: 22px; border: 2px solid #3b82f6; border-radius: 4px;
-            outline: none; cursor: pointer; position: relative; flex-shrink: 0; margin-top: 2px;
-        }
+        .route-checkbox { appearance: none; -webkit-appearance: none; width: 22px; height: 22px; border: 2px solid #3b82f6; border-radius: 4px; outline: none; cursor: pointer; position: relative; flex-shrink: 0; margin-top: 2px; }
         .route-checkbox:checked { background-color: #3b82f6; }
-        .route-checkbox:checked::after {
-            content: ''; position: absolute; left: 6px; top: 2px; width: 5px; height: 10px;
-            border: solid white; border-width: 0 2px 2px 0; transform: rotate(45deg);
-        }
+        .route-checkbox:checked::after { content: ''; position: absolute; left: 6px; top: 2px; width: 5px; height: 10px; border: solid white; border-width: 0 2px 2px 0; transform: rotate(45deg); }
         .route-info { flex: 1; }
         .route-name { font-size: 16px; font-weight: 500; color: #374151; line-height: 1.3; }
         .bs-legend { padding: 16px; background: #fafafa; border-top: 1px solid #f3f4f6; }
-        .bs-footer {
-            padding: 16px; border-top: 1px solid #f3f4f6; background: white;
-            flex-shrink: 0; box-shadow: 0 -2px 10px rgba(0,0,0,0.05);
-            display: flex; flex-direction: column; gap: 12px;
-        }
+        .bs-footer { padding: 16px; border-top: 1px solid #f3f4f6; background: white; flex-shrink: 0; box-shadow: 0 -2px 10px rgba(0,0,0,0.05); display: flex; flex-direction: column; gap: 12px; }
         .bs-footer-row { display: flex; justify-content: space-between; gap: 12px; }
-        .btn-clear-all {
-            flex: 1; padding: 12px; border-radius: 10px; border: 1px solid #3b82f6;
-            background: white; color: #3b82f6; font-family: inherit; font-size: 15px;
-            font-weight: 600; cursor: pointer; outline: none; transition: background 0.2s;
-        }
+        .btn-clear-all { flex: 1; padding: 12px; border-radius: 10px; border: 1px solid #3b82f6; background: white; color: #3b82f6; font-family: inherit; font-size: 15px; font-weight: 600; cursor: pointer; outline: none; transition: background 0.2s; }
         .btn-clear-all:active { background: #e0f2fe; }
-        .btn-close-sheet {
-            flex: 1; padding: 12px; border-radius: 10px; border: none;
-            background: #9ca3af; color: white; font-family: inherit; font-size: 15px;
-            font-weight: 600; cursor: pointer; outline: none; transition: background 0.2s;
-        }
+        .btn-close-sheet { flex: 1; padding: 12px; border-radius: 10px; border: none; background: #9ca3af; color: white; font-family: inherit; font-size: 15px; font-weight: 600; cursor: pointer; outline: none; transition: background 0.2s; }
         .btn-close-sheet:active { background: #6b7280; }
-        .btn-apply {
-            width: 100%; padding: 14px; border-radius: 10px; border: none;
-            background: #0078ff; color: white; font-family: inherit; font-size: 16px;
-            font-weight: 700; cursor: pointer; outline: none;
-            box-shadow: 0 4px 10px rgba(0,120,255,0.3);
-        }
+        .btn-apply { width: 100%; padding: 14px; border-radius: 10px; border: none; background: #0078ff; color: white; font-family: inherit; font-size: 16px; font-weight: 700; cursor: pointer; outline: none; box-shadow: 0 4px 10px rgba(0,120,255,0.3); }
         .btn-apply:disabled { background: #93c5fd; box-shadow: none; }
-
         .doc-item { border-bottom: 1px solid #e5e7eb; padding: 16px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; }
         .doc-item h3 { font-size: 18px; font-weight: 800; color: #111827; }
         .doc-item p { font-size: 14px; color: #4b5563; margin-top: 4px; }
@@ -186,7 +92,6 @@
         .doc-details p { font-size: 13px; color: #4b5563; margin-bottom: 8px; line-height: 1.4; }
         .doc-details ul { padding-left: 20px; font-size: 13px; color: #0078ff; line-height: 1.6; }
         .doc-details li { margin-bottom: 4px; }
-
         .chat-container { display: flex; flex-direction: column; height: 100%; background: #f8fafc; }
         .chat-messages { flex: 1; padding: 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
         .msg { max-width: 80%; padding: 12px 16px; border-radius: 16px; font-size: 14px; line-height: 1.4; }
@@ -197,7 +102,6 @@
         .chat-input-area button { background: #0078ff; color: white; border: none; width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 16px; outline: none; }
         .chat-suggestions { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 16px 16px; }
         .chip { background: white; border: 1px solid #e5e7eb; padding: 8px 16px; border-radius: 20px; font-size: 13px; color: #0078ff; cursor: pointer; font-weight: 600; outline: none; }
-
         .wizard-container { padding: 20px; flex: 1; display: flex; flex-direction: column; background: #f8fafc; }
         .wizard-progress { height: 4px; background: #e5e7eb; border-radius: 2px; margin-bottom: 24px; }
         .wizard-progress-bar { height: 100%; background: #0078ff; border-radius: 2px; width: 0%; transition: width 0.3s; }
@@ -221,7 +125,6 @@
         .wizard-actions { margin-top: auto; padding-top: 20px; display: flex; gap: 12px; }
         .btn-back { width: 52px; height: 52px; border-radius: 8px; border: 1px solid #d1d5db; background: white; color: #6b7280; cursor: pointer; font-size: 18px; outline: none; }
         .btn-next { flex: 1; height: 52px; border-radius: 8px; border: none; background: linear-gradient(90deg, #0078ff 0%, #00c6ff 100%); color: white; font-size: 16px; font-weight: 600; cursor: pointer; outline: none; display: flex; align-items: center; justify-content: center; gap: 8px; box-shadow: 0 4px 10px rgba(0,120,255,0.3); }
-
         .admin-modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #f8fafc; z-index: 3000; display: none; flex-direction: column; }
         .admin-modal.open { display: flex; }
         .admin-header { padding: 16px; background: #1f2937; color: white; display: flex; justify-content: space-between; align-items: center; }
@@ -250,11 +153,9 @@
         .ticket-body p { font-size: 14px; margin-bottom: 4px; color: #4b5563; }
         .ticket-body p b { color: #111827; }
         .btn-delete-ticket { background: none; border: none; color: #ef4444; font-size: 16px; cursor: pointer; margin-top: 10px; }
-
         #loginModal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); backdrop-filter: blur(4px); z-index: 5000; display: none; align-items: center; justify-content: center; }
         #loginModal .login-box { background: white; padding: 24px; border-radius: 16px; width: 90%; max-width: 400px; text-align: center; position: relative; box-shadow: 0 10px 30px rgba(0,0,0,0.3); }
         .close-login { position: absolute; top: 12px; right: 12px; background: none; border: none; font-size: 24px; cursor: pointer; color: #9ca3af; line-height: 1; }
-
         .route-result-panel { position: fixed; left: 0; right: 0; bottom: 0; background: white; border-radius: 24px 24px 0 0; box-shadow: 0 -4px 20px rgba(0,0,0,0.15); z-index: 2400; display: flex; max-height: 70vh; flex-direction: column; transform: translateY(100%); transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1); pointer-events: none; }
         .route-result-panel.open { transform: translateY(0); pointer-events: auto; }
         .rp-header { padding: 16px 20px 8px; display: flex; justify-content: space-between; align-items: flex-start; }
@@ -276,22 +177,12 @@
         .rp-step-content b { font-weight: 700; }
         .rp-warning { background: #fefce8; border: 1px solid #fef08a; color: #854d0e; padding: 10px 12px; border-radius: 8px; font-size: 13px; margin-top: 12px; display: flex; align-items: center; gap: 8px; }
         .route-marker-icon { background: white; border-radius: 50%; border: 3px solid #0078ff; display: flex; align-items: center; justify-content: center; font-weight: 800; color: #0078ff; font-size: 14px; box-shadow: 0 2px 5px rgba(0,0,0,0.3); }
-
         .click-info-coords { font-family: 'SF Mono', Menlo, Consolas, monospace; font-size: 14px; font-weight: 700; color: #1f2937; background: #f3f4f6; padding: 8px 10px; border-radius: 6px; margin-bottom: 12px; letter-spacing: 0.3px; }
         .click-info-label { font-size: 11px; font-weight: 700; color: #6b7280; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
-
-        .btn-move {
-            background: #f3f4f6; border: 1px solid #d1d5db; border-radius: 6px;
-            width: 34px; height: 34px; cursor: pointer; font-size: 15px;
-            color: #374151; display: flex; align-items: center; justify-content: center;
-            outline: none; transition: background 0.15s;
-        }
+        .btn-move { background: #f3f4f6; border: 1px solid #d1d5db; border-radius: 6px; width: 34px; height: 34px; cursor: pointer; font-size: 15px; color: #374151; display: flex; align-items: center; justify-content: center; outline: none; transition: background 0.15s; }
         .btn-move:hover:not(:disabled) { background: #e5e7eb; }
         .btn-move:disabled { opacity: 0.3; cursor: not-allowed; }
-        .route-order-row {
-            display: flex; align-items: center; gap: 8px; padding: 8px 0;
-            border-bottom: 1px solid #f3f4f6;
-        }
+        .route-order-row { display: flex; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid #f3f4f6; }
         .route-order-row:last-child { border-bottom: none; }
         .route-order-row .route-order-name { flex: 1; font-weight: 700; color: #374151; font-size: 15px; }
         .route-order-row .route-order-color { width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0; }
@@ -364,7 +255,6 @@
             </div>
             <div class="wizard-container" style="padding-top: 0;">
                 <div class="wizard-progress" style="margin-bottom: 20px;"><div class="wizard-progress-bar" id="wizardProgress"></div></div>
-
                 <div class="wizard-step active" id="step-1">
                     <h2>Оставьте запрос</h2>
                     <p>Здесь вы можете оставить запрос на поиск утерянной вещи, жалобу или благодарность.</p>
@@ -372,7 +262,6 @@
                         <button class="btn-next" onclick="nextWizardStep()">Отправить запрос!</button>
                     </div>
                 </div>
-
                 <div class="wizard-step" id="step-2">
                     <h2>Выберите тип</h2>
                     <p>Здесь вы можете оставить запрос на поиск утерянной вещи, жалобу или благодарность.</p>
@@ -386,14 +275,8 @@
                         <button class="btn-next" onclick="nextWizardStep()">Далее <i class="fas fa-arrow-right"></i></button>
                     </div>
                 </div>
-
                 <div class="wizard-step" id="step-3">
-                    <div class="ai-bubble">
-                        <div class="ai-avatar-img"></div>
-                        <div class="ai-text-container">
-                            <div class="ai-text"><b>Отдел качества</b><span style="color:#6b7280; font-size:12px;">ИИ-ассистент</span><br><br>Эта информация поможет нам подробно разобраться в ситуации и принять меры</div>
-                        </div>
-                    </div>
+                    <div class="ai-bubble"><div class="ai-avatar-img"></div><div class="ai-text-container"><div class="ai-text"><b>Отдел качества</b><span style="color:#6b7280; font-size:12px;">ИИ-ассистент</span><br><br>Эта информация поможет нам подробно разобраться в ситуации и принять меры</div></div></div>
                     <h2>Номер маршрута</h2>
                     <p>Укажите, пожалуйста, номер маршрута, на котором возникла проблема</p>
                     <div class="radio-group" id="wizardRouteSelect"></div>
@@ -402,14 +285,8 @@
                         <button class="btn-next" onclick="nextWizardStep()">Далее <i class="fas fa-arrow-right"></i></button>
                     </div>
                 </div>
-
                 <div class="wizard-step" id="step-4">
-                    <div class="ai-bubble">
-                        <div class="ai-avatar-img"></div>
-                        <div class="ai-text-container">
-                            <div class="ai-text"><b>Отдел качества</b><span style="color:#6b7280; font-size:12px;">ИИ-ассистент</span><br><br>Эта информация будет для нас чрезвычайно полезной.</div>
-                        </div>
-                    </div>
+                    <div class="ai-bubble"><div class="ai-avatar-img"></div><div class="ai-text-container"><div class="ai-text"><b>Отдел качества</b><span style="color:#6b7280; font-size:12px;">ИИ-ассистент</span><br><br>Эта информация будет для нас чрезвычайно полезной.</div></div></div>
                     <h2>Госномер автобуса</h2>
                     <p>Если запомнили, укажите госномер автобуса</p>
                     <input type="text" id="wizardInput4" class="wizard-input" placeholder="Например: А123ВС 70" oninput="wizardData.field4=this.value">
@@ -418,14 +295,8 @@
                         <button class="btn-next" onclick="nextWizardStep()">Далее <i class="fas fa-arrow-right"></i></button>
                     </div>
                 </div>
-
                 <div class="wizard-step" id="step-9">
-                    <div class="ai-bubble">
-                        <div class="ai-avatar-img"></div>
-                        <div class="ai-text-container">
-                            <div class="ai-text"><b>Отдел качества</b><span style="color:#6b7280; font-size:12px;">ИИ-ассистент</span><br><br>Эта информация будет для нас чрезвычайно полезной</div>
-                        </div>
-                    </div>
+                    <div class="ai-bubble"><div class="ai-avatar-img"></div><div class="ai-text-container"><div class="ai-text"><b>Отдел качества</b><span style="color:#6b7280; font-size:12px;">ИИ-ассистент</span><br><br>Эта информация будет для нас чрезвычайно полезной</div></div></div>
                     <h2>Дата и время</h2>
                     <p>Укажите дату, время и направление движения</p>
                     <input type="text" id="wizardInput9" class="wizard-input" placeholder="Например: 12.12.2026, 14:30" oninput="wizardData.datetime=this.value">
@@ -434,14 +305,8 @@
                         <button class="btn-next" onclick="nextWizardStep()">Далее <i class="fas fa-arrow-right"></i></button>
                     </div>
                 </div>
-
                 <div class="wizard-step" id="step-5">
-                    <div class="ai-bubble">
-                        <div class="ai-avatar-img"></div>
-                        <div class="ai-text-container">
-                            <div class="ai-text" id="aiTextStep5"><b>Отдел качества</b><span style="color:#6b7280; font-size:12px;">ИИ-ассистент</span><br><br>Расскажите нам, пожалуйста, что произошло.</div>
-                        </div>
-                    </div>
+                    <div class="ai-bubble"><div class="ai-avatar-img"></div><div class="ai-text-container"><div class="ai-text" id="aiTextStep5"><b>Отдел качества</b><span style="color:#6b7280; font-size:12px;">ИИ-ассистент</span><br><br>Расскажите нам, пожалуйста, что произошло.</div></div></div>
                     <h2 id="step5Title">Жалоба</h2>
                     <p id="step5Desc">Опишите суть жалобы</p>
                     <textarea id="wizardInput5" class="wizard-input textarea" placeholder="Ваше сообщение..." oninput="wizardData.field5=this.value"></textarea>
@@ -450,14 +315,8 @@
                         <button class="btn-next" onclick="nextWizardStep()">Далее <i class="fas fa-arrow-right"></i></button>
                     </div>
                 </div>
-
                 <div class="wizard-step" id="step-6">
-                    <div class="ai-bubble">
-                        <div class="ai-avatar-img"></div>
-                        <div class="ai-text-container">
-                            <div class="ai-text"><b>Отдел качества</b><span style="color:#6b7280; font-size:12px;">ИИ-ассистент</span><br><br>Дополните, пожалуйста, детали которые могут помочь в решении вопроса</div>
-                        </div>
-                    </div>
+                    <div class="ai-bubble"><div class="ai-avatar-img"></div><div class="ai-text-container"><div class="ai-text"><b>Отдел качества</b><span style="color:#6b7280; font-size:12px;">ИИ-ассистент</span><br><br>Дополните, пожалуйста, детали которые могут помочь в решении вопроса</div></div></div>
                     <h2>Дополнительная информация</h2>
                     <p>Например тип автобуса (ПАЗ, Вектор, Ютонг), место, где вы сидели, на что обратили внимание? (кондуктор пожилая женщина, водитель в очках, зеленые шторки в автобусе и т.д)</p>
                     <textarea class="wizard-input textarea" placeholder="Любые детали..." oninput="wizardData.extra=this.value"></textarea>
@@ -466,14 +325,8 @@
                         <button class="btn-next" onclick="nextWizardStep()">Далее <i class="fas fa-arrow-right"></i></button>
                     </div>
                 </div>
-
                 <div class="wizard-step" id="step-7">
-                    <div class="ai-bubble">
-                        <div class="ai-avatar-img"></div>
-                        <div class="ai-text-container">
-                            <div class="ai-text"><b>Отдел качества</b><span style="color:#6b7280; font-size:12px;">ИИ-ассистент</span><br><br>Эти данные нам необходимы для возможного уточнения деталей и ответа.</div>
-                        </div>
-                    </div>
+                    <div class="ai-bubble"><div class="ai-avatar-img"></div><div class="ai-text-container"><div class="ai-text"><b>Отдел качества</b><span style="color:#6b7280; font-size:12px;">ИИ-ассистент</span><br><br>Эти данные нам необходимы для возможного уточнения деталей и ответа.</div></div></div>
                     <h2>Контактные данные</h2>
                     <p style="margin-bottom: 12px; color: #374151;">Ваше имя</p>
                     <input type="text" class="wizard-input" placeholder="" oninput="wizardData.name=this.value" style="margin-bottom: 16px;">
@@ -486,7 +339,6 @@
                         <button class="btn-next" onclick="submitWizard()">Отправить</button>
                     </div>
                 </div>
-
                 <div class="wizard-step" id="step-8" style="align-items: center; justify-content: center; padding-top: 0;">
                     <div style="background: #62d196; color: white; padding: 30px 20px; border-radius: 4px; font-size: 18px; line-height: 1.5; text-align: center; width: 100%;">
                         <span id="successText">Ваше обращение успешно отправлено. Спасибо, что сообщили нам о проблеме. Ваша жалоба будет рассмотрена в ближайшее время, и при необходимости мы свяжемся с вами для уточнения деталей или ответа.</span>
@@ -512,7 +364,6 @@
             <button class="bs-close" onclick="toggleRoutePicker()"><i class="fas fa-times"></i></button>
         </div>
         <div class="bs-content" id="routeSheetContent"></div>
-
         <div class="bs-legend">
             <div style="display:flex; gap:8px; align-items:center; margin-bottom: 12px; font-size:13px; color:#4b5563;">
                 <span style="background:#6b7280; color:white; border-radius:50%; width:22px; height:22px; display:flex; align-items: center; justify-content: center; font-weight:700; font-size:11px;">Б</span>
@@ -521,18 +372,11 @@
                 <span>на значке: большой, средний, малый класс ТС</span>
             </div>
             <div style="font-weight:700; font-size:14px; margin-bottom:8px; color:#1f2937;">Сколько людей в автобусе</div>
-            <div style="font-size:13px; font-weight:600; display:flex; align-items: center; gap:8px; margin-bottom:4px; color:#374151;">
-                <div style="width:8px; height:8px; background:#10b981; border-radius:50%;"></div> свободно
-            </div>
-            <div style="font-size:13px; font-weight:600; display:flex; align-items: center; gap:8px; margin-bottom:4px; color:#374151;">
-                <div style="width:8px; height:8px; background:#f59e0b; border-radius:50%;"></div> мест мало
-            </div>
-            <div style="font-size:13px; font-weight:600; display:flex; align-items: center; gap:8px; margin-bottom:12px; color:#374151;">
-                <div style="width:8px; height:8px; background:#ef4444; border-radius:50%;"></div> полный
-            </div>
+            <div style="font-size:13px; font-weight:600; display:flex; align-items: center; gap:8px; margin-bottom:4px; color:#374151;"><div style="width:8px; height:8px; background:#10b981; border-radius:50%;"></div> свободно</div>
+            <div style="font-size:13px; font-weight:600; display:flex; align-items: center; gap:8px; margin-bottom:4px; color:#374151;"><div style="width:8px; height:8px; background:#f59e0b; border-radius:50%;"></div> мест мало</div>
+            <div style="font-size:13px; font-weight:600; display:flex; align-items: center; gap:8px; margin-bottom:12px; color:#374151;"><div style="width:8px; height:8px; background:#ef4444; border-radius:50%;"></div> полный</div>
             <p style="font-size:12px; color:#6b7280; line-height:1.4;">Наполненность видна только у автобусов с оплатой проезда при входе. Данные приблизительные. Во второй половине пути оценка наполненности может быть неточной.</p>
         </div>
-
         <div class="bs-footer">
             <div class="bs-footer-row">
                 <button class="btn-clear-all" onclick="clearAllRoutes()">Снять все</button>
@@ -551,15 +395,12 @@
             <button class="rp-close" onclick="closeRouteResult()"><i class="fas fa-times"></i></button>
         </div>
         <div class="rp-summary">
-            <div class="rp-time-price">
-                <span class="rp-time" id="rpTotalTime">-- мин</span>
-            </div>
+            <div class="rp-time-price"><span class="rp-time" id="rpTotalTime">-- мин</span></div>
             <div class="rp-transfers" id="rpTransfersCount">без пересадок</div>
         </div>
         <div class="rp-details" id="rpDetailsContent"></div>
     </div>
 
-    <!-- АДМИНКА -->
     <div class="admin-modal" id="adminModal">
         <div class="admin-header">
             <h2><i class="fas fa-tools"></i> Админ-панель</h2>
@@ -570,17 +411,16 @@
             <button class="admin-tab" onclick="switchAdminTab('buses', this)">Автобусы</button>
             <button class="admin-tab" onclick="switchAdminTab('carriers', this)">Перевозчики</button>
             <button class="admin-tab" onclick="switchAdminTab('tickets', this)">Заявки</button>
+            <button class="admin-tab" onclick="switchAdminTab('export', this)" style="color: #10b981; font-weight: 800;"><i class="fas fa-download"></i> Экспорт</button>
         </div>
         <div class="admin-body">
-
+            
             <div id="tab-routes" class="admin-tab-content active">
                 <button class="btn-add-admin" onclick="addNewRoute()"><i class="fas fa-plus"></i> Создать новый маршрут</button>
-
                 <div class="admin-form-group">
                     <label>Порядок маршрутов в списке:</label>
                     <div id="routeOrderList"></div>
                 </div>
-
                 <div class="admin-form-group">
                     <label>Выберите маршрут для редактирования:</label>
                     <select id="adminRouteSelect" onchange="loadRouteToForm()"></select>
@@ -667,6 +507,23 @@
                 <div id="ticketsAdminList"></div>
             </div>
 
+            <!-- НОВАЯ ВКЛАДКА: ЭКСПОРТ -->
+            <div id="tab-export" class="admin-tab-content">
+                <div class="admin-form-group" style="text-align: center;">
+                    <h3 style="margin-bottom: 12px; color: #1f2937;">Обновление сайта для всех</h3>
+                    <p style="font-size: 14px; color: #4b5563; margin-bottom: 20px; line-height: 1.5;">
+                        Нажмите кнопку ниже, чтобы скачать готовый файл <b>index.html</b>.<br><br>
+                        В нём уже будут сохранены все ваши текущие маршруты, автобусы и перевозчики. Скачайте файл и замените им старый файл в вашем репозитории на GitHub.
+                    </p>
+                    <button class="btn-save-admin" style="background: #0078ff; font-size: 18px; padding: 20px;" onclick="downloadFullCode()">
+                        <i class="fas fa-download"></i> Скачать index.html с новыми данными
+                    </button>
+                    <p style="font-size: 12px; color: #9ca3af; margin-top: 20px;">
+                        * Версия данных будет автоматически увеличена, чтобы у всех пользователей сбросился старый кэш.
+                    </p>
+                </div>
+            </div>
+
         </div>
     </div>
 
@@ -681,759 +538,604 @@
         </div>
     </div>
 
-    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-    <script>
-    // ==========================================
-    // 1. БАЗОВЫЕ ДАННЫЕ И КОНФИГ
-    // ==========================================
-    const MAP_OFFSET = { lat: 0, lng: 0 };
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script>
+// ==========================================
+// 1. БАЗОВЫЕ ДАННЫЕ И КОНФИГ
+// ==========================================
+const MAP_OFFSET = { lat: 0, lng: 0 };
 
-    const DEFAULT_ROUTES_DATA = {
-        '442': {
-            id: '442', color: '#2563eb',
-            directionNames: { forward: 'Серпов → Еманкаши', backward: 'Еманкаши → Серпов' },
-            stops: [ { name: 'ПАТП', lat: 63, lng: 287 }, { name: 'Универмаг', lat: 50, lng: 305 }, { name: 'Улица Победы', lat: 26, lng: 312 }, { name: 'ДК Октябрь', lat: 26, lng: 345 }, { name: 'Улица Набережная', lat: 31, lng: 371 }, { name: 'Речной порт', lat: 63, lng: 378 }, { name: 'Краснобор', lat: 123, lng: 381 }, { name: 'Пертуры', lat: 196, lng: 414 }, { name: 'Емшево', lat: 151, lng: 515 }, { name: 'Микряево', lat: 165, lng: 636 }, { name: 'Еманкаши', lat: 137, lng: 684 } ],
-            path: [ [63, 287], [63, 305], [27, 305], [27, 371], [44, 371], [61, 378], [73, 378], [88, 372], [103, 356], [124, 350], [124, 388], [167, 395], [194, 396], [210, 401], [183, 429], [169, 458], [151, 507], [149, 533], [155, 546], [156, 560], [151, 573], [137, 595], [140, 606], [165, 636], [145, 649], [128, 662], [123, 673], [128, 683], [137, 684] ],
-            oneWaySec: 30 * 60, speed1Kmh: 45, speed2Kmh: 65, zoneSplitStop: 'Речной порт',
-            parkings: { start: { name: 'ПАТП', spots: [[70,289], [70,295], [70,301], [76,289], [76,295], [76,301]] }, end: { name: 'Еманкаши', spots: [[144,678], [144,684], [144,690], [150,678], [150,684], [150,690]] } },
-            loadRanges: { morning_early: [30, 50], morning_peak: [70, 90], day: [40, 60], evening_peak: [70, 90], evening: [30, 50], night: [10, 30] },
-            buses: [
-                { id: 'bus-442-1', name: 'Автобус №442-1', carrier: 'ИП Шарипов', busClass: 'малый', accessible: false, schedule: { start: ['06:10','07:10','08:10','09:10','11:10','12:10','13:10','14:10','16:10','17:10','18:10','19:10'], end: ['06:40','07:40','08:40','09:40','11:40','12:40','13:40','14:40','16:40','17:40','18:40','19:40'] } },
-                { id: 'bus-442-2', name: 'Автобус №442-2', carrier: 'ИП Геворгян', busClass: 'средний', accessible: true, schedule: { start: ['06:20','07:20','08:20','10:20','11:20','12:20','13:20','14:20','15:20','16:20','17:20','18:20','19:20'], end: ['06:50','07:50','08:50','10:50','11:50','12:50','13:50','14:50','15:50','16:50','17:50','18:50','19:50'] } }
-            ]
-        },
-        '211': {
-            id: '211', color: '#10b981',
-            directionNames: { forward: 'Мораши → Москагазы', backward: 'Москагазы → Мораши' },
-            stops: [ { name: 'Автостанция Мораши', lat: 958, lng: 383 }, { name: 'АЗС', lat: 952, lng: 344 }, { name: 'МКЗ', lat: 921, lng: 269 }, { name: 'Падасы 1', lat: 817, lng: 243 }, { name: 'Падасы 2', lat: 804, lng: 252 }, { name: 'Падасы 3', lat: 764, lng: 249 }, { name: 'Москагазы', lat: 611, lng: 202 } ],
-            path: [ [958,383], [957,373], [952,370], [952,344], [953,317], [949,302], [931,279], [921,269], [905,259], [833,243], [817,243], [804,252], [789,260], [776,258], [764,249], [708,217], [693,212], [651,217], [636,215], [611,202] ],
-            oneWaySec: 15 * 60, speed1Kmh: 50, speed2Kmh: 50, zoneSplitStop: null,
-            parkings: { start: { name: 'Мораши', spots: [[946,343], [943,350]] }, end: { name: 'Москагазы', spots: [[605,208], [596,203]] } },
-            loadRanges: { morning_early: [20, 40], morning_peak: [60, 80], day: [30, 50], evening_peak: [60, 80], evening: [20, 40], night: [5, 15] },
-            buses: [
-                { id: 'bus-211-1', name: 'Автобус №211-1', carrier: 'ИП Хабибуллин', busClass: 'микроавтобус', accessible: false, schedule: { start: ['06:30','07:10','07:50','08:30','09:10','09:50','10:45','11:25','12:05','12:45','13:25','14:05','14:45','15:40','16:20','17:30','18:10','18:50','19:45','20:25'], end: ['06:50','07:30','08:10','08:50','09:30','10:10','11:05','11:45','12:25','13:05','13:45','14:25','15:05','16:00','16:40','17:50','18:30','19:10','20:05','20:45'] } }
-            ]
-        }
-    };
+// ВЕРСИЯ ДАННЫХ. Скрипт увеличивает её автоматически при экспорте.
+const DATA_VERSION = 1; 
 
-    const DEFAULT_CARRIERS = [
-        { id: 'c1', name: 'ООО «Ружавто»', routes: 'Маршруты № 23, 26', details: '<h4>Диспетчерская служба: 99-00-99</h4><h4>Страхование пассажиров (ОСГОП)</h4><p>Договор обязательного страхования гражданской ответственности перевозчика № VSKX22520421880000, срок действия с 29.12.2025 по 28.12.2026.</p><p>Страховщик: Томский филиал САО «ВСК», 634029, г. Томск, ул. Гоголя, 35.</p><h4>Охрана труда и безопасность движения</h4><ul><li>Инструкция ВА-1 по охране труда водителя</li><li>Инструкция ВА-3 движение автомобиля и стоянка в тёмное время суток</li><li>Инструкция ВА-4 меры безопасности при проезде железнодорожных переездов</li></ul>' },
-        { id: 'c2', name: 'ООО «888»', routes: 'Маршрут № 53', details: '<h4>Диспетчерская служба: 99-00-99</h4><p>Информация о страховке и охране труда временно недоступна.</p>' }
-    ];
-
-    let ROUTES_DATA = JSON.parse(localStorage.getItem('bus_routes_data')) || JSON.parse(JSON.stringify(DEFAULT_ROUTES_DATA));
-
-    for (const rId in ROUTES_DATA) {
-        if (!ROUTES_DATA[rId].loadRanges) {
-            ROUTES_DATA[rId].loadRanges = { morning_early: [30, 50], morning_peak: [70, 90], day: [40, 60], evening_peak: [70, 90], evening: [30, 50], night: [10, 30] };
-        }
-        ROUTES_DATA[rId].buses.forEach(bus => {
-            if (bus.busClass === undefined) bus.busClass = 'малый';
-            if (bus.accessible === undefined) bus.accessible = false;
-        });
+/* START_ROUTES_DATA */
+const DEFAULT_ROUTES_DATA = {
+    '442': {
+        id: '442', color: '#2563eb',
+        directionNames: { forward: 'Серпов → Еманкаши', backward: 'Еманкаши → Серпов' },
+        stops: [ { name: 'ПАТП', lat: 63, lng: 287 }, { name: 'Универмаг', lat: 50, lng: 305 }, { name: 'Улица Победы', lat: 26, lng: 312 }, { name: 'ДК Октябрь', lat: 26, lng: 345 }, { name: 'Улица Набережная', lat: 31, lng: 371 }, { name: 'Речной порт', lat: 63, lng: 378 }, { name: 'Краснобор', lat: 123, lng: 381 }, { name: 'Пертуры', lat: 196, lng: 414 }, { name: 'Емшево', lat: 151, lng: 515 }, { name: 'Микряево', lat: 165, lng: 636 }, { name: 'Еманкаши', lat: 137, lng: 684 } ],
+        path: [ [63, 287], [63, 305], [27, 305], [27, 371], [44, 371], [61, 378], [73, 378], [88, 372], [103, 356], [124, 350], [124, 388], [167, 395], [194, 396], [210, 401], [183, 429], [169, 458], [151, 507], [149, 533], [155, 546], [156, 560], [151, 573], [137, 595], [140, 606], [165, 636], [145, 649], [128, 662], [123, 673], [128, 683], [137, 684] ],
+        oneWaySec: 30 * 60, speed1Kmh: 45, speed2Kmh: 65, zoneSplitStop: 'Речной порт',
+        parkings: { start: { name: 'ПАТП', spots: [[70,289], [70,295], [70,301], [76,289], [76,295], [76,301]] }, end: { name: 'Еманкаши', spots: [[144,678], [144,684], [144,690], [150,678], [150,684], [150,690]] } },
+        loadRanges: { morning_early: [30, 50], morning_peak: [70, 90], day: [40, 60], evening_peak: [70, 90], evening: [30, 50], night: [10, 30] },
+        buses: [
+            { id: 'bus-442-1', name: 'Автобус №442-1', carrier: 'ИП Шарипов', busClass: 'малый', accessible: false, schedule: { start: ['06:10','07:10','08:10','09:10','11:10','12:10','13:10','14:10','16:10','17:10','18:10','19:10'], end: ['06:40','07:40','08:40','09:40','11:40','12:40','13:40','14:40','16:40','17:40','18:40','19:40'] } },
+            { id: 'bus-442-2', name: 'Автобус №442-2', carrier: 'ИП Геворгян', busClass: 'средний', accessible: true, schedule: { start: ['06:20','07:20','08:20','10:20','11:20','12:20','13:20','14:20','15:20','16:20','17:20','18:20','19:20'], end: ['06:50','07:50','08:50','10:50','11:50','12:50','13:50','14:50','15:50','16:50','17:50','18:50','19:50'] } }
+        ]
+    },
+    '211': {
+        id: '211', color: '#10b981',
+        directionNames: { forward: 'Мораши → Москагазы', backward: 'Москагазы → Мораши' },
+        stops: [ { name: 'Автостанция Мораши', lat: 958, lng: 383 }, { name: 'АЗС', lat: 952, lng: 344 }, { name: 'МКЗ', lat: 921, lng: 269 }, { name: 'Падасы 1', lat: 817, lng: 243 }, { name: 'Падасы 2', lat: 804, lng: 252 }, { name: 'Падасы 3', lat: 764, lng: 249 }, { name: 'Москагазы', lat: 611, lng: 202 } ],
+        path: [ [958,383], [957,373], [952,370], [952,344], [953,317], [949,302], [931,279], [921,269], [905,259], [833,243], [817,243], [804,252], [789,260], [776,258], [764,249], [708,217], [693,212], [651,217], [636,215], [611,202] ],
+        oneWaySec: 15 * 60, speed1Kmh: 50, speed2Kmh: 50, zoneSplitStop: null,
+        parkings: { start: { name: 'Мораши', spots: [[946,343], [943,350]] }, end: { name: 'Москагазы', spots: [[605,208], [596,203]] } },
+        loadRanges: { morning_early: [20, 40], morning_peak: [60, 80], day: [30, 50], evening_peak: [60, 80], evening: [20, 40], night: [5, 15] },
+        buses: [
+            { id: 'bus-211-1', name: 'Автобус №211-1', carrier: 'ИП Хабибуллин', busClass: 'микроавтобус', accessible: false, schedule: { start: ['06:30','07:10','07:50','08:30','09:10','09:50','10:45','11:25','12:05','12:45','13:25','14:05','14:45','15:40','16:20','17:30','18:10','18:50','19:45','20:25'], end: ['06:50','07:30','08:10','08:50','09:30','10:10','11:05','11:45','12:25','13:05','13:45','14:25','15:05','16:00','16:40','17:50','18:30','19:10','20:05','20:45'] } }
+        ]
     }
+};
+/* END_ROUTES_DATA */
+
+/* START_CARRIERS_DATA */
+const DEFAULT_CARRIERS = [
+    { id: 'c1', name: 'ООО «Ружавто»', routes: 'Маршруты № 23, 26', details: '<h4>Диспетчерская служба: 99-00-99</h4><h4>Страхование пассажиров (ОСГОП)</h4><p>Договор обязательного страхования гражданской ответственности перевозчика № VSKX22520421880000, срок действия с 29.12.2025 по 28.12.2026.</p><p>Страховщик: Томский филиал САО «ВСК», 634029, г. Томск, ул. Гоголя, 35.</p><h4>Охрана труда и безопасность движения</h4><ul><li>Инструкция ВА-1 по охране труда водителя</li><li>Инструкция ВА-3 движение автомобиля и стоянка в тёмное время суток</li><li>Инструкция ВА-4 меры безопасности при проезде железнодорожных переездов</li></ul>' },
+    { id: 'c2', name: 'ООО «888»', routes: 'Маршрут № 53', details: '<h4>Диспетчерская служба: 99-00-99</h4><p>Информация о страховке и охране труда временно недоступна.</p>' }
+];
+/* END_CARRIERS_DATA */
+
+let ROUTES_DATA;
+let CARRIERS_DATA;
+
+const savedVersion = parseInt(localStorage.getItem('data_version') || '0');
+if (savedVersion < DATA_VERSION) {
+    ROUTES_DATA = JSON.parse(JSON.stringify(DEFAULT_ROUTES_DATA));
+    CARRIERS_DATA = JSON.parse(JSON.stringify(DEFAULT_CARRIERS));
     localStorage.setItem('bus_routes_data', JSON.stringify(ROUTES_DATA));
+    localStorage.setItem('carriers_data', JSON.stringify(CARRIERS_DATA));
+    localStorage.setItem('data_version', DATA_VERSION);
+} else {
+    ROUTES_DATA = JSON.parse(localStorage.getItem('bus_routes_data')) || JSON.parse(JSON.stringify(DEFAULT_ROUTES_DATA));
+    CARRIERS_DATA = JSON.parse(localStorage.getItem('carriers_data')) || JSON.parse(JSON.stringify(DEFAULT_CARRIERS));
+}
 
-    let CARRIERS_DATA = JSON.parse(localStorage.getItem('carriers_data')) || JSON.parse(JSON.stringify(DEFAULT_CARRIERS));
-    let TICKETS_DATA = JSON.parse(localStorage.getItem('tickets_data')) || [];
-    localStorage.removeItem('current_selections');
-
-    // --- Порядок маршрутов ---
-    let ROUTE_ORDER = (() => {
-        let saved = null;
-        try { saved = JSON.parse(localStorage.getItem('route_order')); } catch (e) { saved = null; }
-        if (!Array.isArray(saved)) saved = [];
-        saved = saved.filter(id => ROUTES_DATA[id]);
-        for (const id in ROUTES_DATA) {
-            if (!saved.includes(id)) saved.push(id);
-        }
-        return saved;
-    })();
-    function saveRouteOrder() {
-        localStorage.setItem('route_order', JSON.stringify(ROUTE_ORDER));
+for (const rId in ROUTES_DATA) {
+    if (!ROUTES_DATA[rId].loadRanges) {
+        ROUTES_DATA[rId].loadRanges = { morning_early: [30, 50], morning_peak: [70, 90], day: [40, 60], evening_peak: [70, 90], evening: [30, 50], night: [10, 30] };
     }
-    function syncRouteOrder() {
-        ROUTE_ORDER = ROUTE_ORDER.filter(id => ROUTES_DATA[id]);
-        for (const id in ROUTES_DATA) {
-            if (!ROUTE_ORDER.includes(id)) ROUTE_ORDER.push(id);
-        }
-        saveRouteOrder();
-    }
-    syncRouteOrder();
-
-    const CONFIG = { MODE: 'real', DEMO_SPEED: 70, STOP_PAUSE_SEC: 15, TRANSIT_SEC: 8, LUNCH_THRESHOLD_MS: 30 * 60 * 1000 };
-    const MOSCOW_OFFSET_HOURS = 3;
-    const TRANSIT_COLOR = '#f59e0b'; const PARKED_COLOR = '#94a3b8'; const LUNCH_COLOR = '#a855f7'; const DEPOT_COLOR = '#6b7280';
-
-    let currentMode = CONFIG.MODE;
-    let buses = []; let ROUTES = {};
-    let activeBusId = null;
-    let currentSelections = [];
-    let isRoutingMode = false;
-    let routePointA = null, routePointB = null;
-    let routeMarkers = []; let routePolyline = null;
-    let clickMarker = null;
-    let uniqueStops = {}; // Группированные остановки
-
-    // ==========================================
-    // 2. КАРТА
-    // ==========================================
-    const map = L.map('map', { crs: L.CRS.Simple, minZoom: -1, maxZoom: 2, zoomControl: false });
-    const bounds = [[0, 0], [1000, 1000]];
-    L.imageOverlay('map.png', bounds).addTo(map);
-    map.fitBounds(bounds);
-
-    const paddedBounds = [[-300, -300], [1300, 1300]];
-    map.setMaxBounds(paddedBounds);
-    map.options.maxBoundsViscosity = 0.8;
-
-    L.control.zoom({ position: 'topleft' }).addTo(map);
-
-    function projectStopOnPath(stop, path, cum) {
-        let bestDist = Infinity, bestS = 0;
-        for (let i = 0; i < path.length - 1; i++) {
-            const a = path[i], b = path[i+1];
-            const dx = b[1]-a[1], dy = b[0]-a[0], len2 = dx*dx+dy*dy;
-            let t = 0;
-            if (len2 > 0) { t = ((stop.lng-a[1])*dx + (stop.lat-a[0])*dy) / len2; t = Math.max(0, Math.min(1, t)); }
-            const px = a[1]+t*dx, py = a[0]+t*dy;
-            const d = Math.hypot(px-stop.lng, py-stop.lat);
-            if (d < bestDist) { bestDist = d; bestS = cum[i] + t*Math.sqrt(len2); }
-        }
-        return bestS;
-    }
-
-    function travelTimeSec(route, s1, s2) {
-        if (s1 >= s2) return 0;
-        let t = 0;
-        if (s1 < route.sPort) t += (Math.min(s2, route.sPort) - s1) / route.V1;
-        if (s2 > route.sPort) t += (s2 - Math.max(s1, route.sPort)) / route.V2;
-        return t;
-    }
-
-    function initRoute(route) {
-        route.path = route.path.map(p => [p[0] + MAP_OFFSET.lat, p[1] + MAP_OFFSET.lng]);
-        route.stops = route.stops.map(s => ({ ...s, lat: s.lat + MAP_OFFSET.lat, lng: s.lng + MAP_OFFSET.lng }));
-        for (let k in route.parkings) {
-            route.parkings[k].spots = route.parkings[k].spots.map(p => [p[0] + MAP_OFFSET.lat, p[1] + MAP_OFFSET.lng]);
-        }
-
-        const cum = [0];
-        for (let i = 1; i < route.path.length; i++) {
-            cum.push(cum[i-1] + Math.hypot(route.path[i][0]-route.path[i-1][0], route.path[i][1]-route.path[i-1][1]));
-        }
-        route.cumPath = cum;
-        route.pathLength = cum[cum.length-1];
-        route.stopsWithS = route.stops.map(s => ({ ...s, s: projectStopOnPath(s, route.path, cum) }));
-        route.intermediateStops = route.stopsWithS.slice(1, -1);
-
-        if (route.zoneSplitStop) {
-            const splitStop = route.stopsWithS.find(s => s.name === route.zoneSplitStop);
-            route.sPort = splitStop ? splitStop.s : 0;
-        } else { route.sPort = 0; }
-
-        const pausesTotal = route.intermediateStops.length * CONFIG.STOP_PAUSE_SEC;
-        const moveSecTotal = route.oneWaySec - pausesTotal;
-        const v1mps = route.speed1Kmh / 3.6, v2mps = route.speed2Kmh / 3.6;
-        const l1 = route.sPort, l2 = route.pathLength - route.sPort;
-
-        route.MAP_METERS_PER_UNIT = moveSecTotal / (l1 / v1mps + l2 / v2mps);
-        route.V1 = v1mps / route.MAP_METERS_PER_UNIT;
-        route.V2 = v2mps / route.MAP_METERS_PER_UNIT;
-
-        // Сегменты для симуляции остановок
-        route.segmentsForward = [];
-        for (let i = 0; i < route.stopsWithS.length; i++) {
-            const stop = route.stopsWithS[i];
-            if (i > 0) {
-                const prevS = route.stopsWithS[i-1].s;
-                const t = travelTimeSec(route, prevS, stop.s);
-                route.segmentsForward.push({ startS: prevS, endS: stop.s, time: t, isStop: false });
-            }
-            if (i < route.stopsWithS.length - 1) {
-                route.segmentsForward.push({ startS: stop.s, endS: stop.s, time: CONFIG.STOP_PAUSE_SEC, isStop: true, stopName: stop.name });
-            }
-        }
-
-        route.segmentsBackward = [];
-        const revStops = [...route.stopsWithS].reverse();
-        for (let i = 0; i < revStops.length; i++) {
-            const stop = revStops[i];
-            if (i > 0) {
-                const prevS = revStops[i-1].s;
-                const t = travelTimeSec(route, stop.s, prevS);
-                route.segmentsBackward.push({ startS: prevS, endS: stop.s, time: t, isStop: false });
-            }
-            if (i < revStops.length - 1) {
-                route.segmentsBackward.push({ startS: stop.s, endS: stop.s, time: CONFIG.STOP_PAUSE_SEC, isStop: true, stopName: stop.name });
-            }
-        }
-    }
-
-    function moscowNow() { const n = new Date(); return n.getTime() + n.getTimezoneOffset()*60000 + MOSCOW_OFFSET_HOURS*3600000; }
-    let simTime = moscowNow();
-
-    function easeInOutCubic(t) { return t < 0.5 ? 4*t*t*t : 1 - Math.pow(-2*t + 2, 3) / 2; }
-
-    function getBusStateAt(bus, atMs) {
-        const route = ROUTES[bus.routeId];
-        const fallback = { phase: 'inDepot', progress: 0, direction: 1, pauseRemaining: 0, transitRemaining: 0, currentTerminal: 'start', departureTime: 0, currentSpeed: 0, atStop: null };
-        if (!route || !bus.schedule) return fallback;
-
-        const pausesTotal = route.intermediateStops.length * CONFIG.STOP_PAUSE_SEC;
-        const moveMs = (route.oneWaySec - pausesTotal) * 1000;
-        const transitMs = CONFIG.TRANSIT_SEC * 1000;
-
-        const d = new Date(atMs);
-        const moscowY = d.getFullYear();
-        const moscowM = d.getMonth();
-        const moscowD = d.getDate();
-        const shiftMs = new Date().getTimezoneOffset() * 60000 + MOSCOW_OFFSET_HOURS * 3600000;
-        const dayStartMs = Date.UTC(moscowY, moscowM, moscowD) - MOSCOW_OFFSET_HOURS * 3600000 + shiftMs;
-
-        const todayEvents = [];
-        (bus.schedule.start || []).forEach(t => {
-            const [h,m] = t.split(':').map(Number);
-            todayEvents.push({ time: dayStartMs + (h*60+m)*60000, terminal: 'start' });
-        });
-        (bus.schedule.end || []).forEach(t => {
-            const [h,m] = t.split(':').map(Number);
-            todayEvents.push({ time: dayStartMs + (h*60+m)*60000, terminal: 'end' });
-        });
-        todayEvents.sort((a,b) => a.time - b.time);
-        if (todayEvents.length === 0) return fallback;
-
-        const allEvents = todayEvents.map(e => ({ time: e.time - 86400000, terminal: e.terminal })).concat(todayEvents);
-
-        let lastIdx = -1;
-        for (let i = 0; i < allEvents.length; i++) {
-            if (allEvents[i].time <= atMs) lastIdx = i;
-            else break;
-        }
-
-        if (lastIdx === -1) {
-            const first = todayEvents[0];
-            return { phase: 'inDepot', progress: first.terminal === 'start' ? 0 : route.pathLength, direction: first.terminal === 'start' ? 1 : -1, pauseRemaining: 0, transitRemaining: 0, currentTerminal: first.terminal, departureTime: 0, currentSpeed: 0, atStop: null };
-        }
-
-        const last = allEvents[lastIdx];
-        const elapsed = atMs - last.time;
-        const dir = last.terminal === 'start' ? 1 : -1;
-        const startProg = last.terminal === 'start' ? 0 : route.pathLength;
-        const endProg = last.terminal === 'start' ? route.pathLength : 0;
-
-        const startSpots = route.parkings.start.spots || [];
-        const endSpots = route.parkings.end.spots || [];
-        const startParking = startSpots.length ? startSpots[bus.parkingIndex % startSpots.length] : route.path[0];
-        const endParking = endSpots.length ? endSpots[bus.parkingIndex % endSpots.length] : route.path[route.path.length - 1];
-
-        if (elapsed < transitMs) {
-            return { phase: 'departing', progress: startProg, direction: dir, pauseRemaining: 0, transitRemaining: (transitMs - elapsed) / 1000, transitFrom: last.terminal === 'start' ? startParking : endParking, transitTo: last.terminal === 'start' ? route.path[0] : route.path[route.path.length - 1], currentTerminal: last.terminal, departureTime: last.time, currentSpeed: 0, atStop: null };
-        }
-
-        const driveElapsed = elapsed - transitMs;
-        if (driveElapsed < moveMs) {
-            const segments = dir === 1 ? route.segmentsForward : route.segmentsBackward;
-            let remainingSec = driveElapsed / 1000;
-            let progress = dir === 1 ? 0 : route.pathLength;
-            let speed = 0;
-            let atStop = null;
-
-            for (let i = 0; i < segments.length; i++) {
-                const seg = segments[i];
-                if (remainingSec <= seg.time || i === segments.length - 1) {
-                    if (seg.isStop) {
-                        progress = seg.endS;
-                        speed = 0;
-                        atStop = seg.stopName;
-                    } else {
-                        const t = Math.min(1, remainingSec / seg.time);
-                        progress = seg.startS + (seg.endS - seg.startS) * t;
-                        speed = (seg.endS <= route.sPort) ? route.speed1Kmh : route.speed2Kmh;
-                    }
-                    break;
-                } else {
-                    remainingSec -= seg.time;
-                    progress = seg.endS;
-                }
-            }
-            return { phase: 'driving', progress, direction: dir, pauseRemaining: 0, transitRemaining: 0, currentTerminal: last.terminal, departureTime: last.time, currentSpeed: speed, atStop: atStop };
-        }
-
-        const arriveElapsed = driveElapsed - moveMs;
-        if (arriveElapsed < transitMs) {
-            const other = last.terminal === 'start' ? 'end' : 'start';
-            return { phase: 'arriving', progress: endProg, direction: dir, pauseRemaining: 0, transitRemaining: (transitMs - arriveElapsed) / 1000, transitFrom: last.terminal === 'start' ? route.path[route.path.length - 1] : route.path[0], transitTo: last.terminal === 'start' ? endParking : startParking, currentTerminal: other, departureTime: last.time, currentSpeed: 0, atStop: null };
-        }
-
-        const other = last.terminal === 'start' ? 'end' : 'start';
-        return { phase: 'parked', progress: endProg, direction: dir, pauseRemaining: 0, transitRemaining: 0, currentTerminal: other, departureTime: last.time, currentSpeed: 0, atStop: null };
-    }
-
-    function getBusPosition(bus) {
-        const route = ROUTES[bus.routeId];
-        if (bus.phase === 'parked' || bus.phase === 'lunch' || bus.phase === 'inDepot') {
-            const spots = bus.currentTerminal === 'start' ? route.parkings.start.spots : route.parkings.end.spots;
-            if (!spots || spots.length === 0) return route.path[0];
-            return spots[bus.parkingIndex % spots.length];
-        }
-        if (bus.phase === 'departing' || bus.phase === 'arriving') {
-            const t = 1 - (bus.transitRemaining / CONFIG.TRANSIT_SEC);
-            const e = easeInOutCubic(Math.max(0, Math.min(1, t)));
-            return [bus.transitFrom[0] + e*(bus.transitTo[0]-bus.transitFrom[0]), bus.transitFrom[1] + e*(bus.transitTo[1]-bus.transitFrom[1])];
-        }
-        const path = route.path, cum = route.cumPath, s = bus.progress;
-        if (s <= 0) return path[0];
-        if (s >= cum[cum.length-1]) return path[path.length-1];
-        for (let i = 1; i < cum.length; i++) {
-            if (s <= cum[i]) {
-                const t = (s - cum[i-1]) / (cum[i]-cum[i-1]);
-                return [path[i-1][0] + t*(path[i][0]-path[i-1][0]), path[i-1][1] + t*(path[i][1]-path[i-1][1])];
-            }
-        }
-        return path[path.length-1];
-    }
-
-    function getBusDirection(bus) { return (bus.phase === 'parked' || bus.phase === 'arriving' || bus.phase === 'lunch' || bus.phase === 'inDepot') ? (bus.currentTerminal === 'start' ? 1 : -1) : bus.direction; }
-
-    // ==========================================
-    // 2.1. КЛИК ПО КАРТЕ — КООРДИНАТЫ И БЛИЖАЙШАЯ ОСТАНОВКА
-    // ==========================================
-    function findNearestStop(lat, lng) {
-        let best = null, bestDist = Infinity;
-        for (const key in uniqueStops) {
-            const stop = uniqueStops[key];
-            const d = Math.hypot(stop.lat - lat, stop.lng - lng);
-            if (d < bestDist) {
-                bestDist = d;
-                best = { name: stop.name, routes: stop.routes, distance: d };
-            }
-        }
-        return best;
-    }
-
-    function showClickInfo(lat, lng) {
-        const coordStr = `[${lat.toFixed(1)}, ${lng.toFixed(1)}]`;
-        const nearest = findNearestStop(lat, lng);
-
-        let html = `<div style="min-width: 220px; line-height: 1.4;">`;
-        html += `<div class="click-info-label">Координаты [Y, X]</div>`;
-        html += `<div class="click-info-coords">${coordStr}</div>`;
-        html += `<div class="click-info-label">Ближайшая остановка</div>`;
-        if (nearest) {
-            const firstRoute = nearest.routes[0];
-            html += `<div style="display: flex; align-items: center; gap: 8px; margin-bottom: 4px;">
-                <span style="background: ${firstRoute.color}; color: white; padding: 2px 8px; border-radius: 6px; font-size: 11px; font-weight: 800; flex-shrink: 0;">${firstRoute.routeId}</span>
-                <span style="font-size: 14px; font-weight: 700; color: #1f2937;">${nearest.name}</span>
-            </div>`;
-            html += `<div style="font-size: 12px; color: #9ca3af; margin-top: 4px;">≈ ${Math.round(nearest.distance)} ед. от точки</div>`;
-        } else {
-            html += `<div style="font-size: 13px; color: #9ca3af;">Остановок нет</div>`;
-        }
-        html += `</div>`;
-
-        if (clickMarker) map.removeLayer(clickMarker);
-        clickMarker = L.circleMarker([lat, lng], {
-            radius: 7, color: '#0078ff', fillColor: '#0078ff', fillOpacity: 1, weight: 3,
-            bubblingMouseEvents: false
-        }).addTo(map);
-        clickMarker.bindPopup(html).openPopup();
-    }
-
-    map.on('click', (e) => {
-        if (isRoutingMode) return;
-        showClickInfo(e.latlng.lat, e.latlng.lng);
+    ROUTES_DATA[rId].buses.forEach(bus => {
+        if (bus.busClass === undefined) bus.busClass = 'малый';
+        if (bus.accessible === undefined) bus.accessible = false;
     });
+}
 
-    // ==========================================
-    // 3. ДИНАМИЧЕСКИЕ ФУНКЦИИ
-    // ==========================================
-    function getClassLetter(busClass) {
-        if (!busClass) return '';
-        const c = busClass.toLowerCase();
-        if (c.includes('микро')) return 'МА';
-        if (c.includes('малый')) return 'М';
-        if (c.includes('средний')) return 'С';
-        if (c.includes('большой')) return 'Б';
-        return '';
+let TICKETS_DATA = JSON.parse(localStorage.getItem('tickets_data')) || [];
+localStorage.removeItem('current_selections');
+
+let ROUTE_ORDER = (() => {
+    let saved = null;
+    try { saved = JSON.parse(localStorage.getItem('route_order')); } catch (e) { saved = null; }
+    if (!Array.isArray(saved)) saved = [];
+    saved = saved.filter(id => ROUTES_DATA[id]);
+    for (const id in ROUTES_DATA) {
+        if (!saved.includes(id)) saved.push(id);
     }
-
-    function getDynamicSpeed(bus) {
-        if (bus.phase === 'parked' || bus.phase === 'inDepot' || bus.phase === 'lunch' || bus.atStop) return 0;
-        return Math.round(bus.currentSpeed || 0);
+    return saved;
+})();
+function saveRouteOrder() {
+    localStorage.setItem('route_order', JSON.stringify(ROUTE_ORDER));
+}
+function syncRouteOrder() {
+    ROUTE_ORDER = ROUTE_ORDER.filter(id => ROUTES_DATA[id]);
+    for (const id in ROUTES_DATA) {
+        if (!ROUTE_ORDER.includes(id)) ROUTE_ORDER.push(id);
     }
+    saveRouteOrder();
+}
+syncRouteOrder();
 
-    function getOccupancy(bus, route) {
-        if (bus.phase === 'parked' || bus.phase === 'inDepot' || bus.phase === 'lunch' || bus.atStop) {
-            return { percent: 0, text: 'пусто', color: '#6b7280' };
+const CONFIG = { MODE: 'real', DEMO_SPEED: 70, STOP_PAUSE_SEC: 15, TRANSIT_SEC: 8 };
+const MOSCOW_OFFSET_HOURS = 3;
+const TRANSIT_COLOR = '#f59e0b'; const PARKED_COLOR = '#94a3b8'; const LUNCH_COLOR = '#a855f7'; const DEPOT_COLOR = '#6b7280';
+
+let currentMode = CONFIG.MODE;
+let buses = []; let ROUTES = {};
+let activeBusId = null;
+let currentSelections = [];
+let isRoutingMode = false;
+let routePointA = null, routePointB = null;
+let routeMarkers = []; let routePolyline = null;
+let clickMarker = null;
+let uniqueStops = {};
+
+const map = L.map('map', { crs: L.CRS.Simple, minZoom: -1, maxZoom: 2, zoomControl: false });
+const bounds = [[0, 0], [1000, 1000]];
+L.imageOverlay('map.png', bounds).addTo(map);
+map.fitBounds(bounds);
+const paddedBounds = [[-300, -300], [1300, 1300]];
+map.setMaxBounds(paddedBounds);
+map.options.maxBoundsViscosity = 0.8;
+L.control.zoom({ position: 'topleft' }).addTo(map);
+
+function projectStopOnPath(stop, path, cum) {
+    let bestDist = Infinity, bestS = 0;
+    for (let i = 0; i < path.length - 1; i++) {
+        const a = path[i], b = path[i+1];
+        const dx = b[1]-a[1], dy = b[0]-a[0], len2 = dx*dx+dy*dy;
+        let t = 0;
+        if (len2 > 0) { t = ((stop.lng-a[1])*dx + (stop.lat-a[0])*dy) / len2; t = Math.max(0, Math.min(1, t)); }
+        const px = a[1]+t*dx, py = a[0]+t*dy;
+        const d = Math.hypot(px-stop.lng, py-stop.lat);
+        if (d < bestDist) { bestDist = d; bestS = cum[i] + t*Math.sqrt(len2); }
+    }
+    return bestS;
+}
+function travelTimeSec(route, s1, s2) {
+    if (s1 >= s2) return 0;
+    let t = 0;
+    if (s1 < route.sPort) t += (Math.min(s2, route.sPort) - s1) / route.V1;
+    if (s2 > route.sPort) t += (s2 - Math.max(s1, route.sPort)) / route.V2;
+    return t;
+}
+function initRoute(route) {
+    route.path = route.path.map(p => [p[0] + MAP_OFFSET.lat, p[1] + MAP_OFFSET.lng]);
+    route.stops = route.stops.map(s => ({ ...s, lat: s.lat + MAP_OFFSET.lat, lng: s.lng + MAP_OFFSET.lng }));
+    for (let k in route.parkings) route.parkings[k].spots = route.parkings[k].spots.map(p => [p[0] + MAP_OFFSET.lat, p[1] + MAP_OFFSET.lng]);
+    const cum = [0];
+    for (let i = 1; i < route.path.length; i++) cum.push(cum[i-1] + Math.hypot(route.path[i][0]-route.path[i-1][0], route.path[i][1]-route.path[i-1][1]));
+    route.cumPath = cum;
+    route.pathLength = cum[cum.length-1];
+    route.stopsWithS = route.stops.map(s => ({ ...s, s: projectStopOnPath(s, route.path, cum) }));
+    route.intermediateStops = route.stopsWithS.slice(1, -1);
+    if (route.zoneSplitStop) {
+        const splitStop = route.stopsWithS.find(s => s.name === route.zoneSplitStop);
+        route.sPort = splitStop ? splitStop.s : 0;
+    } else route.sPort = 0;
+    const pausesTotal = route.intermediateStops.length * CONFIG.STOP_PAUSE_SEC;
+    const moveSecTotal = route.oneWaySec - pausesTotal;
+    const v1mps = route.speed1Kmh / 3.6, v2mps = route.speed2Kmh / 3.6;
+    const l1 = route.sPort, l2 = route.pathLength - route.sPort;
+    route.MAP_METERS_PER_UNIT = moveSecTotal / (l1 / v1mps + l2 / v2mps);
+    route.V1 = v1mps / route.METERS_PER_UNIT || 1;
+    route.V2 = v2mps / route.METERS_PER_UNIT || 1;
+    route.segmentsForward = [];
+    for (let i = 0; i < route.stopsWithS.length; i++) {
+        const stop = route.stopsWithS[i];
+        if (i > 0) {
+            const prevS = route.stopsWithS[i-1].s;
+            route.segmentsForward.push({ startS: prevS, endS: stop.s, time: travelTimeSec(route, prevS, stop.s), isStop: false });
         }
-
-        const d = new Date(simTime);
-        const hour = d.getHours();
-        let range = route.loadRanges ? route.loadRanges.day : [40, 60];
-        if (route.loadRanges) {
-            if (hour >= 7 && hour < 10) range = route.loadRanges.morning_peak;
-            else if (hour >= 17 && hour < 20) range = route.loadRanges.evening_peak;
-            else if (hour >= 23 || hour < 6) range = route.loadRanges.night;
-            else if (hour >= 10 && hour < 17) range = route.loadRanges.day;
-            else if (hour >= 20 && hour < 23) range = route.loadRanges.evening;
+        if (i < route.stopsWithS.length - 1) route.segmentsForward.push({ startS: stop.s, endS: stop.s, time: CONFIG.STOP_PAUSE_SEC, isStop: true, stopName: stop.name });
+    }
+    route.segmentsBackward = [];
+    const revStops = [...route.stopsWithS].reverse();
+    for (let i = 0; i < revStops.length; i++) {
+        const stop = revStops[i];
+        if (i > 0) {
+            const prevS = revStops[i-1].s;
+            route.segmentsBackward.push({ startS: prevS, endS: stop.s, time: travelTimeSec(route, stop.s, prevS), isStop: false });
         }
-        const progressPercent = bus.progress / route.pathLength;
-        let positionModifier = 1;
-        if (progressPercent < 0.15) positionModifier = 0.4;
-        else if (progressPercent > 0.85) positionModifier = 0.6;
-        const baseLoad = range[0] + Math.random() * (range[1] - range[0]);
-        let finalLoad = Math.round(baseLoad * positionModifier);
-        finalLoad = Math.max(5, Math.min(100, finalLoad));
-        let text = 'свободно'; let color = '#10b981';
-        if (finalLoad > 80) { text = 'битком'; color = '#ef4444'; }
-        else if (finalLoad > 50) { text = 'плотно'; color = '#f59e0b'; }
-        return { percent: finalLoad, text: text, color: color };
+        if (i < revStops.length - 1) route.segmentsBackward.push({ startS: stop.s, endS: stop.s, time: CONFIG.STOP_PAUSE_SEC, isStop: true, stopName: stop.name });
     }
+}
 
-    function getNextStopInfo(bus, route) {
-        let nextStop = null;
-        let minDist = Infinity;
-        const dir = getBusDirection(bus);
-        for (let stop of route.stopsWithS) {
-            if (dir === 1 && stop.s > bus.progress) {
-                let dist = stop.s - bus.progress;
-                if (dist < minDist) { minDist = dist; nextStop = stop; }
-            } else if (dir === -1 && stop.s < bus.progress) {
-                let dist = bus.progress - stop.s;
-                if (dist < minDist) { minDist = dist; nextStop = stop; }
-            }
+function moscowNow() { const n = new Date(); return n.getTime() + n.getTimezoneOffset()*60000 + MOSCOW_OFFSET_HOURS*3600000; }
+let simTime = moscowNow();
+function easeInOutCubic(t) { return t < 0.5 ? 4*t*t*t : 1 - Math.pow(-2*t + 2, 3) / 2; }
+
+function getBusStateAt(bus, atMs) {
+    const route = ROUTES[bus.routeId];
+    const fallback = { phase: 'inDepot', progress: 0, direction: 1, pauseRemaining: 0, transitRemaining: 0, currentTerminal: 'start', departureTime: 0, currentSpeed: 0, atStop: null };
+    if (!route || !bus.schedule) return fallback;
+    const pausesTotal = route.intermediateStops.length * CONFIG.STOP_PAUSE_SEC;
+    const moveMs = (route.oneWaySec - pausesTotal) * 1000;
+    const transitMs = CONFIG.TRANSIT_SEC * 1000;
+    const d = new Date(atMs);
+    const moscowY = d.getFullYear(), moscowM = d.getMonth(), moscowD = d.getDate();
+    const shiftMs = new Date().getTimezoneOffset() * 60000 + MOSCOW_OFFSET_HOURS * 3600000;
+    const dayStartMs = Date.UTC(moscowY, moscowM, moscowD) - MOSCOW_OFFSET_HOURS * 3600000 + shiftMs;
+    const todayEvents = [];
+    (bus.schedule.start || []).forEach(t => { const [h,m] = t.split(':').map(Number); todayEvents.push({ time: dayStartMs + (h*60+m)*60000, terminal: 'start' }); });
+    (bus.schedule.end || []).forEach(t => { const [h,m] = t.split(':').map(Number); todayEvents.push({ time: dayStartMs + (h*60+m)*60000, terminal: 'end' }); });
+    todayEvents.sort((a,b) => a.time - b.time);
+    if (todayEvents.length === 0) return fallback;
+    const allEvents = todayEvents.map(e => ({ time: e.time - 86400000, terminal: e.terminal })).concat(todayEvents);
+    let lastIdx = -1;
+    for (let i = 0; i < allEvents.length; i++) { if (allEvents[i].time <= atMs) lastIdx = i; else break; }
+    if (lastIdx === -1) {
+        const first = todayEvents[0];
+        return { phase: 'inDepot', progress: first.terminal === 'start' ? 0 : route.pathLength, direction: first.terminal === 'start' ? 1 : -1, pauseRemaining: 0, transitRemaining: 0, currentTerminal: first.terminal, departureTime: 0, currentSpeed: 0, atStop: null };
+    }
+    const last = allEvents[lastIdx];
+    const elapsed = atMs - last.time;
+    const dir = last.terminal === 'start' ? 1 : -1;
+    const startProg = last.terminal === 'start' ? 0 : route.pathLength;
+    const endProg = last.terminal === 'start' ? route.pathLength : 0;
+    const startSpots = route.parkings.start.spots || [];
+    const endSpots = route.parkings.end.spots || [];
+    const startParking = startSpots.length ? startSpots[bus.parkingIndex % startSpots.length] : route.path[0];
+    const endParking = endSpots.length ? endSpots[bus.parkingIndex % endSpots.length] : route.path[route.path.length - 1];
+    if (elapsed < transitMs) return { phase: 'departing', progress: startProg, direction: dir, pauseRemaining: 0, transitRemaining: (transitMs - elapsed) / 1000, transitFrom: last.terminal === 'start' ? startParking : endParking, transitTo: last.terminal === 'start' ? route.path[0] : route.path[route.path.length - 1], currentTerminal: last.terminal, departureTime: last.time, currentSpeed: 0, atStop: null };
+    const driveElapsed = elapsed - transitMs;
+    if (driveElapsed < moveMs) {
+        const segments = dir === 1 ? route.segmentsForward : route.segmentsBackward;
+        let remainingSec = driveElapsed / 1000;
+        let progress = dir === 1 ? 0 : route.pathLength;
+        let speed = 0, atStop = null;
+        for (let i = 0; i < segments.length; i++) {
+            const seg = segments[i];
+            if (remainingSec <= seg.time || i === segments.length - 1) {
+                if (seg.isStop) { progress = seg.endS; speed = 0; atStop = seg.stopName; }
+                else {
+                    const t = Math.min(1, remainingSec / seg.time);
+                    progress = seg.startS + (seg.endS - seg.startS) * t;
+                    speed = (seg.endS <= route.sPort) ? route.speed1Kmh : route.speed2Kmh;
+                }
+                break;
+            } else { remainingSec -= seg.time; progress = seg.endS; }
         }
-        if (!nextStop) return { name: dir === 1 ? 'Конечная' : 'Конечная', eta: 0 };
-        let timeSec = 0;
-        if (dir === 1) timeSec = travelTimeSec(route, bus.progress, nextStop.s);
-        else timeSec = travelTimeSec(route, nextStop.s, bus.progress);
-        return { name: nextStop.name, eta: Math.max(1, Math.round(timeSec / 60)) };
+        return { phase: 'driving', progress, direction: dir, pauseRemaining: 0, transitRemaining: 0, currentTerminal: last.terminal, departureTime: last.time, currentSpeed: speed, atStop };
     }
-
-    // ==========================================
-    // 4. ОТРИСОВКА UI
-    // ==========================================
-    function makeBusIcon(bus) {
-        const route = ROUTES[bus.routeId];
-        const occ = getOccupancy(bus, route);
-        const clsLetter = getClassLetter(bus.busClass);
-
-        let occBg = '#fde047';
-        let occColor = '#854d0e';
-        if (occ.percent < 50) { occBg = '#bbf7d0'; occColor = '#166534'; }
-        else if (occ.percent > 80) { occBg = '#fecaca'; occColor = '#991b1b'; }
-
-        let bg = route.color, icon = '<i class="fas fa-bus"></i>', anim = '';
-        if (bus.phase === 'inDepot') { bg = DEPOT_COLOR; icon = '<i class="fas fa-warehouse"></i>'; }
-        else if (bus.phase === 'lunch') { bg = LUNCH_COLOR; icon = '<i class="fas fa-utensils"></i>'; }
-        else if (bus.phase === 'parked') { bg = PARKED_COLOR; icon = '<i class="fas fa-pause"></i>'; anim = 'animation: waiting-pulse 2s infinite;'; }
-        else if (bus.phase === 'departing' || bus.phase === 'arriving') { bg = TRANSIT_COLOR; }
-
-        return L.divIcon({
-            className: '',
-            html: `<div style="position: relative; width: 80px; height: 60px;">
-                <div style="position: absolute; left: 0px; top: 22px; background: ${occBg}; color: ${occColor}; padding: 2px 6px; border-radius: 6px; font-size: 10px; font-weight: 800; box-shadow: 0 1px 4px rgba(0,0,0,0.2); z-index: 2;">
-                    ${occ.percent}%
-                </div>
-                <div style="position: absolute; left: 22px; top: 10px; width: 36px; height: 36px; background: ${bg}; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-size: 16px; border: 2px solid white; box-shadow: 0 2px 8px rgba(0,0,0,0.3); ${anim}">
-                    ${icon}
-                </div>
-                <div style="position: absolute; right: 18px; top: 2px; background: #6b7280; color: white; width: 18px; height: 18px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 9px; font-weight: 800; border: 1.5px solid white; box-shadow: 0 1px 3px rgba(0,0,0,0.2); z-index: 2;">
-                    ${clsLetter}
-                </div>
-                <div style="position: absolute; right: -5px; top: 22px; color: #1e3a8a; padding: 2px 6px; font-size: 11px; font-weight: 900; background: #fff; border-radius: 6px; box-shadow: 0 2px 6px rgba(0,0,0,0.2); z-index: 2;">
-                    ${route.id}
-                </div>
-                <div style="position: absolute; left: 31px; top: 38px; width: 18px; height: 18px; background: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; box-shadow: 0 1px 4px rgba(0,0,0,0.3); z-index: 3;">
-                    <div class="dir-arrow" data-id="${bus.id}" style="font-size: 11px; color: black; font-weight: bold; transform: rotate(0deg); transition: transform 0.3s; line-height: 1; display: flex; align-items: center; justify-content: center; width: 100%; height: 100%;">
-                        <i class="fas fa-caret-up" style="margin-top: 1px;"></i>
-                    </div>
-                </div>
-            </div>`,
-            iconSize: [80, 60], iconAnchor: [40, 28]
-        });
+    const arriveElapsed = driveElapsed - moveMs;
+    if (arriveElapsed < transitMs) {
+        const other = last.terminal === 'start' ? 'end' : 'start';
+        return { phase: 'arriving', progress: endProg, direction: dir, pauseRemaining: 0, transitRemaining: (transitMs - arriveElapsed) / 1000, transitFrom: last.terminal === 'start' ? route.path[route.path.length - 1] : route.path[0], transitTo: last.terminal === 'start' ? endParking : startParking, currentTerminal: other, departureTime: last.time, currentSpeed: 0, atStop: null };
     }
+    const other = last.terminal === 'start' ? 'end' : 'start';
+    return { phase: 'parked', progress: endProg, direction: dir, pauseRemaining: 0, transitRemaining: 0, currentTerminal: other, departureTime: last.time, currentSpeed: 0, atStop: null };
+}
 
-    function getBusAngle(bus) {
-        const route = ROUTES[bus.routeId];
-        if (bus.phase === 'parked' || bus.phase === 'lunch' || bus.phase === 'inDepot') return 0;
-        const s = bus.progress;
-        const path = route.path, cum = route.cumPath;
-        let nextIdx = path.length - 1;
-        for (let i = 1; i < cum.length; i++) {
-            if (s <= cum[i]) { nextIdx = i; break; }
+function getBusPosition(bus) {
+    const route = ROUTES[bus.routeId];
+    if (bus.phase === 'parked' || bus.phase === 'lunch' || bus.phase === 'inDepot') {
+        const spots = bus.currentTerminal === 'start' ? route.parkings.start.spots : route.parkings.end.spots;
+        if (!spots || spots.length === 0) return route.path[0];
+        return spots[bus.parkingIndex % spots.length];
+    }
+    if (bus.phase === 'departing' || bus.phase === 'arriving') {
+        const t = 1 - (bus.transitRemaining / CONFIG.TRANSIT_SEC);
+        const e = easeInOutCubic(Math.max(0, Math.min(1, t)));
+        return [bus.transitFrom[0] + e*(bus.transitTo[0]-bus.transitFrom[0]), bus.transitFrom[1] + e*(bus.transitTo[1]-bus.transitFrom[1])];
+    }
+    const path = route.path, cum = route.cumPath, s = bus.progress;
+    if (s <= 0) return path[0];
+    if (s >= cum[cum.length-1]) return path[path.length-1];
+    for (let i = 1; i < cum.length; i++) {
+        if (s <= cum[i]) {
+            const t = (s - cum[i-1]) / (cum[i]-cum[i-1]);
+            return [path[i-1][0] + t*(path[i][0]-path[i-1][0]), path[i-1][1] + t*(path[i][1]-path[i-1][1])];
         }
-        const prevIdx = Math.max(0, nextIdx - 1);
-        const p1 = path[prevIdx], p2 = path[nextIdx];
-        let angle = Math.atan2(p2[1] - p1[1], p2[0] - p1[0]) * 180 / Math.PI;
-        angle += 90;
-        if (bus.direction === -1) angle += 180;
-        return angle;
     }
+    return path[path.length-1];
+}
+function getBusDirection(bus) { return (bus.phase === 'parked' || bus.phase === 'arriving' || bus.phase === 'lunch' || bus.phase === 'inDepot') ? (bus.currentTerminal === 'start' ? 1 : -1) : bus.direction; }
 
-    function generateBusPopupHTML(bus) {
-        const route = ROUTES[bus.routeId];
-        const occ = getOccupancy(bus, route);
-        const nextStop = getNextStopInfo(bus, route);
-        const speed = getDynamicSpeed(bus);
-        const dirName = getBusDirection(bus) === 1 ? route.directionNames.forward : route.directionNames.backward;
-        return `
-            <div class="bus-popup">
-                <div class="bus-popup-title">${bus.name}</div>
-                <div class="bus-popup-line">Направление: ${dirName}</div>
-                <div class="bus-popup-line">Следующая остановка: <b>${nextStop.name}</b> – через ${nextStop.eta} мин</div>
-                <div class="bus-popup-line">Класс автобуса: ${bus.busClass || 'не указан'}</div>
-                <div class="bus-popup-line">Доступная среда: ${bus.accessible ? 'да' : 'нет'}</div>
-                <div class="bus-popup-line">Перевозчик: ${bus.carrier || 'не указан'}</div>
-                <div class="bus-popup-line bus-popup-occ" style="color:${occ.color};">Заполненность автобуса: <b>${occ.percent}% • ${occ.text}</b></div>
-                <div class="bus-popup-progress"><div class="bus-popup-progress-bar" style="width: ${occ.percent}%; background: ${occ.color};"></div></div>
-                <div class="bus-popup-speed" style="color: #0078ff;">Скорость: <b>~${speed} км/ч</b></div>
+function findNearestStop(lat, lng) {
+    let best = null, bestDist = Infinity;
+    for (const key in uniqueStops) {
+        const stop = uniqueStops[key];
+        const d = Math.hypot(stop.lat - lat, stop.lng - lng);
+        if (d < bestDist) { bestDist = d; best = { name: stop.name, routes: stop.routes, distance: d }; }
+    }
+    return best;
+}
+function showClickInfo(lat, lng) {
+    const coordStr = `[${lat.toFixed(1)}, ${lng.toFixed(1)}]`;
+    const nearest = findNearestStop(lat, lng);
+    let html = `<div style="min-width: 220px; line-height: 1.4;">`;
+    html += `<div class="click-info-label">Координаты [Y, X]</div>`;
+    html += `<div class="click-info-coords">${coordStr}</div>`;
+    html += `<div class="click-info-label">Ближайшая остановка</div>`;
+    if (nearest) {
+        const firstRoute = nearest.routes[0];
+        html += `<div style="display: flex; align-items: center; gap: 8px; margin-bottom: 4px;">
+            <span style="background: ${firstRoute.color}; color: white; padding: 2px 8px; border-radius: 6px; font-size: 11px; font-weight: 800; flex-shrink: 0;">${firstRoute.routeId}</span>
+            <span style="font-size: 14px; font-weight: 700; color: #1f2937;">${nearest.name}</span>
+        </div>`;
+        html += `<div style="font-size: 12px; color: #9ca3af; margin-top: 4px;">≈ ${Math.round(nearest.distance)} ед. от точки</div>`;
+    } else html += `<div style="font-size: 13px; color: #9ca3af;">Остановок нет</div>`;
+    html += `</div>`;
+    if (clickMarker) map.removeLayer(clickMarker);
+    clickMarker = L.circleMarker([lat, lng], { radius: 7, color: '#0078ff', fillColor: '#0078ff', fillOpacity: 1, weight: 3, bubblingMouseEvents: false }).addTo(map);
+    clickMarker.bindPopup(html).openPopup();
+}
+
+map.on('click', (e) => {
+    if (isRoutingMode) {
+        const latlng = e.latlng;
+        if (!routePointA) {
+            routePointA = [latlng.lat, latlng.lng];
+            routeMarkers.push(L.marker(routePointA, { icon: L.divIcon({ className: 'route-marker-icon', html: 'A', iconSize: [30, 30], iconAnchor: [15, 15] }) }).addTo(map));
+            alert('Точка А выбрана. Теперь кликните, чтобы выбрать точку Б');
+        } else if (!routePointB) {
+            routePointB = [latlng.lat, latlng.lng];
+            routeMarkers.push(L.marker(routePointB, { icon: L.divIcon({ className: 'route-marker-icon', html: 'Б', iconSize: [30, 30], iconAnchor: [15, 15] }) }).addTo(map));
+            calculateRealRoute();
+        }
+        return;
+    }
+    showClickInfo(e.latlng.lat, e.latlng.lng);
+});
+
+function getClassLetter(busClass) {
+    if (!busClass) return '';
+    const c = busClass.toLowerCase();
+    if (c.includes('микро')) return 'МА';
+    if (c.includes('малый')) return 'М';
+    if (c.includes('средний')) return 'С';
+    if (c.includes('большой')) return 'Б';
+    return '';
+}
+function getDynamicSpeed(bus) {
+    if (bus.phase === 'parked' || bus.phase === 'inDepot' || bus.phase === 'lunch' || bus.atStop) return 0;
+    return Math.round(bus.currentSpeed || 0);
+}
+function getOccupancy(bus, route) {
+    if (bus.phase === 'parked' || bus.phase === 'inDepot' || bus.phase === 'lunch' || bus.atStop) return { percent: 0, text: 'пусто', color: '#6b7280' };
+    const d = new Date(simTime);
+    const hour = d.getHours();
+    let range = route.loadRanges ? route.loadRanges.day : [40, 60];
+    if (route.loadRanges) {
+        if (hour >= 7 && hour < 10) range = route.loadRanges.morning_peak;
+        else if (hour >= 17 && hour < 20) range = route.loadRanges.evening_peak;
+        else if (hour >= 23 || hour < 6) range = route.loadRanges.night;
+        else if (hour >= 10 && hour < 17) range = route.loadRanges.day;
+        else if (hour >= 20 && hour < 23) range = route.loadRanges.evening;
+    }
+    const progressPercent = bus.progress / route.pathLength;
+    let positionModifier = 1;
+    if (progressPercent < 0.15) positionModifier = 0.4;
+    else if (progressPercent > 0.85) positionModifier = 0.6;
+    const baseLoad = range[0] + Math.random() * (range[1] - range[0]);
+    let finalLoad = Math.round(baseLoad * positionModifier);
+    finalLoad = Math.max(5, Math.min(100, finalLoad));
+    let text = 'свободно', color = '#10b981';
+    if (finalLoad > 80) { text = 'битком'; color = '#ef4444'; }
+    else if (finalLoad > 50) { text = 'плотно'; color = '#f59e0b'; }
+    return { percent: finalLoad, text, color };
+}
+function getNextStopInfo(bus, route) {
+    let nextStop = null, minDist = Infinity;
+    const dir = getBusDirection(bus);
+    for (let stop of route.stopsWithS) {
+        if (dir === 1 && stop.s > bus.progress) { const dist = stop.s - bus.progress; if (dist < minDist) { minDist = dist; nextStop = stop; } }
+        else if (dir === -1 && stop.s < bus.progress) { const dist = bus.progress - stop.s; if (dist < minDist) { minDist = dist; nextStop = stop; } }
+    }
+    if (!nextStop) return { name: 'Конечная', eta: 0 };
+    let timeSec = dir === 1 ? travelTimeSec(route, bus.progress, nextStop.s) : travelTimeSec(route, nextStop.s, bus.progress);
+    return { name: nextStop.name, eta: Math.max(1, Math.round(timeSec / 60)) };
+}
+function makeBusIcon(bus) {
+    const route = ROUTES[bus.routeId];
+    const occ = getOccupancy(bus, route);
+    const clsLetter = getClassLetter(bus.busClass);
+    let occBg = '#fde047', occColor = '#854d0e';
+    if (occ.percent < 50) { occBg = '#bbf7d0'; occColor = '#166534'; }
+    else if (occ.percent > 80) { occBg = '#fecaca'; occColor = '#991b1b'; }
+    let bg = route.color, icon = '<i class="fas fa-bus"></i>', anim = '';
+    if (bus.phase === 'inDepot') { bg = DEPOT_COLOR; icon = '<i class="fas fa-warehouse"></i>'; }
+    else if (bus.phase === 'lunch') { bg = LUNCH_COLOR; icon = '<i class="fas fa-utensils"></i>'; }
+    else if (bus.phase === 'parked') { bg = PARKED_COLOR; icon = '<i class="fas fa-pause"></i>'; anim = 'animation: waiting-pulse 2s infinite;'; }
+    else if (bus.phase === 'departing' || bus.phase === 'arriving') { bg = TRANSIT_COLOR; }
+    return L.divIcon({
+        className: '',
+        html: `<div style="position: relative; width: 80px; height: 60px;">
+            <div style="position: absolute; left: 0px; top: 22px; background: ${occBg}; color: ${occColor}; padding: 2px 6px; border-radius: 6px; font-size: 10px; font-weight: 800; box-shadow: 0 1px 4px rgba(0,0,0,0.2); z-index: 2;">${occ.percent}%</div>
+            <div style="position: absolute; left: 22px; top: 10px; width: 36px; height: 36px; background: ${bg}; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-size: 16px; border: 2px solid white; box-shadow: 0 2px 8px rgba(0,0,0,0.3); ${anim}">${icon}</div>
+            <div style="position: absolute; right: 18px; top: 2px; background: #6b7280; color: white; width: 18px; height: 18px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 9px; font-weight: 800; border: 1.5px solid white; box-shadow: 0 1px 3px rgba(0,0,0,0.2); z-index: 2;">${clsLetter}</div>
+            <div style="position: absolute; right: -5px; top: 22px; color: #1e3a8a; padding: 2px 6px; font-size: 11px; font-weight: 900; background: #fff; border-radius: 6px; box-shadow: 0 2px 6px rgba(0,0,0,0.2); z-index: 2;">${route.id}</div>
+            <div style="position: absolute; left: 31px; top: 38px; width: 18px; height: 18px; background: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; box-shadow: 0 1px 4px rgba(0,0,0,0.3); z-index: 3;">
+                <div class="dir-arrow" data-id="${bus.id}" style="font-size: 11px; color: black; font-weight: bold; transform: rotate(0deg); transition: transform 0.3s; line-height: 1; display: flex; align-items: center; justify-content: center; width: 100%; height: 100%;">
+                    <i class="fas fa-caret-up" style="margin-top: 1px;"></i>
+                </div>
             </div>
-        `;
-    }
-
-    function generateUniqueStopPopupHTML(uStop) {
-        let html = `<div class="popup-title">🚏 ${uStop.name}</div>`;
-        html += `<div style="margin-bottom: 8px; display: flex; gap: 4px; flex-wrap: wrap;">`;
-        uStop.routes.forEach(r => {
-            html += `<span class="popup-badge" style="background: ${r.color}; margin-bottom:0;">${r.routeId}</span>`;
-        });
-        html += `</div>`;
-        html += `<div style="font-size: 11px; color: #9ca3af; margin-bottom: 12px; font-family: monospace;">[${uStop.lat.toFixed(1)}, ${uStop.lng.toFixed(1)}]</div>`;
-        html += `<div class="popup-subtitle" style="text-transform: uppercase; font-size: 11px; margin-bottom: 8px;">Ближайшие автобусы</div>`;
-        let hasBuses = false;
-
-        uStop.routes.forEach(rInfo => {
-            const route = ROUTES[rInfo.routeId];
-            const stop = rInfo.stop;
-            [1, -1].forEach(dir => {
-                // ИСКЛЮЧАЕМ АВТОБУСЫ НА ПАРКОВКАХ
-                const dirBuses = buses.filter(b => 
-                    b.routeId === route.id && 
-                    getBusDirection(b) === dir && 
-                    b.phase !== 'lunch' && 
-                    b.phase !== 'inDepot' && 
-                    b.phase !== 'parked'
-                );
-                const etas = [];
-                dirBuses.forEach(bus => {
-                    let etaSec = 0;
-                    if (dir === 1 && bus.progress < stop.s) etaSec = travelTimeSec(route, bus.progress, stop.s);
-                    else if (dir === -1 && bus.progress > stop.s) etaSec = travelTimeSec(route, stop.s, bus.progress);
-                    if (etaSec > 0 && etaSec < route.oneWaySec) etas.push(Math.max(1, Math.round(etaSec / 60)));
-                });
-                if (etas.length > 0) {
-                    hasBuses = true;
-                    etas.sort((a,b) => a-b);
-                    const uniqueEtas = [...new Set(etas)]; // Убираем дубли
-                    const dirName = dir === 1 ? route.directionNames.forward : route.directionNames.backward;
-                    html += `<div class="popup-row" style="margin-bottom: 8px; align-items: center;"><span style="font-weight:500; color:#374151; margin-right: 8px;">${route.id} ${dirName}</span><span style="color: #0078ff; white-space: nowrap;">${uniqueEtas.slice(0, 3).join(', ')} мин</span></div>`;
-                }
+        </div>`,
+        iconSize: [80, 60], iconAnchor: [40, 28]
+    });
+}
+function getBusAngle(bus) {
+    const route = ROUTES[bus.routeId];
+    if (bus.phase === 'parked' || bus.phase === 'lunch' || bus.phase === 'inDepot') return 0;
+    const s = bus.progress, path = route.path, cum = route.cumPath;
+    let nextIdx = path.length - 1;
+    for (let i = 1; i < cum.length; i++) if (s <= cum[i]) { nextIdx = i; break; }
+    const prevIdx = Math.max(0, nextIdx - 1);
+    const p1 = path[prevIdx], p2 = path[nextIdx];
+    let angle = Math.atan2(p2[1] - p1[1], p2[0] - p1[0]) * 180 / Math.PI;
+    angle += 90;
+    if (bus.direction === -1) angle += 180;
+    return angle;
+}
+function generateBusPopupHTML(bus) {
+    const route = ROUTES[bus.routeId];
+    const occ = getOccupancy(bus, route);
+    const nextStop = getNextStopInfo(bus, route);
+    const speed = getDynamicSpeed(bus);
+    const dirName = getBusDirection(bus) === 1 ? route.directionNames.forward : route.directionNames.backward;
+    return `<div class="bus-popup">
+        <div class="bus-popup-title">${bus.name}</div>
+        <div class="bus-popup-line">Направление: ${dirName}</div>
+        <div class="bus-popup-line">Следующая остановка: <b>${nextStop.name}</b> – через ${nextStop.eta} мин</div>
+        <div class="bus-popup-line">Класс автобуса: ${bus.busClass || 'не указан'}</div>
+        <div class="bus-popup-line">Доступная среда: ${bus.accessible ? 'да' : 'нет'}</div>
+        <div class="bus-popup-line">Перевозчик: ${bus.carrier || 'не указан'}</div>
+        <div class="bus-popup-line bus-popup-occ" style="color:${occ.color};">Заполненность: <b>${occ.percent}% • ${occ.text}</b></div>
+        <div class="bus-popup-progress"><div class="bus-popup-progress-bar" style="width: ${occ.percent}%; background: ${occ.color};"></div></div>
+        <div class="bus-popup-speed" style="color: #0078ff;">Скорость: <b>~${speed} км/ч</b></div>
+    </div>`;
+}
+function generateUniqueStopPopupHTML(uStop) {
+    let html = `<div class="popup-title">🚏 ${uStop.name}</div>`;
+    html += `<div style="margin-bottom: 8px; display: flex; gap: 4px; flex-wrap: wrap;">`;
+    uStop.routes.forEach(r => html += `<span class="popup-badge" style="background: ${r.color}; margin-bottom:0;">${r.routeId}</span>`);
+    html += `</div>`;
+    html += `<div style="font-size: 11px; color: #9ca3af; margin-bottom: 12px; font-family: monospace;">[${uStop.lat.toFixed(1)}, ${uStop.lng.toFixed(1)}]</div>`;
+    html += `<div class="popup-subtitle" style="text-transform: uppercase; font-size: 11px; margin-bottom: 8px;">Ближайшие автобусы</div>`;
+    let hasBuses = false;
+    uStop.routes.forEach(rInfo => {
+        const route = ROUTES[rInfo.routeId], stop = rInfo.stop;
+        [1, -1].forEach(dir => {
+            const dirBuses = buses.filter(b => b.routeId === route.id && getBusDirection(b) === dir && b.phase !== 'lunch' && b.phase !== 'inDepot' && b.phase !== 'parked');
+            const etas = [];
+            dirBuses.forEach(bus => {
+                let etaSec = 0;
+                if (dir === 1 && bus.progress < stop.s) etaSec = travelTimeSec(route, bus.progress, stop.s);
+                else if (dir === -1 && bus.progress > stop.s) etaSec = travelTimeSec(route, stop.s, bus.progress);
+                if (etaSec > 0 && etaSec < route.oneWaySec) etas.push(Math.max(1, Math.round(etaSec / 60)));
             });
-        });
-        if (!hasBuses) html += `<div style="font-size: 13px; color: #9ca3af; font-style: italic;">Нет автобусов на подходе</div>`;
-        return html;
-    }
-
-    function initMapApp() {
-        for (const rId in ROUTES) {
-            const r = ROUTES[rId];
-            if (r.remainingLayer && map.hasLayer(r.remainingLayer)) map.removeLayer(r.remainingLayer);
-        }
-        buses.forEach(b => { if (b.marker && map.hasLayer(b.marker)) map.removeLayer(b.marker); });
-        if (clickMarker && map.hasLayer(clickMarker)) { map.removeLayer(clickMarker); clickMarker = null; }
-
-        const toRemove = [];
-        map.eachLayer((layer) => {
-            if (layer instanceof L.Polyline || layer instanceof L.Marker || layer instanceof L.CircleMarker) toRemove.push(layer);
-        });
-        toRemove.forEach(l => map.removeLayer(l));
-
-        buses = []; ROUTES = {}; uniqueStops = {};
-
-        for (const routeId in ROUTES_DATA) {
-            const route = JSON.parse(JSON.stringify(ROUTES_DATA[routeId]));
-            ROUTES[routeId] = route;
-            initRoute(route);
-            route.remainingLayer = L.polyline(route.path, { color: route.color, weight: 5, opacity: 0.85 });
-
-            route.buses.forEach((cfg, i) => {
-                buses.push({ ...cfg, schedule: JSON.parse(JSON.stringify(cfg.schedule || { start: [], end: [] })), routeId: route.id, parkingIndex: i, progress: 0, direction: 1, pauseRemaining: 0, phase: 'parked', currentTerminal: 'start', lat: 0, lng: 0, marker: null });
-            });
-        }
-
-        // Группировка остановок
-        for (const routeId in ROUTES) {
-            const route = ROUTES[routeId];
-            route.stopsWithS.forEach(stop => {
-                const key = stop.name;
-                if (!uniqueStops[key]) {
-                    uniqueStops[key] = { name: stop.name, lat: stop.lat, lng: stop.lng, routes: [] };
-                }
-                uniqueStops[key].routes.push({ routeId, color: route.color, stop });
-            });
-        }
-
-        // Создание маркеров уникальных остановок
-        for (const key in uniqueStops) {
-            const uStop = uniqueStops[key];
-            const mainColor = uStop.routes[0].color || '#2563eb';
-            const marker = L.circleMarker([uStop.lat, uStop.lng], {
-                radius: 6, color: mainColor, fillColor: '#fff', fillOpacity: 1, weight: 2,
-                bubblingMouseEvents: false
-            });
-            marker.bindPopup(() => generateUniqueStopPopupHTML(uStop));
-            uStop.marker = marker;
-        }
-
-        buses.forEach(bus => {
-            Object.assign(bus, getBusStateAt(bus, simTime));
-            const pos = getBusPosition(bus);
-            bus.lat = pos[0]; bus.lng = pos[1];
-            bus.marker = L.marker([bus.lat, bus.lng], { icon: makeBusIcon(bus), bubblingMouseEvents: false }).addTo(map);
-            bus.marker.bindPopup(() => generateBusPopupHTML(bus));
-        });
-
-        updateMapVisibility();
-        updateStatusBar();
-    }
-
-    function updateMapVisibility() {
-        const pill = document.getElementById('dataTimePill');
-        if (pill) pill.style.display = currentSelections.length > 0 ? 'block' : 'none';
-
-        for (const routeId in ROUTES) {
-            const route = ROUTES[routeId];
-            const selectedDirs = currentSelections.filter(s => s.routeId === routeId).map(s => s.direction);
-            const visible = selectedDirs.length > 0;
-            if (visible && !map.hasLayer(route.remainingLayer)) route.remainingLayer.addTo(map);
-            else if (!visible && map.hasLayer(route.remainingLayer)) map.removeLayer(route.remainingLayer);
-
-            buses.filter(b => b.routeId === routeId).forEach(bus => {
-                const showBus = visible && selectedDirs.includes(getBusDirection(bus));
-                if (showBus) { if (!map.hasLayer(bus.marker)) bus.marker.addTo(map); }
-                else { if (map.hasLayer(bus.marker)) map.removeLayer(bus.marker); }
-            });
-        }
-
-        for (const key in uniqueStops) {
-            const uStop = uniqueStops[key];
-            const visible = uStop.routes.some(r => currentSelections.some(s => s.routeId === r.routeId));
-            if (visible && !map.hasLayer(uStop.marker)) uStop.marker.addTo(map);
-            else if (!visible && map.hasLayer(uStop.marker)) map.removeLayer(uStop.marker);
-        }
-    }
-
-    // ==========================================
-    // 5. АНИМАЦИЯ
-    // ==========================================
-    function updateStatusBar() {
-        let count = 0;
-        for (const routeId in ROUTES) {
-            const sel = currentSelections.filter(s => s.routeId === routeId).map(s => s.direction);
-            if (!sel.length) continue;
-            // СЧИТАЕМ ТОЛЬКО ТЕХ, КТО НА ЛИНИИ (не на парковке и не в депо)
-            count += buses.filter(b => 
-                b.routeId === routeId && 
-                sel.includes(getBusDirection(b)) &&
-                b.phase !== 'parked' &&
-                b.phase !== 'inDepot' &&
-                b.phase !== 'lunch'
-            ).length;
-        }
-        let word = 'автобусов';
-        if (count % 10 === 1 && count % 100 !== 11) word = 'автобус';
-        else if (count % 10 >= 2 && count % 10 <= 4 && (count % 100 < 10 || count % 100 >= 20)) word = 'автобуса';
-
-        const textEl = document.getElementById('busCount');
-        if (textEl) textEl.textContent = `${count} ${word}`;
-
-        const timeEl = document.getElementById('statusTime');
-        if (timeEl) {
-            const moscow = new Date(moscowNow());
-            const hh = String(moscow.getHours()).padStart(2, '0');
-            const mm = String(moscow.getMinutes()).padStart(2, '0');
-            timeEl.textContent = `${hh}:${mm}`;
-        }
-    }
-    setInterval(updateStatusBar, 30000);
-
-    let lastTime = performance.now();
-    function animate(now) {
-        let dt_real = (now - lastTime) / 1000; lastTime = now;
-        if (dt_real > 1) dt_real = 1;
-        if (dt_real <= 0) { requestAnimationFrame(animate); return; }
-
-        simTime = (currentMode === 'real') ? moscowNow() : simTime + dt_real * CONFIG.DEMO_SPEED * 1000;
-
-        buses.forEach(bus => {
-            if (!ROUTES[bus.routeId]) return;
-            const state = getBusStateAt(bus, simTime);
-            if (state.phase !== bus.phase || state.departureTime !== bus.departureTime) {
-                Object.assign(bus, state);
-                if (bus.marker) bus.marker.setIcon(makeBusIcon(bus));
-            } else {
-                bus.progress = state.progress;
-                bus.pauseRemaining = state.pauseRemaining;
-                bus.transitRemaining = state.transitRemaining;
-                bus.currentSpeed = state.currentSpeed;
-                bus.atStop = state.atStop;
-            }
-            const pos = getBusPosition(bus); bus.lat = pos[0]; bus.lng = pos[1];
-            if (bus.marker && map.hasLayer(bus.marker)) {
-                bus.marker.setLatLng([bus.lat, bus.lng]);
-                const el = bus.marker.getElement();
-                if (el) {
-                    const arrow = el.querySelector('.dir-arrow');
-                    if (arrow) {
-                        const angle = getBusAngle(bus);
-                        arrow.style.transform = `rotate(${angle}deg)`;
-                    }
-                }
+            if (etas.length > 0) {
+                hasBuses = true;
+                const uniqueEtas = [...new Set(etas.sort((a,b) => a-b))];
+                const dirName = dir === 1 ? route.directionNames.forward : route.directionNames.backward;
+                html += `<div class="popup-row" style="margin-bottom: 8px;"><span style="font-weight:500; color:#374151; margin-right: 8px;">${route.id} ${dirName}</span><span style="color: #0078ff; white-space: nowrap;">${uniqueEtas.slice(0, 3).join(', ')} мин</span></div>`;
             }
         });
-        requestAnimationFrame(animate);
-    }
+    });
+    if (!hasBuses) html += `<div style="font-size: 13px; color: #9ca3af; font-style: italic;">Нет автобусов на подходе</div>`;
+    return html;
+}
 
-    // ==========================================
-    // 6. НАВИГАЦИЯ
-    // ==========================================
-    function showView(viewId) {
-        document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
-        document.getElementById(`view-${viewId}`).classList.add('active');
-        if (viewId === 'docs') renderDocs();
-        if (viewId === 'wizard') resetWizard();
-        setTimeout(() => map.invalidateSize(), 200);
+function initMapApp() {
+    for (const rId in ROUTES) {
+        const r = ROUTES[rId];
+        if (r.remainingLayer && map.hasLayer(r.remainingLayer)) map.removeLayer(r.remainingLayer);
     }
+    buses.forEach(b => { if (b.marker && map.hasLayer(b.marker)) map.removeLayer(b.marker); });
+    if (clickMarker && map.hasLayer(clickMarker)) { map.removeLayer(clickMarker); clickMarker = null; }
+    const toRemove = [];
+    map.eachLayer((layer) => { if (layer instanceof L.Polyline || layer instanceof L.Marker || layer instanceof L.CircleMarker) toRemove.push(layer); });
+    toRemove.forEach(l => map.removeLayer(l));
+    buses = []; ROUTES = {}; uniqueStops = {};
 
-    function renderDocs() {
-        const list = document.getElementById('docs-list');
-        list.innerHTML = '';
-        CARRIERS_DATA.forEach(c => {
-            list.innerHTML += `
-                <div class="doc-item" onclick="toggleDocDetails(this)">
-                    <div><h3>${c.name}</h3><p>${c.routes}</p></div>
-                    <i class="fas fa-plus"></i>
-                </div>
-                <div class="doc-details">${c.details}</div>
-            `;
+    for (const routeId in ROUTES_DATA) {
+        const route = JSON.parse(JSON.stringify(ROUTES_DATA[routeId]));
+        ROUTES[routeId] = route;
+        initRoute(route);
+        route.remainingLayer = L.polyline(route.path, { color: route.color, weight: 5, opacity: 0.85 });
+        route.buses.forEach((cfg, i) => {
+            buses.push({ ...cfg, schedule: JSON.parse(JSON.stringify(cfg.schedule || { start: [], end: [] })), routeId: route.id, parkingIndex: i, progress: 0, direction: 1, pauseRemaining: 0, phase: 'parked', currentTerminal: 'start', lat: 0, lng: 0, marker: null });
         });
     }
+    for (const routeId in ROUTES) {
+        const route = ROUTES[routeId];
+        route.stopsWithS.forEach(stop => {
+            const key = stop.name;
+            if (!uniqueStops[key]) uniqueStops[key] = { name: stop.name, lat: stop.lat, lng: stop.lng, routes: [] };
+            uniqueStops[key].routes.push({ routeId, color: route.color, stop });
+        });
+    }
+    for (const key in uniqueStops) {
+        const uStop = uniqueStops[key];
+        const mainColor = uStop.routes[0].color || '#2563eb';
+        const marker = L.circleMarker([uStop.lat, uStop.lng], { radius: 6, color: mainColor, fillColor: '#fff', fillOpacity: 1, weight: 2, bubblingMouseEvents: false });
+        marker.bindPopup(() => generateUniqueStopPopupHTML(uStop));
+        uStop.marker = marker;
+    }
+    buses.forEach(bus => {
+        Object.assign(bus, getBusStateAt(bus, simTime));
+        const pos = getBusPosition(bus);
+        bus.lat = pos[0]; bus.lng = pos[1];
+        bus.marker = L.marker([bus.lat, bus.lng], { icon: makeBusIcon(bus), bubblingMouseEvents: false }).addTo(map);
+        bus.marker.bindPopup(() => generateBusPopupHTML(bus));
+    });
+    updateMapVisibility();
+    updateStatusBar();
+}
 
-    function toggleDocDetails(el) {
-        const details = el.nextElementSibling;
-        const icon = el.querySelector('i');
-        if (details.classList.contains('open')) {
-            details.classList.remove('open');
-            icon.classList.replace('fa-minus', 'fa-plus');
+function updateMapVisibility() {
+    const pill = document.getElementById('dataTimePill');
+    if (pill) pill.style.display = currentSelections.length > 0 ? 'block' : 'none';
+    for (const routeId in ROUTES) {
+        const route = ROUTES[routeId];
+        const selectedDirs = currentSelections.filter(s => s.routeId === routeId).map(s => s.direction);
+        const visible = selectedDirs.length > 0;
+        if (visible && !map.hasLayer(route.remainingLayer)) route.remainingLayer.addTo(map);
+        else if (!visible && map.hasLayer(route.remainingLayer)) map.removeLayer(route.remainingLayer);
+        buses.filter(b => b.routeId === routeId).forEach(bus => {
+            const showBus = visible && selectedDirs.includes(getBusDirection(bus));
+            if (showBus) { if (!map.hasLayer(bus.marker)) bus.marker.addTo(map); }
+            else { if (map.hasLayer(bus.marker)) map.removeLayer(bus.marker); }
+        });
+    }
+    for (const key in uniqueStops) {
+        const uStop = uniqueStops[key];
+        const visible = uStop.routes.some(r => currentSelections.some(s => s.routeId === r.routeId));
+        if (visible && !map.hasLayer(uStop.marker)) uStop.marker.addTo(map);
+        else if (!visible && map.hasLayer(uStop.marker)) map.removeLayer(uStop.marker);
+    }
+}
+
+function updateStatusBar() {
+    let count = 0;
+    for (const routeId in ROUTES) {
+        const sel = currentSelections.filter(s => s.routeId === routeId).map(s => s.direction);
+        if (!sel.length) continue;
+        count += buses.filter(b => b.routeId === routeId && sel.includes(getBusDirection(b)) && b.phase !== 'parked' && b.phase !== 'inDepot' && b.phase !== 'lunch').length;
+    }
+    let word = 'автобусов';
+    if (count % 10 === 1 && count % 100 !== 11) word = 'автобус';
+    else if (count % 10 >= 2 && count % 10 <= 4 && (count % 100 < 10 || count % 100 >= 20)) word = 'автобуса';
+    const textEl = document.getElementById('busCount');
+    if (textEl) textEl.textContent = `${count} ${word}`;
+    const timeEl = document.getElementById('statusTime');
+    if (timeEl) {
+        const moscow = new Date(moscowNow());
+        timeEl.textContent = `${String(moscow.getHours()).padStart(2,'0')}:${String(moscow.getMinutes()).padStart(2,'0')}`;
+    }
+}
+setInterval(updateStatusBar, 30000);
+
+let lastTime = performance.now();
+function animate(now) {
+    let dt_real = (now - lastTime) / 1000; lastTime = now;
+    if (dt_real > 1) dt_real = 1;
+    if (dt_real <= 0) { requestAnimationFrame(animate); return; }
+    simTime = (currentMode === 'real') ? moscowNow() : simTime + dt_real * CONFIG.DEMO_SPEED * 1000;
+    buses.forEach(bus => {
+        if (!ROUTES[bus.routeId]) return;
+        const state = getBusStateAt(bus, simTime);
+        if (state.phase !== bus.phase || state.departureTime !== bus.departureTime) {
+            Object.assign(bus, state);
+            if (bus.marker) bus.marker.setIcon(makeBusIcon(bus));
         } else {
-            details.classList.add('open');
-            icon.classList.replace('fa-plus', 'fa-minus');
+            bus.progress = state.progress;
+            bus.pauseRemaining = state.pauseRemaining;
+            bus.transitRemaining = state.transitRemaining;
+            bus.currentSpeed = state.currentSpeed;
+            bus.atStop = state.atStop;
         }
-    }
+        const pos = getBusPosition(bus); bus.lat = pos[0]; bus.lng = pos[1];
+        if (bus.marker && map.hasLayer(bus.marker)) {
+            bus.marker.setLatLng([bus.lat, bus.lng]);
+            const el = bus.marker.getElement();
+            if (el) {
+                const arrow = el.querySelector('.dir-arrow');
+                if (arrow) arrow.style.transform = `rotate(${getBusAngle(bus)}deg)`;
+            }
+        }
+    });
+    requestAnimationFrame(animate);
+}
 
-    function sendChatMessage(text = null) {
+function showView(viewId) {
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    document.getElementById(`view-${viewId}`).classList.add('active');
+    if (viewId === 'docs') renderDocs();
+    if (viewId === 'wizard') resetWizard();
+    setTimeout(() => map.invalidateSize(), 200);
+}
+function renderDocs() {
+    const list = document.getElementById('docs-list');
+    list.innerHTML = '';
+    CARRIERS_DATA.forEach(c => {
+        list.innerHTML += `<div class="doc-item" onclick="toggleDocDetails(this)"><div><h3>${c.name}</h3><p>${c.routes}</p></div><i class="fas fa-plus"></i></div><div class="doc-details">${c.details}</div>`;
+    });
+}
+function toggleDocDetails(el) {
+    const details = el.nextElementSibling, icon = el.querySelector('i');
+    if (details.classList.contains('open')) { details.classList.remove('open'); icon.classList.replace('fa-minus', 'fa-plus'); }
+    else { details.classList.add('open'); icon.classList.replace('fa-plus', 'fa-minus'); }
+}    function sendChatMessage(text = null) {
         const input = document.getElementById('chatInput');
         const msgText = text || input.value.trim();
         if (!msgText) return;
@@ -1442,7 +1144,6 @@
         msgs.innerHTML += `<div class="msg user">${msgText}</div>`;
         msgs.scrollTop = msgs.scrollHeight;
         document.getElementById('chatSuggestions').style.display = 'none';
-
         setTimeout(() => {
             let reply = "Я пока не знаю ответа на этот вопрос. Пожалуйста, уточните его или позвоните в диспетчерскую: 99-00-99.";
             const lower = msgText.toLowerCase();
@@ -1453,20 +1154,13 @@
             msgs.scrollTop = msgs.scrollHeight;
         }, 600);
     }
-
     function handleChatEnter(e) { if (e.key === 'Enter') sendChatMessage(); }
 
-    // ==========================================
-    // 7. ВИЗАРД
-    // ==========================================
     let wizardData = {};
     let currentWizardStep = 1;
-
     const WIZARD_FLOWS = { 'lost': { steps: [1, 2, 3, 5, 6, 7] }, 'complaint': { steps: [1, 2, 3, 4, 9, 5, 6, 7] }, 'thanks': { steps: [1, 2, 3, 5, 6, 7] } };
-
     function resetWizard() {
-        wizardData = {};
-        currentWizardStep = 1;
+        wizardData = {}; currentWizardStep = 1;
         document.querySelectorAll('.wizard-step').forEach(s => s.classList.remove('active'));
         document.getElementById('step-1').classList.add('active');
         document.getElementById('wizardProgress').style.width = '0%';
@@ -1477,56 +1171,40 @@
             if (!ROUTES_DATA[rId]) continue;
             rGroup.innerHTML += `<label class="radio-label"><input type="radio" name="wRoute" value="${rId}" onchange="wizardData.route=this.value"> ${rId} (${ROUTES_DATA[rId].directionNames.forward.split(' → ')[0]} - ${ROUTES_DATA[rId].directionNames.forward.split(' → ')[1] || ''})</label>`;
         }
-        document.getElementById('wizardInput4').value = '';
-        document.getElementById('wizardInput9').value = '';
-        document.getElementById('wizardInput5').value = '';
+        document.getElementById('wizardInput4').value = ''; document.getElementById('wizardInput9').value = ''; document.getElementById('wizardInput5').value = '';
     }
-
     function nextWizardStep() {
-        let nextStepIndex = 0;
         let currentFlow = ['1', '2'];
         if (wizardData.type) currentFlow = WIZARD_FLOWS[wizardData.type].steps.map(String);
-
         if (currentWizardStep === 2 && !wizardData.type) { alert('Выберите тип запроса'); return; }
         if (currentWizardStep === 3 && !wizardData.route) { alert('Выберите маршрут'); return; }
-
         let idx = currentFlow.indexOf(String(currentWizardStep));
         if (idx === -1) idx = 0;
-
-        if (idx < currentFlow.length - 1) nextStepIndex = currentFlow[idx + 1];
-        else nextStepIndex = '7';
-
+        let nextStepIndex = idx < currentFlow.length - 1 ? currentFlow[idx + 1] : '7';
         if (nextStepIndex === '4') document.getElementById('wizardInput4').value = wizardData.field4 || '';
         if (nextStepIndex === '9') document.getElementById('wizardInput9').value = wizardData.datetime || '';
-
         if (nextStepIndex === '5') {
             const aiTextEl = document.getElementById('aiTextStep5');
             if (wizardData.type === 'complaint') {
-                document.getElementById('step5Title').textContent = 'Жалоба';
-                document.getElementById('step5Desc').textContent = 'Опишите суть жалобы';
+                document.getElementById('step5Title').textContent = 'Жалоба'; document.getElementById('step5Desc').textContent = 'Опишите суть жалобы';
                 document.getElementById('wizardInput5').placeholder = 'Ваше сообщение...';
                 aiTextEl.innerHTML = '<b>Отдел качества</b><span style="color:#6b7280; font-size:12px;">ИИ-ассистент</span><br><br>Расскажите нам, пожалуйста, что произошло.';
             } else if (wizardData.type === 'thanks') {
-                document.getElementById('step5Title').textContent = 'Благодарность';
-                document.getElementById('step5Desc').textContent = 'Здесь вы можете выразить свою благодарность';
+                document.getElementById('step5Title').textContent = 'Благодарность'; document.getElementById('step5Desc').textContent = 'Здесь вы можете выразить свою благодарность';
                 document.getElementById('wizardInput5').placeholder = 'Ваше сообщение...';
                 aiTextEl.innerHTML = '<b>Отдел качества</b><span style="color:#6b7280; font-size:12px;">ИИ-ассистент</span><br><br>Для нас это большая честь';
             } else if (wizardData.type === 'lost') {
-                document.getElementById('step5Title').textContent = 'Описание вещи';
-                document.getElementById('step5Desc').textContent = 'Опишите характеристики утери';
+                document.getElementById('step5Title').textContent = 'Описание вещи'; document.getElementById('step5Desc').textContent = 'Опишите характеристики утери';
                 document.getElementById('wizardInput5').placeholder = 'Например: черный рюкзак...';
                 aiTextEl.innerHTML = '<b>Отдел качества</b><span style="color:#6b7280; font-size:12px;">ИИ-ассистент</span><br><br>Расскажите нам, пожалуйста, что произошло.';
             }
             document.getElementById('wizardInput5').value = wizardData.field5 || '';
         }
-
         document.querySelectorAll('.wizard-step').forEach(s => s.classList.remove('active'));
         document.getElementById(`step-${nextStepIndex}`).classList.add('active');
-        const progress = (idx + 1) / (currentFlow.length + 1) * 100;
-        document.getElementById('wizardProgress').style.width = `${progress}%`;
+        document.getElementById('wizardProgress').style.width = `${(idx + 1) / (currentFlow.length + 1) * 100}%`;
         currentWizardStep = parseInt(nextStepIndex);
     }
-
     function prevWizardStep() {
         let currentFlow = ['1', '2'];
         if (wizardData.type) currentFlow = WIZARD_FLOWS[wizardData.type].steps.map(String);
@@ -1535,8 +1213,7 @@
             let prevStep = currentFlow[idx - 1];
             document.querySelectorAll('.wizard-step').forEach(s => s.classList.remove('active'));
             document.getElementById(`step-${prevStep}`).classList.add('active');
-            const progress = (idx) / (currentFlow.length + 1) * 100;
-            document.getElementById('wizardProgress').style.width = `${progress}%`;
+            document.getElementById('wizardProgress').style.width = `${idx / (currentFlow.length + 1) * 100}%`;
             currentWizardStep = parseInt(prevStep);
         } else {
             document.querySelectorAll('.wizard-step').forEach(s => s.classList.remove('active'));
@@ -1545,40 +1222,25 @@
             currentWizardStep = 1;
         }
     }
-
     function submitWizard() {
         if (!wizardData.name || !wizardData.phone) { alert('Заполните имя и телефон'); return; }
         wizardData.dateCreated = new Date().toISOString();
         TICKETS_DATA.push(JSON.parse(JSON.stringify(wizardData)));
         localStorage.setItem('tickets_data', JSON.stringify(TICKETS_DATA));
-
         if (wizardData.type === 'complaint') document.getElementById('successText').textContent = "Ваше обращение успешно отправлено. Спасибо, что сообщили нам о проблеме.";
         else if (wizardData.type === 'thanks') document.getElementById('successText').textContent = "Ваше обращение успешно отправлено. Спасибо за вашу благодарность!";
         else document.getElementById('successText').textContent = "Ваше обращение успешно отправлено. Мы постараемся найти вашу вещь и свяжемся с вами.";
-
         document.querySelectorAll('.wizard-step').forEach(s => s.classList.remove('active'));
         document.getElementById('step-8').classList.add('active');
         document.getElementById('wizardProgress').style.width = '100%';
     }
 
-    // ==========================================
-    // 8. МАРШРУТЫ (Bottom Sheet)
-    // ==========================================
     let draftSelections = [];
     function toggleRoutePicker() {
-        const sheet = document.getElementById('routeSheet');
-        const overlay = document.getElementById('sheetOverlay');
-        if (sheet.classList.contains('open')) {
-            sheet.classList.remove('open');
-            overlay.classList.remove('open');
-        } else {
-            draftSelections = [...currentSelections];
-            renderRouteSheet();
-            sheet.classList.add('open');
-            overlay.classList.add('open');
-        }
+        const sheet = document.getElementById('routeSheet'), overlay = document.getElementById('sheetOverlay');
+        if (sheet.classList.contains('open')) { sheet.classList.remove('open'); overlay.classList.remove('open'); }
+        else { draftSelections = [...currentSelections]; renderRouteSheet(); sheet.classList.add('open'); overlay.classList.add('open'); }
     }
-
     function renderRouteSheet() {
         const el = document.getElementById('routeSheetContent');
         el.innerHTML = '';
@@ -1588,39 +1250,24 @@
             for (const dir of [1, -1]) {
                 const selected = draftSelections.some(s => s.routeId === rId && s.direction === dir);
                 const dirName = dir === 1 ? r.directionNames.forward : r.directionNames.backward;
-                el.innerHTML += `
-                    <div class="route-option" onclick="toggleRouteSelection('${rId}', ${dir})">
-                        <input type="checkbox" class="route-checkbox" ${selected ? 'checked' : ''} onclick="event.stopPropagation(); toggleRouteSelection('${rId}', ${dir});">
-                        <div class="route-info"><div class="route-name">${rId} (${dirName})</div></div>
-                    </div>`;
+                el.innerHTML += `<div class="route-option" onclick="toggleRouteSelection('${rId}', ${dir})"><input type="checkbox" class="route-checkbox" ${selected ? 'checked' : ''} onclick="event.stopPropagation(); toggleRouteSelection('${rId}', ${dir});"><div class="route-info"><div class="route-name">${rId} (${dirName})</div></div></div>`;
             }
         }
         document.getElementById('applyRouteBtn').disabled = draftSelections.length === 0;
     }
-
     function toggleRouteSelection(rId, dir) {
         const idx = draftSelections.findIndex(s => s.routeId === rId && s.direction === dir);
-        if (idx >= 0) draftSelections.splice(idx, 1);
-        else draftSelections.push({ routeId: rId, direction: dir });
+        if (idx >= 0) draftSelections.splice(idx, 1); else draftSelections.push({ routeId: rId, direction: dir });
         renderRouteSheet();
     }
-
-    function clearAllRoutes() {
-        draftSelections = [];
-        renderRouteSheet();
-    }
-
+    function clearAllRoutes() { draftSelections = []; renderRouteSheet(); }
     function applyRoutes() {
         currentSelections = [...draftSelections];
         toggleRoutePicker();
         document.getElementById('tabRoutes').classList.toggle('active', currentSelections.length > 0);
-        updateMapVisibility();
-        updateStatusBar();
+        updateMapVisibility(); updateStatusBar();
     }
 
-    // ==========================================
-    // 9. ПРОБКИ
-    // ==========================================
     const trafficLayer = L.layerGroup();
     let isTrafficOn = false;
     let trafficToggleToken = 0;
@@ -1630,7 +1277,6 @@
     function ensureYellowRoadsScanned() {
         if (yellowRoadSegments !== null) return Promise.resolve(yellowRoadSegments);
         if (yellowScanPromise) return yellowScanPromise;
-
         yellowScanPromise = new Promise((resolve) => {
             const img = new Image();
             img.crossOrigin = 'anonymous';
@@ -1638,96 +1284,61 @@
                 try {
                     const maxDim = 600;
                     const scale = Math.min(maxDim / img.width, maxDim / img.height, 1);
-                    const w = Math.max(1, Math.round(img.width * scale));
-                    const h = Math.max(1, Math.round(img.height * scale));
+                    const w = Math.max(1, Math.round(img.width * scale)), h = Math.max(1, Math.round(img.height * scale));
                     const canvas = document.createElement('canvas');
                     canvas.width = w; canvas.height = h;
                     const ctx = canvas.getContext('2d');
                     ctx.drawImage(img, 0, 0, w, h);
                     const data = ctx.getImageData(0, 0, w, h).data;
                     const pixels = [];
-
-                    for (let y = 0; y < h; y++) {
-                        for (let x = 0; x < w; x++) {
-                            const i = (y * w + x) * 4;
-                            const r = data[i], g = data[i+1], b = data[i+2], a = data[i+3];
-                            if (a < 100) continue;
-                            const rg = (r + g) / 2;
-                            if (rg > 140 && (rg - b) > 50 && Math.abs(r - g) < 80) {
-                                const lng = (x / (w - 1)) * 1000;
-                                const lat = 1000 - (y / (h - 1)) * 1000;
-                                pixels.push([lat, lng]);
-                            }
+                    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+                        const i = (y * w + x) * 4;
+                        const r = data[i], g = data[i+1], b = data[i+2], a = data[i+3];
+                        if (a < 100) continue;
+                        const rg = (r + g) / 2;
+                        if (rg > 140 && (rg - b) > 50 && Math.abs(r - g) < 80) {
+                            pixels.push([1000 - (y / (h - 1)) * 1000, (x / (w - 1)) * 1000]);
                         }
                     }
                     yellowRoadSegments = buildYellowRoadSegments(pixels);
                     resolve(yellowRoadSegments);
-                } catch (e) {
-                    yellowRoadSegments = [];
-                    resolve([]);
-                }
+                } catch (e) { yellowRoadSegments = []; resolve([]); }
             };
             img.onerror = () => { yellowRoadSegments = []; resolve([]); };
             img.src = 'map.png';
         });
         return yellowScanPromise;
     }
-
     function buildYellowRoadSegments(pixels) {
         if (pixels.length === 0) return [];
-        const cellSize = 12;
-        const maxDist = 10;
+        const cellSize = 12, maxDist = 10;
         const grid = {};
-        pixels.forEach((p, i) => {
-            const key = `${Math.floor(p[1]/cellSize)}_${Math.floor(p[0]/cellSize)}`;
-            if (!grid[key]) grid[key] = [];
-            grid[key].push(i);
-        });
-
-        const segments = [];
-        const used = new Set();
+        pixels.forEach((p, i) => { const key = `${Math.floor(p[1]/cellSize)}_${Math.floor(p[0]/cellSize)}`; if (!grid[key]) grid[key] = []; grid[key].push(i); });
+        const segments = [], used = new Set();
         const indices = [...Array(pixels.length).keys()];
-        for (let i = indices.length - 1; i > 0; i--) {
-            const j = Math.floor(Math.random() * (i + 1));
-            [indices[i], indices[j]] = [indices[j], indices[i]];
-        }
-
+        for (let i = indices.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [indices[i], indices[j]] = [indices[j], indices[i]]; }
         for (const i of indices) {
             if (used.has(i)) continue;
             used.add(i);
-            const p = pixels[i];
-            const bx = Math.floor(p[1]/cellSize);
-            const by = Math.floor(p[0]/cellSize);
+            const p = pixels[i], bx = Math.floor(p[1]/cellSize), by = Math.floor(p[0]/cellSize);
             let best = -1, bestDist = Infinity;
-            for (let dx = -1; dx <= 1; dx++) {
-                for (let dy = -1; dy <= 1; dy++) {
-                    const candidates = grid[`${bx+dx}_${by+dy}`] || [];
-                    for (const j of candidates) {
-                        if (used.has(j) || j === i) continue;
-                        const q = pixels[j];
-                        const d = Math.hypot(q[0]-p[0], q[1]-p[1]);
-                        if (d < bestDist && d < maxDist) { bestDist = d; best = j; }
-                    }
+            for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) {
+                const candidates = grid[`${bx+dx}_${by+dy}`] || [];
+                for (const j of candidates) {
+                    if (used.has(j) || j === i) continue;
+                    const q = pixels[j], d = Math.hypot(q[0]-p[0], q[1]-p[1]);
+                    if (d < bestDist && d < maxDist) { bestDist = d; best = j; }
                 }
             }
             if (best >= 0) { used.add(best); segments.push([p, pixels[best]]); }
         }
-
         if (segments.length > 1200) {
-            for (let i = segments.length - 1; i > 0; i--) {
-                const j = Math.floor(Math.random() * (i + 1));
-                [segments[i], segments[j]] = [segments[j], segments[i]];
-            }
+            for (let i = segments.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [segments[i], segments[j]] = [segments[j], segments[i]]; }
             segments.length = 1200;
         }
         return segments;
     }
-
-    function randomTrafficColor() {
-        const r = Math.random();
-        return r > 0.7 ? '#ef4444' : (r > 0.4 ? '#f59e0b' : '#10b981');
-    }
-
+    function randomTrafficColor() { const r = Math.random(); return r > 0.7 ? '#ef4444' : (r > 0.4 ? '#f59e0b' : '#10b981'); }
     function drawRouteTraffic() {
         for (const rId in ROUTES_DATA) {
             const path = ROUTES_DATA[rId].path;
@@ -1736,28 +1347,21 @@
             }
         }
     }
-
     function drawYellowRoadTraffic(segments) {
-        segments.forEach(seg => {
-            L.polyline(seg, { color: randomTrafficColor(), weight: 5, opacity: 0.55 }).addTo(trafficLayer);
-        });
+        segments.forEach(seg => L.polyline(seg, { color: randomTrafficColor(), weight: 5, opacity: 0.55 }).addTo(trafficLayer));
     }
-
     async function toggleTraffic() {
         isTrafficOn = !isTrafficOn;
         const token = ++trafficToggleToken;
         const btn = document.getElementById('tabTraffic');
-
         if (isTrafficOn) {
             btn.classList.add('active');
             trafficLayer.clearLayers();
             drawRouteTraffic();
             trafficLayer.addTo(map);
-
             if (yellowRoadSegments === null) btn.textContent = 'Пробки…';
             const segments = await ensureYellowRoadsScanned();
             btn.textContent = 'Пробки';
-
             if (token !== trafficToggleToken || !isTrafficOn) return;
             if (segments.length > 0) drawYellowRoadTraffic(segments);
         } else {
@@ -1767,9 +1371,6 @@
         }
     }
 
-    // ==========================================
-    // 10. РОУТИНГ (ДОЕХАТЬ)
-    // ==========================================
     function toggleRoutingMode() {
         isRoutingMode = !isRoutingMode;
         const btn = document.getElementById('tabGo');
@@ -1788,20 +1389,6 @@
         }
     }
 
-    map.on('click', (e) => {
-        if (!isRoutingMode) return;
-        const latlng = e.latlng;
-        if (!routePointA) {
-            routePointA = [latlng.lat, latlng.lng];
-            routeMarkers.push(L.marker(routePointA, { icon: L.divIcon({ className: 'route-marker-icon', html: 'A', iconSize: [30, 30], iconAnchor: [15, 15] }) }).addTo(map));
-            alert('Точка А выбрана. Теперь кликните на карту, чтобы выбрать точку Б (Куда)');
-        } else if (!routePointB) {
-            routePointB = [latlng.lat, latlng.lng];
-            routeMarkers.push(L.marker(routePointB, { icon: L.divIcon({ className: 'route-marker-icon', html: 'Б', iconSize: [30, 30], iconAnchor: [15, 15] }) }).addTo(map));
-            calculateRealRoute();
-        }
-    });
-
     function calculateRealRoute() {
         const graph = {};
         for (const rId in ROUTES) {
@@ -1811,7 +1398,6 @@
                 graph[stopId] = { edges: [], lat: stop.lat, lng: stop.lng, name: stop.name, routeId: rId, idx, color: route.color };
             });
         }
-
         for (const rId in ROUTES) {
             const route = ROUTES[rId];
             for (let i = 0; i < route.stopsWithS.length - 1; i++) {
@@ -1822,24 +1408,19 @@
                 graph[id2].edges.push({ to: id1, time: timeSec, type: 'bus' });
             }
         }
-
         const allNodes = Object.values(graph);
-        for (let i = 0; i < allNodes.length; i++) {
-            for (let j = i + 1; j < allNodes.length; j++) {
-                const n1 = allNodes[i], n2 = allNodes[j];
-                if (n1.routeId !== n2.routeId) {
-                    const dist = Math.hypot(n1.lat - n2.lat, n1.lng - n2.lng);
-                    if (dist < 25) {
-                        const walkTime = (dist / 5) * 60;
-                        graph[`${n1.routeId}_${n1.idx}`].edges.push({ to: `${n2.routeId}_${n2.idx}`, time: walkTime, type: 'walk' });
-                        graph[`${n2.routeId}_${n2.idx}`].edges.push({ to: `${n1.routeId}_${n1.idx}`, time: walkTime, type: 'walk' });
-                    }
+        for (let i = 0; i < allNodes.length; i++) for (let j = i + 1; j < allNodes.length; j++) {
+            const n1 = allNodes[i], n2 = allNodes[j];
+            if (n1.routeId !== n2.routeId) {
+                const dist = Math.hypot(n1.lat - n2.lat, n1.lng - n2.lng);
+                if (dist < 25) {
+                    const walkTime = (dist / 5) * 60;
+                    graph[`${n1.routeId}_${n1.idx}`].edges.push({ to: `${n2.routeId}_${n2.idx}`, time: walkTime, type: 'walk' });
+                    graph[`${n2.routeId}_${n2.idx}`].edges.push({ to: `${n1.routeId}_${n1.idx}`, time: walkTime, type: 'walk' });
                 }
             }
         }
-
-        let startNode = null, endNode = null;
-        let minDA = Infinity, minDB = Infinity;
+        let startNode = null, endNode = null, minDA = Infinity, minDB = Infinity;
         for (const id in graph) {
             const node = graph[id];
             const distA = Math.hypot(node.lat - routePointA[0], node.lng - routePointA[1]);
@@ -1847,64 +1428,45 @@
             const distB = Math.hypot(node.lat - routePointB[0], node.lng - routePointB[1]);
             if (distB < minDB) { minDB = distB; endNode = id; }
         }
-
-        const distances = {}; const previous = {}; const queue = new Set();
+        const distances = {}, previous = {}, queue = new Set();
         for (const id in graph) { distances[id] = Infinity; previous[id] = null; queue.add(id); }
         distances[startNode] = 0;
-
         while (queue.size > 0) {
             let current = null, minDist = Infinity;
-            for (const id of queue) { if (distances[id] < minDist) { minDist = distances[id]; current = id; } }
+            for (const id of queue) if (distances[id] < minDist) { minDist = distances[id]; current = id; }
             if (current === null || current === endNode) break;
             queue.delete(current);
             for (const edge of graph[current].edges) {
                 if (!queue.has(edge.to)) continue;
                 const alt = distances[current] + edge.time;
-                if (alt < distances[edge.to]) {
-                    distances[edge.to] = alt;
-                    previous[edge.to] = { from: current, time: edge.time, type: edge.type };
-                }
+                if (alt < distances[edge.to]) { distances[edge.to] = alt; previous[edge.to] = { from: current, time: edge.time, type: edge.type }; }
             }
         }
-
         const path = [];
         let curr = endNode;
-        while (curr !== null) {
-            path.unshift(curr);
-            if (previous[curr]) curr = previous[curr].from;
-            else curr = null;
-        }
-
+        while (curr !== null) { path.unshift(curr); if (previous[curr]) curr = previous[curr].from; else curr = null; }
         if (path.length === 0 || distances[endNode] === Infinity) {
-            document.getElementById('rpDetailsContent').innerHTML = '<p>Маршрут не найден. Попробуйте выбрать другие точки.</p>';
+            document.getElementById('rpDetailsContent').innerHTML = '<p>Маршрут не найден.</p>';
             document.getElementById('routeResultPanel').classList.add('open');
             return;
         }
-
         if (routePolyline) map.removeLayer(routePolyline);
         const polylineCoords = path.map(id => [graph[id].lat, graph[id].lng]);
-        polylineCoords.unshift(routePointA);
-        polylineCoords.push(routePointB);
+        polylineCoords.unshift(routePointA); polylineCoords.push(routePointB);
         routePolyline = L.polyline(polylineCoords, { color: '#0078ff', weight: 6, dashArray: '10, 10' }).addTo(map);
-
         const walkMinA = Math.max(1, Math.round(minDA * 0.5));
         const walkMinB = Math.max(1, Math.round(minDB * 0.5));
-
         let stepsHtml = '';
         let transfersCount = 0;
-        let currentRouteId = null;
-
         stepsHtml += `<div class="rp-step"><div class="rp-step-icon"><i class="fas fa-walking"></i></div><div class="rp-step-content">пешком <b>${walkMinA} мин</b> до остановки <b>${graph[startNode].name}</b></div></div>`;
-
         let currentSegment = null;
         for (let i = 0; i < path.length - 1; i++) {
-            const nodeA = graph[path[i]];
-            const nodeB = graph[path[i+1]];
+            const nodeA = graph[path[i]], nodeB = graph[path[i+1]];
             const edgeInfo = previous[path[i+1]];
             if (nodeA.routeId !== nodeB.routeId || edgeInfo.type === 'walk') {
                 if (currentSegment && currentSegment.routeId) {
-                    stepsHtml += `<div class="rp-step"><div class="rp-step-icon bus" style="background: ${currentSegment.color};">${currentSegment.routeId}</div><div class="rp-step-content">на автобусе <b>до ост. ${currentSegment.endName}</b>, <b>${currentSegment.time} мин</b></div></div>`;
-                    currentRouteId = null;
+                    stepsHtml += `<div class="rp-step"><div class="rp-step-icon bus" style="background: ${currentSegment.color};">${currentSegment.routeId}</div><div class="rp-step-content">на автобусе <b>до ост. ${currentSegment.endName}</b>, <b>${Math.round(currentSegment.time)} мин</b></div></div>`;
+                    currentSegment = null;
                 }
                 if (nodeA.routeId !== nodeB.routeId) {
                     transfersCount++;
@@ -1917,23 +1479,17 @@
                 currentSegment.endName = nodeB.name;
             }
         }
-
         if (currentSegment && currentSegment.routeId) {
             stepsHtml += `<div class="rp-step"><div class="rp-step-icon bus" style="background: ${currentSegment.color};">${currentSegment.routeId}</div><div class="rp-step-content">на автобусе <b>до ост. ${currentSegment.endName}</b>, <b>${Math.round(currentSegment.time)} мин</b></div></div>`;
         }
-
         stepsHtml += `<div class="rp-step"><div class="rp-step-icon"><i class="fas fa-walking"></i></div><div class="rp-step-content">пешком <b>${walkMinB} мин</b> до точки Б</div></div>`;
-
         const totalTime = Math.round(distances[endNode] / 60) + walkMinA + walkMinB + 5;
         let subtitle = transfersCount === 0 ? "наши автобусы, без пересадок" : `наши автобусы, с ${transfersCount} пересадкой`;
         if (transfersCount > 1) subtitle = `наши автобусы, с ${transfersCount} пересадками`;
-
         document.getElementById('rpTotalTime').textContent = `${totalTime} мин`;
         document.getElementById('rpSubtitle').textContent = subtitle;
         document.getElementById('rpTransfersCount').textContent = transfersCount === 0 ? "без пересадок" : (transfersCount === 1 ? "1 пересадка" : `${transfersCount} пересадки`);
-
-        stepsHtml += `<div class="rp-warning"><i class="fas fa-info-circle"></i> Автобуса на маршруте пока не видно, ожидание оценочное</div>`;
-
+        stepsHtml += `<div class="rp-warning"><i class="fas fa-info-circle"></i> Ожидание автобуса оценено приблизительно</div>`;
         document.getElementById('rpDetailsContent').innerHTML = stepsHtml;
         document.getElementById('routeResultPanel').classList.add('open');
     }
@@ -1948,9 +1504,6 @@
         routePointA = null; routePointB = null;
     }
 
-    // ==========================================
-    // 11. АДМИНКА (полный CRUD)
-    // ==========================================
     const ADMIN_EMAIL = 'yaseverskiy@gmail.com';
     const ADMIN_PASSWORD = 'Severskiy20!+';
     let isAdminLoggedIn = false;
@@ -1960,47 +1513,20 @@
         toast.style.cssText = `position:fixed; top:20px; left:50%; transform:translateX(-50%); background:${type === 'error' ? '#ef4444' : '#10b981'}; color:white; padding:12px 24px; border-radius:8px; font-weight:600; z-index:9999; box-shadow:0 4px 20px rgba(0,0,0,0.2);`;
         toast.textContent = msg;
         document.body.appendChild(toast);
-        setTimeout(() => {
-            toast.style.transition = 'opacity 0.3s';
-            toast.style.opacity = '0';
-            setTimeout(() => toast.remove(), 300);
-        }, 2200);
+        setTimeout(() => { toast.style.transition = 'opacity 0.3s'; toast.style.opacity = '0'; setTimeout(() => toast.remove(), 300); }, 2200);
     }
 
     function reinitApp() {
-        if (isTrafficOn) {
-            isTrafficOn = false;
-            document.getElementById('tabTraffic').classList.remove('active');
-            document.getElementById('tabTraffic').textContent = 'Пробки';
-            map.removeLayer(trafficLayer);
-        }
-        if (isRoutingMode) {
-            isRoutingMode = false;
-            document.getElementById('tabGo').classList.remove('active');
-        }
+        if (isTrafficOn) { isTrafficOn = false; document.getElementById('tabTraffic').classList.remove('active'); document.getElementById('tabTraffic').textContent = 'Пробки'; map.removeLayer(trafficLayer); }
+        if (isRoutingMode) { isRoutingMode = false; document.getElementById('tabGo').classList.remove('active'); }
         document.getElementById('routeResultPanel').classList.remove('open');
         routeMarkers.forEach(m => map.removeLayer(m));
         routeMarkers = [];
         if (routePolyline) { map.removeLayer(routePolyline); routePolyline = null; }
         routePointA = null; routePointB = null;
-
-        for (const rId in ROUTES_DATA) {
-            if (!ROUTES_DATA[rId].loadRanges) {
-                ROUTES_DATA[rId].loadRanges = { morning_early:[30,50], morning_peak:[70,90], day:[40,60], evening_peak:[70,90], evening:[30,50], night:[10,30] };
-            }
-            ROUTES_DATA[rId].buses.forEach(bus => {
-                if (bus.busClass === undefined) bus.busClass = 'малый';
-                if (bus.accessible === undefined) bus.accessible = false;
-            });
-        }
-
         syncRouteOrder();
-
         currentSelections = currentSelections.filter(s => ROUTES_DATA[s.routeId]);
-        if (typeof draftSelections !== 'undefined') {
-            draftSelections = draftSelections.filter(s => ROUTES_DATA[s.routeId]);
-        }
-
+        if (typeof draftSelections !== 'undefined') draftSelections = draftSelections.filter(s => ROUTES_DATA[s.routeId]);
         initMapApp();
         document.getElementById('tabRoutes').classList.toggle('active', currentSelections.length > 0);
     }
@@ -2009,17 +1535,11 @@
         e.stopPropagation();
         if (isAdminLoggedIn) {
             document.getElementById('adminModal').classList.add('open');
-            populateAdminSelects();
-            loadRouteToForm();
-            loadBusToForm();
-            renderCarriersAdmin();
-            renderTicketsAdmin();
-            renderRouteOrderAdmin();
+            populateAdminSelects(); loadRouteToForm(); loadBusToForm(); renderCarriersAdmin(); renderTicketsAdmin(); renderRouteOrderAdmin();
         } else {
             document.getElementById('loginModal').style.display = 'flex';
         }
     }
-
     function loginAdmin() {
         const email = document.getElementById('authEmail').value.trim();
         const pass = document.getElementById('authPassword').value;
@@ -2027,17 +1547,11 @@
             isAdminLoggedIn = true;
             document.getElementById('loginModal').style.display = 'none';
             document.getElementById('adminModal').classList.add('open');
-            populateAdminSelects();
-            loadRouteToForm();
-            loadBusToForm();
-            renderCarriersAdmin();
-            renderTicketsAdmin();
-            renderRouteOrderAdmin();
+            populateAdminSelects(); loadRouteToForm(); loadBusToForm(); renderCarriersAdmin(); renderTicketsAdmin(); renderRouteOrderAdmin();
         } else {
             document.getElementById('authError').style.display = 'block';
         }
     }
-
     function switchAdminTab(tabId, btn) {
         document.querySelectorAll('.admin-tab').forEach(t => t.classList.remove('active'));
         document.querySelectorAll('.admin-tab-content').forEach(c => c.classList.remove('active'));
@@ -2049,6 +1563,64 @@
         if (tabId === 'tickets') renderTicketsAdmin();
     }
 
+    // --- ФУНКЦИЯ СКАЧИВАНИЯ ВСЕГО КОДА ---
+    async function downloadFullCode() {
+        try {
+            showAdminToast('Подготовка файла...', 'success');
+            
+            // Загружаем текущий исходный код страницы
+            const response = await fetch(window.location.href);
+            let htmlContent = await response.text();
+
+            // Готовим новые строки с данными
+            const newRoutesStr = JSON.stringify(ROUTES_DATA, null, 4);
+            const newCarriersStr = JSON.stringify(CARRIERS_DATA, null, 4);
+
+            // Заменяем блок маршрутов
+            const rStart = htmlContent.indexOf('/* START_ROUTES_DATA */');
+            const rEnd = htmlContent.indexOf('/* END_ROUTES_DATA */');
+            if (rStart !== -1 && rEnd !== -1) {
+                htmlContent = htmlContent.substring(0, rStart + 23) + 
+                              '\n    const DEFAULT_ROUTES_DATA = ' + newRoutesStr + ';\n    ' + 
+                              htmlContent.substring(rEnd);
+            }
+
+            // Заменяем блок перевозчиков
+            const cStart = htmlContent.indexOf('/* START_CARRIERS_DATA */');
+            const cEnd = htmlContent.indexOf('/* END_CARRIERS_DATA */');
+            if (cStart !== -1 && cEnd !== -1) {
+                htmlContent = htmlContent.substring(0, cStart + 25) + 
+                              '\n    const DEFAULT_CARRIERS = ' + newCarriersStr + ';\n    ' + 
+                              htmlContent.substring(cEnd);
+            }
+
+            // Автоматически увеличиваем версию данных
+            const vRegex = /const DATA_VERSION = (\d+);/;
+            const vMatch = htmlContent.match(vRegex);
+            let newVersion = 1;
+            if (vMatch) {
+                newVersion = parseInt(vMatch[1]) + 1;
+                htmlContent = htmlContent.replace(vRegex, `const DATA_VERSION = ${newVersion};`);
+            }
+
+            // Скачиваем
+            const blob = new Blob([htmlContent], { type: 'text/html' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'index.html';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+
+            showAdminToast('Файл index.html скачан!');
+        } catch (e) {
+            showAdminToast('Ошибка: ' + e.message, 'error');
+        }
+    }
+    // -------------------------------------
+
     function populateAdminSelects() {
         const routeIds = ROUTE_ORDER.filter(id => ROUTES_DATA[id]);
         const rSelect = document.getElementById('adminRouteSelect');
@@ -2056,7 +1628,6 @@
         rSelect.innerHTML = routeIds.length === 0 ? '<option value="">— Нет маршрутов —</option>' : '';
         routeIds.forEach(id => rSelect.innerHTML += `<option value="${id}">Маршрут ${id}</option>`);
         if (routeIds.includes(prev)) rSelect.value = prev;
-
         const busRouteSelect = document.getElementById('adminBusRouteSelect');
         if (busRouteSelect) {
             const prevB = busRouteSelect.value;
@@ -2066,7 +1637,6 @@
             populateBusSelectForRoute();
         }
     }
-
     function populateBusSelectForRoute() {
         const rId = document.getElementById('adminBusRouteSelect').value;
         const bSelect = document.getElementById('adminBusSelect');
@@ -2076,55 +1646,36 @@
         if (list.length === 0) { bSelect.innerHTML = '<option value="">— Нет автобусов —</option>'; return; }
         list.forEach(b => bSelect.innerHTML += `<option value="${rId}|${b.id}">${b.name}</option>`);
     }
-
-    // --- Порядок маршрутов в админке ---
     function renderRouteOrderAdmin() {
         const el = document.getElementById('routeOrderList');
         if (!el) return;
         el.innerHTML = '';
-        if (ROUTE_ORDER.length === 0) {
-            el.innerHTML = '<p style="color:#9ca3af; font-size:13px; padding: 4px 0;">Нет маршрутов</p>';
-            return;
-        }
+        if (ROUTE_ORDER.length === 0) { el.innerHTML = '<p style="color:#9ca3af; font-size:13px; padding: 4px 0;">Нет маршрутов</p>'; return; }
         ROUTE_ORDER.forEach((id, idx) => {
             const r = ROUTES_DATA[id];
             if (!r) return;
-            el.innerHTML += `
-                <div class="route-order-row">
-                    <span class="route-order-color" style="background: ${r.color || '#2563eb'};"></span>
-                    <span class="route-order-name">${id}</span>
-                    <button class="btn-move" title="Выше" onclick="moveRouteInOrder(${idx}, -1)" ${idx === 0 ? 'disabled' : ''}>↑</button>
-                    <button class="btn-move" title="Ниже" onclick="moveRouteInOrder(${idx}, 1)" ${idx === ROUTE_ORDER.length - 1 ? 'disabled' : ''}>↓</button>
-                </div>
-            `;
+            el.innerHTML += `<div class="route-order-row"><span class="route-order-color" style="background: ${r.color || '#2563eb'};"></span><span class="route-order-name">${id}</span><button class="btn-move" onclick="moveRouteInOrder(${idx}, -1)" ${idx === 0 ? 'disabled' : ''}>↑</button><button class="btn-move" onclick="moveRouteInOrder(${idx}, 1)" ${idx === ROUTE_ORDER.length - 1 ? 'disabled' : ''}>↓</button></div>`;
         });
     }
-
     function moveRouteInOrder(idx, dir) {
         const newIdx = idx + dir;
         if (newIdx < 0 || newIdx >= ROUTE_ORDER.length) return;
         [ROUTE_ORDER[idx], ROUTE_ORDER[newIdx]] = [ROUTE_ORDER[newIdx], ROUTE_ORDER[idx]];
-        saveRouteOrder();
-        renderRouteOrderAdmin();
+        saveRouteOrder(); renderRouteOrderAdmin();
         const adminSel = document.getElementById('adminRouteSelect');
         const cur = adminSel.value;
         populateAdminSelects();
         if (ROUTE_ORDER.includes(cur)) adminSel.value = cur;
     }
-
     function clearRouteForm() {
-        ['editRouteId','editRouteColor','editRouteDirFwd','editRouteDirBwd','editRouteOneWaySec',
-         'editRouteSpeed1','editRouteSpeed2','editRouteZoneSplit','editRoutePath','editRouteStops','editRouteParkings']
-            .forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+        ['editRouteId','editRouteColor','editRouteDirFwd','editRouteDirBwd','editRouteOneWaySec','editRouteSpeed1','editRouteSpeed2','editRouteZoneSplit','editRoutePath','editRouteStops','editRouteParkings'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
         const c = document.getElementById('editRouteBusCount');
         if (c) c.textContent = '0';
     }
-
     function loadRouteToForm() {
         const rId = document.getElementById('adminRouteSelect').value;
         const r = ROUTES_DATA[rId];
         if (!r) { clearRouteForm(); return; }
-
         document.getElementById('editRouteId').value = r.id;
         document.getElementById('editRouteColor').value = r.color || '#2563eb';
         document.getElementById('editRouteDirFwd').value = r.directionNames ? r.directionNames.forward : '';
@@ -2138,7 +1689,6 @@
         document.getElementById('editRouteParkings').value = JSON.stringify(r.parkings || { start:{name:'',spots:[]}, end:{name:'',spots:[]} }, null, 2);
         document.getElementById('editRouteBusCount').textContent = (r.buses || []).length;
     }
-
     function loadBusToForm() {
         const val = document.getElementById('adminBusSelect').value;
         const fields = ['editBusId','editBusName','editBusCarrier','editBusScheduleStart','editBusScheduleEnd'];
@@ -2146,7 +1696,6 @@
         const [rId, bId] = val.split('|');
         const b = (ROUTES_DATA[rId]?.buses || []).find(x => x.id === bId);
         if (!b) { fields.forEach(id => document.getElementById(id).value = ''); return; }
-
         document.getElementById('editBusId').value = b.id;
         document.getElementById('editBusName').value = b.name || '';
         document.getElementById('editBusCarrier').value = b.carrier || '';
@@ -2155,12 +1704,10 @@
         document.getElementById('editBusScheduleStart').value = b.schedule?.start?.join(', ') || '';
         document.getElementById('editBusScheduleEnd').value = b.schedule?.end?.join(', ') || '';
     }
-
     function addNewRoute() {
         const id = prompt('Введите ID нового маршрута (например, 55):');
         if (!id) return;
         if (ROUTES_DATA[id]) { showAdminToast('Маршрут с таким ID уже существует!', 'error'); return; }
-
         ROUTES_DATA[id] = {
             id, color: '#2563eb',
             directionNames: { forward: 'А → Б', backward: 'Б → А' },
@@ -2174,106 +1721,70 @@
         if (!ROUTE_ORDER.includes(id)) ROUTE_ORDER.push(id);
         saveRouteOrder();
         localStorage.setItem('bus_routes_data', JSON.stringify(ROUTES_DATA));
-        reinitApp();
-        populateAdminSelects();
+        reinitApp(); populateAdminSelects();
         document.getElementById('adminRouteSelect').value = id;
-        loadRouteToForm();
-        renderRouteOrderAdmin();
+        loadRouteToForm(); renderRouteOrderAdmin();
         showAdminToast(`Маршрут ${id} создан`);
     }
-
     function saveRouteAdmin() {
         const rId = document.getElementById('adminRouteSelect').value;
         const r = ROUTES_DATA[rId];
         if (!r) return;
         try {
-            const color = document.getElementById('editRouteColor').value;
-            const dirF = document.getElementById('editRouteDirFwd').value.trim();
-            const dirB = document.getElementById('editRouteDirBwd').value.trim();
             const oneWaySec = parseInt(document.getElementById('editRouteOneWaySec').value) * 60;
             const speed1 = parseInt(document.getElementById('editRouteSpeed1').value);
             const speed2 = parseInt(document.getElementById('editRouteSpeed2').value);
-            const splitStop = document.getElementById('editRouteZoneSplit').value.trim();
             const newPath = JSON.parse(document.getElementById('editRoutePath').value);
             const newStops = JSON.parse(document.getElementById('editRouteStops').value);
             const newParkings = JSON.parse(document.getElementById('editRouteParkings').value);
-
             if (!Array.isArray(newPath) || newPath.length < 2) throw new Error('Путь должен содержать минимум 2 точки');
             if (!Array.isArray(newStops) || newStops.length < 2) throw new Error('Должно быть минимум 2 остановки');
             if (!oneWaySec || oneWaySec <= 0) throw new Error('Время в пути должно быть больше 0');
             if (!speed1 || speed1 <= 0) throw new Error('Скорость 1 должна быть больше 0');
             if (!speed2 || speed2 <= 0) throw new Error('Скорость 2 должна быть больше 0');
-
-            r.color = color;
-            r.directionNames.forward = dirF;
-            r.directionNames.backward = dirB;
-            r.oneWaySec = oneWaySec;
-            r.speed1Kmh = speed1;
-            r.speed2Kmh = speed2;
-            r.zoneSplitStop = splitStop || null;
-            r.path = newPath;
-            r.stops = newStops;
-            r.parkings = newParkings;
-
+            r.color = document.getElementById('editRouteColor').value;
+            r.directionNames.forward = document.getElementById('editRouteDirFwd').value.trim();
+            r.directionNames.backward = document.getElementById('editRouteDirBwd').value.trim();
+            r.oneWaySec = oneWaySec; r.speed1Kmh = speed1; r.speed2Kmh = speed2;
+            r.zoneSplitStop = document.getElementById('editRouteZoneSplit').value.trim() || null;
+            r.path = newPath; r.stops = newStops; r.parkings = newParkings;
             localStorage.setItem('bus_routes_data', JSON.stringify(ROUTES_DATA));
-            reinitApp();
-            populateAdminSelects();
+            reinitApp(); populateAdminSelects();
             document.getElementById('adminRouteSelect').value = rId;
-            loadRouteToForm();
-            renderRouteOrderAdmin();
+            loadRouteToForm(); renderRouteOrderAdmin();
             showAdminToast('Маршрут сохранён');
-        } catch (e) {
-            showAdminToast('Ошибка: ' + e.message, 'error');
-        }
+        } catch (e) { showAdminToast('Ошибка: ' + e.message, 'error'); }
     }
-
     function deleteRoute() {
         const rId = document.getElementById('adminRouteSelect').value;
         if (!rId || !ROUTES_DATA[rId]) return;
         const busCount = (ROUTES_DATA[rId].buses || []).length;
         const msg = `Удалить маршрут ${rId}?` + (busCount > 0 ? ` Все ${busCount} автобусов на нём также будут удалены.` : '');
         if (!confirm(msg)) return;
-
         delete ROUTES_DATA[rId];
         ROUTE_ORDER = ROUTE_ORDER.filter(x => x !== rId);
         saveRouteOrder();
-        localStorage.setItem('bus_routes_data', JSON.stringify(ROUTES_DATA));
         currentSelections = currentSelections.filter(s => s.routeId !== rId);
         if (typeof draftSelections !== 'undefined') draftSelections = draftSelections.filter(s => s.routeId !== rId);
-
-        const sheet = document.getElementById('routeSheet');
-        const overlay = document.getElementById('sheetOverlay');
-        if (sheet && sheet.classList.contains('open')) { sheet.classList.remove('open'); overlay.classList.remove('open'); }
-
-        reinitApp();
-        populateAdminSelects();
-        loadRouteToForm();
-        renderRouteOrderAdmin();
+        localStorage.setItem('bus_routes_data', JSON.stringify(ROUTES_DATA));
+        reinitApp(); populateAdminSelects(); loadRouteToForm(); renderRouteOrderAdmin();
         showAdminToast(`Маршрут ${rId} удалён`);
     }
-
     function addNewBus() {
         const rId = document.getElementById('adminBusRouteSelect').value;
         if (!rId || !ROUTES_DATA[rId]) { showAdminToast('Сначала выберите маршрут', 'error'); return; }
         const bId = prompt(`ID нового автобуса (например, bus-${rId}-3):`);
         if (!bId) return;
-        if (ROUTES_DATA[rId].buses.some(b => b.id === bId)) {
-            showAdminToast('Автобус с таким ID уже есть на маршруте!', 'error'); return;
-        }
-        ROUTES_DATA[rId].buses.push({
-            id: bId, name: `Автобус №${bId}`, carrier: '', busClass: 'малый',
-            accessible: false, schedule: { start: [], end: [] }
-        });
+        if (ROUTES_DATA[rId].buses.some(b => b.id === bId)) { showAdminToast('Автобус с таким ID уже есть!', 'error'); return; }
+        ROUTES_DATA[rId].buses.push({ id: bId, name: `Автобус №${bId}`, carrier: '', busClass: 'малый', accessible: false, schedule: { start: [], end: [] } });
         localStorage.setItem('bus_routes_data', JSON.stringify(ROUTES_DATA));
-        reinitApp();
-        populateAdminSelects();
+        reinitApp(); populateAdminSelects();
         document.getElementById('adminBusRouteSelect').value = rId;
         populateBusSelectForRoute();
         document.getElementById('adminBusSelect').value = `${rId}|${bId}`;
         loadBusToForm();
         showAdminToast('Автобус добавлен');
     }
-
     function saveBusAdmin() {
         const val = document.getElementById('adminBusSelect').value;
         if (!val) return;
@@ -2287,27 +1798,21 @@
             const end = document.getElementById('editBusScheduleEnd').value.split(',').map(s => s.trim()).filter(Boolean);
             const timeRe = /^([01]\d|2[0-3]):[0-5]\d$/;
             const bad = [...start, ...end].find(t => !timeRe.test(t));
-            if (bad) throw new Error(`Неверный формат времени: "${bad}" (нужно HH:MM)`);
-
+            if (bad) throw new Error(`Неверный формат времени: "${bad}"`);
             b.name = name;
             b.carrier = document.getElementById('editBusCarrier').value.trim();
             b.busClass = document.getElementById('editBusClass').value;
             b.accessible = document.getElementById('editBusAccessible').value === 'true';
             b.schedule = { start, end };
-
             localStorage.setItem('bus_routes_data', JSON.stringify(ROUTES_DATA));
-            reinitApp();
-            populateAdminSelects();
+            reinitApp(); populateAdminSelects();
             document.getElementById('adminBusRouteSelect').value = rId;
             populateBusSelectForRoute();
             document.getElementById('adminBusSelect').value = `${rId}|${bId}`;
             loadBusToForm();
             showAdminToast('Автобус сохранён');
-        } catch (e) {
-            showAdminToast('Ошибка: ' + e.message, 'error');
-        }
+        } catch (e) { showAdminToast('Ошибка: ' + e.message, 'error'); }
     }
-
     function deleteBus() {
         const val = document.getElementById('adminBusSelect').value;
         if (!val) return;
@@ -2315,41 +1820,32 @@
         if (!confirm('Удалить этот автобус?')) return;
         ROUTES_DATA[rId].buses = ROUTES_DATA[rId].buses.filter(x => x.id !== bId);
         localStorage.setItem('bus_routes_data', JSON.stringify(ROUTES_DATA));
-        reinitApp();
-        populateAdminSelects();
+        reinitApp(); populateAdminSelects();
         document.getElementById('adminBusRouteSelect').value = rId;
-        populateBusSelectForRoute();
-        loadBusToForm();
+        populateBusSelectForRoute(); loadBusToForm();
         showAdminToast('Автобус удалён');
     }
-
     function renderCarriersAdmin() {
         const el = document.getElementById('carriersAdminList');
         el.innerHTML = '';
-        if (CARRIERS_DATA.length === 0) {
-            el.innerHTML = '<p style="color:#6b7280; text-align:center; padding:20px;">Нет перевозчиков</p>';
-            return;
-        }
+        if (CARRIERS_DATA.length === 0) { el.innerHTML = '<p style="color:#6b7280; text-align:center; padding:20px;">Нет перевозчиков</p>'; return; }
         CARRIERS_DATA.forEach((c, idx) => {
-            el.innerHTML += `
-                <div class="admin-form-group" style="position: relative;">
-                    <button class="btn-delete" onclick="deleteCarrier(${idx})" style="position:absolute; top:12px; right:12px;"><i class="fas fa-trash"></i></button>
-                    <label>Название</label>
-                    <input type="text" value="${(c.name||'').replace(/"/g,'&quot;')}" onchange="CARRIERS_DATA[${idx}].name=this.value">
-                    <label style="margin-top:8px;">Маршруты</label>
-                    <input type="text" value="${(c.routes||'').replace(/"/g,'&quot;')}" onchange="CARRIERS_DATA[${idx}].routes=this.value">
-                    <label style="margin-top:8px;">Описание (HTML)</label>
-                    <textarea rows="5" onchange="CARRIERS_DATA[${idx}].details=this.value">${c.details||''}</textarea>
-                </div>`;
+            el.innerHTML += `<div class="admin-form-group" style="position: relative;">
+                <button class="btn-delete" onclick="deleteCarrier(${idx})" style="position:absolute; top:12px; right:12px;"><i class="fas fa-trash"></i></button>
+                <label>Название</label>
+                <input type="text" value="${(c.name||'').replace(/"/g,'&quot;')}" onchange="CARRIERS_DATA[${idx}].name=this.value">
+                <label style="margin-top:8px;">Маршруты</label>
+                <input type="text" value="${(c.routes||'').replace(/"/g,'&quot;')}" onchange="CARRIERS_DATA[${idx}].routes=this.value">
+                <label style="margin-top:8px;">Описание (HTML)</label>
+                <textarea rows="5" onchange="CARRIERS_DATA[${idx}].details=this.value">${c.details||''}</textarea>
+            </div>`;
         });
     }
-
     function addCarrier() {
         CARRIERS_DATA.push({ name: 'Новый перевозчик', routes: 'Маршрут № ...', details: '<p>Информация отсутствует</p>' });
         renderCarriersAdmin();
         showAdminToast('Перевозчик добавлен (не забудьте сохранить)');
     }
-
     function deleteCarrier(index) {
         if (!confirm(`Удалить перевозчика «${CARRIERS_DATA[index]?.name || ''}»?`)) return;
         CARRIERS_DATA.splice(index, 1);
@@ -2358,57 +1854,30 @@
         renderDocs();
         showAdminToast('Перевозчик удалён');
     }
-
     function saveCarriersAdmin() {
         localStorage.setItem('carriers_data', JSON.stringify(CARRIERS_DATA));
         renderDocs();
         showAdminToast('Перевозчики сохранены');
     }
-
     function reloadCarriers() {
         if (!confirm('Отменить все несохранённые изменения?')) return;
         CARRIERS_DATA = JSON.parse(localStorage.getItem('carriers_data')) || JSON.parse(JSON.stringify(DEFAULT_CARRIERS));
         renderCarriersAdmin();
         showAdminToast('Изменения отменены');
     }
-
     function renderTicketsAdmin() {
         const el = document.getElementById('ticketsAdminList');
         el.innerHTML = '';
-        if (TICKETS_DATA.length === 0) {
-            el.innerHTML = '<p style="color:#6b7280; text-align:center; margin-top:20px;">Нет входящих заявок</p>';
-            return;
-        }
+        if (TICKETS_DATA.length === 0) { el.innerHTML = '<p style="color:#6b7280; text-align:center; margin-top:20px;">Нет входящих заявок</p>'; return; }
         const sorted = [...TICKETS_DATA].reverse();
         sorted.forEach((t, index) => {
             let typeName = t.type === 'complaint' ? 'Жалоба' : (t.type === 'thanks' ? 'Благодарность' : 'Утеря');
             let cls = t.type === 'complaint' ? 'complaint' : (t.type === 'thanks' ? 'thanks' : 'lost');
             const originalIndex = TICKETS_DATA.length - 1 - index;
-            const moscowDate = new Intl.DateTimeFormat('ru-RU', {
-                timeZone: 'Europe/Moscow',
-                day: '2-digit', month: '2-digit', year: 'numeric',
-                hour: '2-digit', minute: '2-digit'
-            }).format(new Date(t.dateCreated));
-            el.innerHTML += `
-                <div class="ticket-card ${cls}">
-                    <div class="ticket-header">
-                        <span class="ticket-type">${typeName}</span>
-                        <span class="ticket-date">${moscowDate} (МСК)</span>
-                    </div>
-                    <div class="ticket-body">
-                        <p><b>Маршрут:</b> ${t.route || '-'}</p>
-                        ${t.field4 ? `<p><b>Госномер:</b> ${t.field4}</p>` : ''}
-                        ${t.datetime ? `<p><b>Дата/время:</b> ${t.datetime}</p>` : ''}
-                        ${t.field5 ? `<p><b>Текст:</b> ${t.field5}</p>` : ''}
-                        ${t.extra ? `<p><b>Доп. инфо:</b> ${t.extra}</p>` : ''}
-                        <p><b>Контакт:</b> ${t.name} (${t.phone}) ${t.email ? `/ ${t.email}` : ''}</p>
-                    </div>
-                    <button class="btn-delete-ticket" onclick="deleteTicket(${originalIndex})"><i class="fas fa-trash"></i> Удалить заявку</button>
-                </div>
-            `;
+            const moscowDate = new Intl.DateTimeFormat('ru-RU', { timeZone: 'Europe/Moscow', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }).format(new Date(t.dateCreated));
+            el.innerHTML += `<div class="ticket-card ${cls}"><div class="ticket-header"><span class="ticket-type">${typeName}</span><span class="ticket-date">${moscowDate} (МСК)</span></div><div class="ticket-body"><p><b>Маршрут:</b> ${t.route || '-'}</p>${t.field4 ? `<p><b>Госномер:</b> ${t.field4}</p>` : ''}${t.datetime ? `<p><b>Дата/время:</b> ${t.datetime}</p>` : ''}${t.field5 ? `<p><b>Текст:</b> ${t.field5}</p>` : ''}${t.extra ? `<p><b>Доп. инфо:</b> ${t.extra}</p>` : ''}<p><b>Контакт:</b> ${t.name} (${t.phone}) ${t.email ? `/ ${t.email}` : ''}</p></div><button class="btn-delete-ticket" onclick="deleteTicket(${originalIndex})"><i class="fas fa-trash"></i> Удалить заявку</button></div>`;
         });
     }
-
     function deleteTicket(index) {
         if (confirm('Удалить эту заявку?')) {
             TICKETS_DATA.splice(index, 1);
@@ -2416,7 +1885,6 @@
             renderTicketsAdmin();
         }
     }
-
     function toggleTimeMode(e) {
         e.stopPropagation();
         currentMode = currentMode === 'real' ? 'demo' : 'real';
@@ -2425,15 +1893,10 @@
         else { btn.style.color = '#facc15'; }
     }
 
-    // ==========================================
-    // 12. СТАРТ
-    // ==========================================
     initMapApp();
     updateMapVisibility();
     document.getElementById('tabRoutes').classList.toggle('active', currentSelections.length > 0);
-
     requestAnimationFrame(animate);
-
     setTimeout(() => { map.invalidateSize(); }, 300);
     window.addEventListener('resize', () => setTimeout(() => map.invalidateSize(), 100));
 

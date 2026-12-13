@@ -37,10 +37,21 @@
         #map { width: 100%; height: 100%; flex: 1; z-index: 1; background: #e5e7eb; outline: none; }
 
         .leaflet-popup-content-wrapper {
-            border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.15); padding: 0; font-family: 'Inter', sans-serif;
+            border-radius: 14px; box-shadow: 0 6px 24px rgba(0,0,0,0.12); padding: 0; font-family: 'Inter', sans-serif;
         }
-        .leaflet-popup-content { margin: 0; padding: 16px; min-width: 220px; max-width: 280px; }
-        .leaflet-popup-tip { box-shadow: 0 4px 20px rgba(0,0,0,0.15); }
+        .leaflet-popup-content { margin: 0; padding: 16px 40px 16px 18px; min-width: 260px; max-width: 300px; line-height: 1.45; }
+        .leaflet-popup-tip { box-shadow: 0 6px 24px rgba(0,0,0,0.12); }
+        .leaflet-container a.leaflet-popup-close-button {
+            color: #9ca3af; font-size: 24px; font-weight: 300; padding: 8px 10px 0 0; width: 28px; height: 28px;
+        }
+        .leaflet-container a.leaflet-popup-close-button:hover { color: #374151; }
+
+        .bus-popup-title { font-size: 16px; font-weight: 700; color: #111827; margin-bottom: 10px; line-height: 1.3; }
+        .bus-popup-line { font-size: 14px; color: #374151; margin-bottom: 5px; }
+        .bus-popup-occ { margin-top: 10px; margin-bottom: 6px; }
+        .bus-popup-progress { height: 8px; background: #e5e7eb; border-radius: 4px; overflow: hidden; margin-bottom: 12px; }
+        .bus-popup-progress-bar { height: 100%; border-radius: 4px; transition: width 0.3s; }
+        .bus-popup-speed { font-size: 14px; }
 
         .popup-title { font-weight: 800; font-size: 16px; color: #111827; margin-bottom: 4px; line-height: 1.2; display: flex; align-items: center; gap: 6px; }
         .popup-subtitle { font-size: 13px; color: #4b5563; margin-bottom: 2px; }
@@ -77,7 +88,6 @@
             font-size: 12px; font-weight: 600; color: #1f2937;
             box-shadow: 0 2px 6px rgba(0,0,0,0.1); align-self: center;
         }
-        .pill-yellow { background: #fef08a; color: #854d0e; border: 1px solid #fde047; }
 
         .fab-ask {
             position: absolute; bottom: 16px; right: 16px; z-index: 500;
@@ -294,8 +304,7 @@
                 <button class="tab-btn yellow" id="tabTraffic" onclick="toggleTraffic()">Пробки</button>
             </div>
             <div class="info-pills">
-                <div class="pill" id="dataTimePill">Данные на <span id="statusTime">--:--</span> • <span id="busCount">0</span> на линии</div>
-                <div class="pill pill-yellow">Нажмите на остановку, покажем ваши автобусы</div>
+                <div class="pill" id="dataTimePill" style="display: none;">Данные на <span id="statusTime">--:--</span> • <span id="busCount">0</span> на линии</div>
             </div>
             <button class="fab-ask" onclick="showView('chat')"><i class="fas fa-comment-dots"></i> Спросить</button>
         </div>
@@ -1029,22 +1038,16 @@
         const speed = getDynamicSpeed(bus);
         const dirName = getBusDirection(bus) === 1 ? route.directionNames.forward : route.directionNames.backward;
         return `
-            <div>
-                <div class="popup-title">${bus.name}</div>
-                <div class="popup-subtitle" style="margin-bottom: 8px;">Направление: <b>${dirName}</b></div>
-                <div class="popup-divider"></div>
-                <div class="popup-row"><span>Следующая остановка:</span> <span>${nextStop.name} <br> через ${nextStop.eta} мин</span></div>
-                <div class="popup-row"><span>Класс автобуса:</span> <span>${bus.busClass || 'Не указан'}</span></div>
-                <div class="popup-row"><span>Доступная среда:</span> <span>${bus.accessible ? 'Да' : 'Нет'}</span></div>
-                <div class="popup-row"><span>Перевозчик:</span> <span style="font-size:11px;">${bus.carrier || 'Не указан'}</span></div>
-                <div style="margin-top: 12px;">
-                    <div class="popup-row" style="margin-bottom: 4px;"><span>Заполненность:</span> <span style="color: ${occ.color};">${occ.percent}% • ${occ.text}</span></div>
-                    <div class="load-bar-container"><div class="load-bar" style="width: ${occ.percent}%; background: ${occ.color};"></div></div>
-                </div>
-                <div style="margin-top: 12px; display: flex; justify-content: space-between; align-items: center;">
-                    <span style="font-size: 13px; color: #6b7280;">Скорость:</span>
-                    <span style="font-size: 14px; font-weight: bold; color: #0078ff;">~${speed} км/ч</span>
-                </div>
+            <div class="bus-popup">
+                <div class="bus-popup-title">${bus.name}</div>
+                <div class="bus-popup-line">Направление: ${dirName}</div>
+                <div class="bus-popup-line">Следующая остановка: <b>${nextStop.name}</b> – через ${nextStop.eta} мин</div>
+                <div class="bus-popup-line">Класс автобуса: ${bus.busClass || 'не указан'}</div>
+                <div class="bus-popup-line">Доступная среда: ${bus.accessible ? 'да' : 'нет'}</div>
+                <div class="bus-popup-line">Перевозчик: ${bus.carrier || 'не указан'}</div>
+                <div class="bus-popup-line bus-popup-occ" style="color:${occ.color};">Заполненность автобуса: <b>${occ.percent}% • ${occ.text}</b></div>
+                <div class="bus-popup-progress"><div class="bus-popup-progress-bar" style="width: ${occ.percent}%; background: ${occ.color};"></div></div>
+                <div class="bus-popup-speed" style="color: #0078ff;">Скорость: <b>~${speed} км/ч</b></div>
             </div>
         `;
     }
@@ -1076,6 +1079,15 @@
     }
 
     function initMapApp() {
+        // Явно снести слои прошлых маршрутов/автобусов (фикс «фантомов» после удаления)
+        for (const rId in ROUTES) {
+            const r = ROUTES[rId];
+            if (r.remainingLayer && map.hasLayer(r.remainingLayer)) map.removeLayer(r.remainingLayer);
+            if (Array.isArray(r.stopMarkers)) r.stopMarkers.forEach(m => { if (map.hasLayer(m)) map.removeLayer(m); });
+        }
+        buses.forEach(b => { if (b.marker && map.hasLayer(b.marker)) map.removeLayer(b.marker); });
+
+        // Страховочная чистка остального
         const toRemove = [];
         map.eachLayer((layer) => {
             if (layer instanceof L.Polyline || layer instanceof L.Marker || layer instanceof L.CircleMarker) toRemove.push(layer);
@@ -1085,7 +1097,6 @@
         buses = []; ROUTES = {};
 
         for (const routeId in ROUTES_DATA) {
-            // ВАЖНО: глубокая копия, чтобы не мутировать ROUTES_DATA при инициализации
             const route = JSON.parse(JSON.stringify(ROUTES_DATA[routeId]));
             ROUTES[routeId] = route;
             initRoute(route);
@@ -1115,6 +1126,9 @@
     }
 
     function updateMapVisibility() {
+        const pill = document.getElementById('dataTimePill');
+        if (pill) pill.style.display = currentSelections.length > 0 ? 'block' : 'none';
+
         for (const routeId in ROUTES) {
             const route = ROUTES[routeId];
             const selectedDirs = currentSelections.filter(s => s.routeId === routeId).map(s => s.direction);
@@ -1135,7 +1149,12 @@
     // 5. АНИМАЦИЯ
     // ==========================================
     function updateStatusBar() {
-        const count = buses.length;
+        let count = 0;
+        for (const routeId in ROUTES) {
+            const sel = currentSelections.filter(s => s.routeId === routeId).map(s => s.direction);
+            if (!sel.length) continue;
+            count += buses.filter(b => b.routeId === routeId && sel.includes(getBusDirection(b))).length;
+        }
         let word = 'автобусов';
         if (count % 10 === 1 && count % 100 !== 11) word = 'автобус';
         else if (count % 10 >= 2 && count % 10 <= 4 && (count % 100 < 10 || count % 100 >= 20)) word = 'автобуса';
@@ -1406,6 +1425,7 @@
         toggleRoutePicker();
         document.getElementById('tabRoutes').classList.toggle('active', currentSelections.length > 0);
         updateMapVisibility();
+        updateStatusBar();
     }
 
     // ==========================================
@@ -1757,7 +1777,6 @@
     }
 
     function reinitApp() {
-        // сброс временных UI-состояний
         if (isTrafficOn) {
             isTrafficOn = false;
             document.getElementById('tabTraffic').classList.remove('active');
@@ -1774,7 +1793,6 @@
         if (routePolyline) { map.removeLayer(routePolyline); routePolyline = null; }
         routePointA = null; routePointB = null;
 
-        // страховка на случай старых данных
         for (const rId in ROUTES_DATA) {
             if (!ROUTES_DATA[rId].loadRanges) {
                 ROUTES_DATA[rId].loadRanges = { morning_early:[30,50], morning_peak:[70,90], day:[40,60], evening_peak:[70,90], evening:[30,50], night:[10,30] };
@@ -1785,13 +1803,11 @@
             });
         }
 
-        // фильтр выделений по удалённым маршрутам
         currentSelections = currentSelections.filter(s => ROUTES_DATA[s.routeId]);
         if (typeof draftSelections !== 'undefined') {
             draftSelections = draftSelections.filter(s => ROUTES_DATA[s.routeId]);
         }
 
-        // перестроить всё
         initMapApp();
         document.getElementById('tabRoutes').classList.toggle('active', currentSelections.length > 0);
     }
@@ -1984,6 +2000,11 @@
         localStorage.setItem('bus_routes_data', JSON.stringify(ROUTES_DATA));
         currentSelections = currentSelections.filter(s => s.routeId !== rId);
         if (typeof draftSelections !== 'undefined') draftSelections = draftSelections.filter(s => s.routeId !== rId);
+
+        // Закрываем шторку выбора маршрутов, если она открыта
+        const sheet = document.getElementById('routeSheet');
+        const overlay = document.getElementById('sheetOverlay');
+        if (sheet && sheet.classList.contains('open')) { sheet.classList.remove('open'); overlay.classList.remove('open'); }
 
         reinitApp();
         populateAdminSelects();

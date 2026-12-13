@@ -92,24 +92,27 @@
         /* --- ВЫБОР МАРШРУТОВ (Bottom Sheet) --- */
         .sheet-overlay {
             position: fixed; top: 0; left: 0; right: 0; bottom: 0;
-            background: rgba(0,0,0,0.4); z-index: 1400;
+            background: rgba(0,0,0,0.5); z-index: 2400; /* ИСПРАВЛЕНО: Выше карты */
             opacity: 0; pointer-events: none; transition: opacity 0.3s;
         }
         .sheet-overlay.open { opacity: 1; pointer-events: auto; }
 
         .bottom-sheet {
             position: fixed; left: 0; right: 0; bottom: 0;
-            z-index: 1500;
+            z-index: 2500; /* ИСПРАВЛЕНО: Выше карты и оверлея */
             background: white; border-radius: 24px 24px 0 0;
             box-shadow: 0 -4px 20px rgba(0,0,0,0.15);
-            height: 75vh; display: flex; flex-direction: column;
-            transform: translateY(110%); /* Надежно скрыто */
-            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-            visibility: hidden;
+            height: 75vh; 
+            display: flex; flex-direction: column;
+            transform: translateY(100%);
+            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s;
+            opacity: 0;
+            pointer-events: none;
         }
         .bottom-sheet.open { 
-            transform: translateY(0);
-            visibility: visible;
+            transform: translateY(0); 
+            opacity: 1;
+            pointer-events: auto;
         }
         
         .bs-header { padding: 16px; border-bottom: 1px solid #f3f4f6; display: flex; justify-content: space-between; align-items: center; flex-shrink: 0; }
@@ -268,7 +271,7 @@
         .route-result-panel { 
             position: fixed; left: 0; right: 0; bottom: 0;
             background: white; border-radius: 24px 24px 0 0; 
-            box-shadow: 0 -4px 20px rgba(0,0,0,0.15); z-index: 2000; 
+            box-shadow: 0 -4px 20px rgba(0,0,0,0.15); z-index: 2400; /* ИСПРАВЛЕНО: Выше карты */
             display: flex; max-height: 70vh; flex-direction: column;
             transform: translateY(100%); transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
             pointer-events: none;
